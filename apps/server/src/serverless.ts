@@ -81,11 +81,9 @@ export async function executeRoomCommand(
 
   const versions = new Map<string, number>();
   const savedPayloads = new Map<string, string>();
-  const codes = new Set<string>();
   for (const item of loaded) {
     versions.set(item.room.code, item.version);
     savedPayloads.set(item.room.code, JSON.stringify(item.room));
-    codes.add(item.room.code);
   }
 
   const onlineIds = new Set<string>(
@@ -105,12 +103,7 @@ export async function executeRoomCommand(
     now: () => Date.now(),
     random: Math.random,
     graceMs: 0,
-    setTimer: (fn, ms) => {
-      // Expired disconnect grace periods are resolved during this request.
-      // Future game deadlines are advanced lazily on the next request/Cron tick.
-      if (ms <= 0) queueMicrotask(fn);
-      return () => undefined;
-    },
+    setTimer: () => () => undefined,
     emit,
     persist: async (rooms: PersistedRoom[]) => {
       for (const room of rooms) {
@@ -121,7 +114,6 @@ export async function executeRoomCommand(
         if (!committed) throw new RoomRevisionConflict();
         versions.set(room.code, committed.version);
         savedPayloads.set(room.code, fingerprint);
-        codes.add(room.code);
       }
     },
     deleteSnapshot: async (code: string) => {
@@ -136,11 +128,11 @@ export async function executeRoomCommand(
       if (!data?.length) throw new RoomRevisionConflict();
       versions.delete(code);
       savedPayloads.delete(code);
-      codes.delete(code);
     }
   });
 
   manager.restore(loaded.map(item => item.room), [...onlineIds]);
+  manager.expireDisconnected();
   manager.syncUser(userId);
   manager.advanceExpired();
 
