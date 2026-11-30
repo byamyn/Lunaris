@@ -1,0 +1,47 @@
+name: Extract Lunaris archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Extract archive safely
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          
+          archive = Path("Lunaris-complete.zip")
+          if not archive.is_file():
+              raise SystemExit("Lunaris-complete.zip was not found in the repository root.")
+          
+          root = Path.cwd().resolve()
+          with ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  target = (root / info.filename).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"Unsafe archive path: {info.filename}")
+              zf.extractall(root)
+          PY
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+          else
+            git commit -m "Extract Lunaris complete archive"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
