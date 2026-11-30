@@ -51,6 +51,27 @@ Run the complete Lunaris application on Vercel + the existing Lunaris Supabase p
 - Do not switch `/play` to the new gateway until the server and browser protocol are migrated together.
 - Keep the current `main` deployment unchanged until all stages pass tests.
 
-## Current status
+## Implementation status
 
-Planning baseline only. This document does not claim that the Vercel gateway, transactional RPCs, anonymous auth, or production deployment have been implemented.
+### Completed foundation
+- Added `room_snapshots.version`, `room_status`, and `phase_deadline` as additive columns. Existing rows default to version 0 and remain readable.
+- Added a private, service-role-only `room_snapshot_events` table.
+- Added `public.commit_room_snapshot(...)`, an invoker-rights RPC that uses a version compare-and-swap. The snapshot update and its event-log insert commit in one transaction.
+- Added a server-side TypeScript helper that calls the RPC and treats a stale revision as a conflict (null), not as success.
+- Added unit tests for successful commits, stale conflicts, invalid versions, and database errors.
+
+### Verified against the Lunaris Supabase project
+- Migration `20261130224651_versioned_room_snapshots` applied successfully.
+- A database test committed revision 1, rejected a stale write at expected revision 0, committed revision 2, and verified both event rows.
+- Test snapshot and event rows were deleted after verification.
+- Privilege check confirmed `service_role` can execute the RPC and `authenticated` cannot.
+- Supabase security checks returned no findings at warning severity.
+
+### Not yet implemented
+- The current Node Socket.IO server still uses its in-memory `RoomManager` and legacy snapshot upsert path.
+- No Vercel API/WebSocket gateway has been switched on.
+- Supabase anonymous sign-in has not been enabled or wired into the browser.
+- Realtime channel authorization/fan-out and durable deadline processing are not yet connected.
+- No Vercel deployment has been made or verified.
+
+Do not route real players to a serverless gateway until the command handlers reload authoritative state, commit via this RPC, and build each player's private projection only after the commit succeeds.
