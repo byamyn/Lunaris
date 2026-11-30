@@ -277,7 +277,7 @@ export class RoomManager {
         return tStr ? { type: a.type, actor, target } : null;
       case "WITCH":
         return typeof a.save === "boolean" && (typeof a.poison === "string" || a.poison === null)
-          ? { type: "WITCH", actor, save: a.save, poison: a.poison } : null;
+          ? { type: "WITCH", actor, save: a.save, poison: a.poison as string | null } : null;
       default: return null;
     }
   }
@@ -285,7 +285,7 @@ export class RoomManager {
   private apply(room: Room, action: Action): Ack {
     if (!room.game) return fail("no_game");
     const r = applyAction(room.game, action, this.deps.now());
-    if (!r.ok) return fail(r.error);
+    if (r.ok === false) return fail(r.error);
     room.game = r.state;
     this.afterChange(room);
     return { ok: true };
@@ -310,8 +310,8 @@ export class RoomManager {
     room.cancelTimer = null;
     if (!room.game || room.status !== "PLAYING") return;
     const r = applyAction(room.game, { type: "TIMEOUT" }, this.deps.now());
-    if (r.ok) { room.game = r.state; this.afterChange(room); }
-    else if (r.error === "too_early") this.schedule(room);
+    if (r.ok === true) { room.game = r.state; this.afterChange(room); }
+    else if (r.ok === false && r.error === "too_early") this.schedule(room);
   }
 
   /* ───── chat ───── */
