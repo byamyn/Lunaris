@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assignRoles, canGuardTarget, createRoleDeck, getRoleDistribution, getWinner,
   resolveNightOutcome, resolveVote
-} from "./index.js";
+} from "./rules.js";
 
 describe("fixed role distribution", () => {
   it.each(Array.from({ length: 13 }, (_, i) => i + 6))("creates exactly %i roles", count => {

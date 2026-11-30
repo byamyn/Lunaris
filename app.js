@@ -64,7 +64,7 @@
         return;
       }
       roomInput.setAttribute("aria-invalid", "false");
-      joinFeedback.textContent = "تم قبول صيغة الرمز. ربط الغرف بالخادم غير مفعّل في هذه النسخة.";
+      window.location.href = "/play#" + encodeURIComponent(code);
     });
   }
 
@@ -72,9 +72,9 @@
     button.addEventListener("click", () => {
       const action = button.dataset.action;
       if (action === "create-room") {
-        announce("إنشاء الغرف سيُتاح بعد ربط خادم اللعبة.");
+        window.location.href = "/play";
       } else if (action === "quick-play") {
-        announce("البحث عن لاعبين يحتاج إلى خدمة المطابقة والخادم.");
+        window.location.href = "/play";
       }
     });
   });
