@@ -208,6 +208,19 @@ export class RoomManager {
     return { ok: true };
   }
 
+  /** Send a fresh private projection and permitted chat history to one player. */
+  syncUser(userId: string): void {
+    const room = this.roomOf(userId);
+    if (!room) return;
+    const message: StateMessage = {
+      serverNow: this.deps.now(),
+      room: this.info(room),
+      view: room.game ? viewFor(room.game, userId) : null
+    };
+    this.deps.emit(userId, "state", message);
+    this.deps.emit(userId, "chat:history", room.chat.filter(item => this.canRead(room, userId, item.channel)));
+  }
+
   /**
    * Advance at most one overdue phase per room. Serverless request handlers call
    * this after restoring snapshots; correctness depends on persisted deadlines,
