@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <meta name="description" content="Lunaris — اجمع أصدقاءك، اكتشف الأدوار، واكشف أسرار القرية.">
+  <meta name="color-scheme" content="dark">
+  <title>Lunaris — لكل ليلة سرّ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Lunaris — الرئيسية">
+      <span class="brand-mark" aria-hidden="true">☾</span>
+      <span class="brand-word">LUNARIS</span>
+    </a>
+
+    <button class="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="primary-nav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="التنقل الرئيسي">
+      <a class="nav-link active" href="#home">الرئيسية</a>
+      <a class="nav-link" href="#lobby">ابدأ اللعب</a>
+      <a class="nav-link" href="#how">طريقة اللعب</a>
+      <a class="nav-link" href="#roles">الأدوار</a>
+    </nav>
+
+    <a class="header-cta" href="#lobby">ادخل القرية <span aria-hidden="true">←</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✦</span> لعبة الخداع وكشف الهوية</div>
+        <h1 id="hero-title">في هذه القرية،<br><em>الحقيقة لا تنام.</em></h1>
+        <p class="hero-description">اجمع أصدقاءك في قرية لا يعرف فيها أحد من يقف بجانبه. حلّل، ناقش، وصوّت قبل أن يحلّ الليل من جديد.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#lobby">ابدأ مغامرتك <span aria-hidden="true">←</span></a>
+          <a class="button button-secondary" href="#how"><span class="button-play" aria-hidden="true">▶</span> تعرّف على اللعبة</a>
+        </div>
+        <div class="hero-facts" aria-label="معلومات عن اللعبة">
+          <div class="fact"><strong>6–18</strong><span>لاعباً في الغرفة</span></div>
+          <span class="fact-separator" aria-hidden="true"></span>
+          <div class="fact"><strong>15–30</strong><span>دقيقة للجولة</span></div>
+          <span class="fact-separator" aria-hidden="true"></span>
+          <div class="fact"><strong>أصدقاء أو غرباء</strong><span>اختر من تلعب معهم</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-frame">
+          <img src="assets/village.svg" alt="قرية غامضة تحيط بها الجبال تحت ضوء القمر" fetchpriority="high">
+          <div class="visual-overlay"></div>
+          <div class="moon-glow" aria-hidden="true"></div>
+          <div class="visual-caption"><span class="caption-rule"></span><span>الفصل الأول · قرية الظلال</span></div>
+          <div class="visual-stamp" aria-hidden="true">L<span>✦</span></div>
+        </div>
+        <div class="visual-note"><span class="note-dot"></span> كل لاعب يخفي حكاية</div>
+      </div>
+    </section>
+
+    <section class="section lobby-section" id="lobby" aria-labelledby="lobby-title">
+      <div class="section-heading">
+        <div><span class="section-kicker">بوابة البداية</span><h2 id="lobby-title">كيف تريد أن <em>تلعب؟</em></h2><p>اختر الطريقة المناسبة واجمع فريقك.</p></div>
+        <span class="heading-aside">01 <i>/</i> 03</span>
+      </div>
+
+      <div class="lobby-grid">
+        <article class="lobby-card create-card">
+          <div class="card-topline"><span class="card-icon" aria-hidden="true">＋</span><span class="card-step">01 / غرفة خاصة</span></div>
+          <div class="card-content">
+            <h3>أنشئ غرفة</h3>
+            <p>ابدأ جلسة خاصة، وشارك رمز الدعوة مع أصدقائك.</p>
+          </div>
+          <button class="button button-primary button-full" type="button" data-action="create-room">إنشاء غرفة <span aria-hidden="true">←</span></button>
+          <div class="card-foot"><span>أنت المضيف</span><span>تحكّم في إعدادات الجولة</span></div>
+        </article>
+
+        <article class="lobby-card join-card">
+          <div class="card-topline"><span class="card-icon" aria-hidden="true">⌁</span><span class="card-step">02 / لديك دعوة؟</span></div>
+          <div class="card-content">
+            <h3>انضم إلى غرفة</h3>
+            <p>أدخل رمز الدعوة الذي شاركه معك المضيف.</p>
+          </div>
+          <form class="join-form" id="join-form" novalidate>
+            <label for="room-code">رمز الغرفة</label>
+            <div class="code-entry">
+              <input id="room-code" name="room-code" type="text" placeholder="مثال: LUNA-284" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-help join-feedback">
+              <button type="submit" aria-label="متابعة باستخدام رمز الغرفة">←</button>
+            </div>
+            <span class="field-help" id="code-help">اكتب الرمز كما وصلك تماماً.</span>
+            <p class="form-feedback" id="join-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <div class="card-foot"><span>دخول برمز الدعوة</span><span>خطوة واحدة للانضمام</span></div>
+        </article>
+
+        <article class="lobby-card quick-card">
+          <div class="card-topline"><span class="card-icon" aria-hidden="true">✧</span><span class="card-step">03 / العب مع الجميع</span></div>
+          <div class="card-content">
+            <h3>اللعب السريع</h3>
+            <p>اكتشف جلسات عامة والعب مع أشخاص جدد.</p>
+          </div>
+          <button class="button button-secondary button-full" type="button" data-action="quick-play">ابحث عن لاعبين <span aria-hidden="true">⌕</span></button>
+          <div class="card-foot"><span>جلسات عامة</span><span>تحتاج اتصالاً بالخادم</span></div>
+        </article>
+      </div>
+      <p class="prototype-note"><span aria-hidden="true">ⓘ</span> هذه نسخة واجهة تجريبية؛ إنشاء الغرف والانضمام والبحث عن لاعبين يحتاج ربط خدمات اللعبة.</p>
+    </section>
+
+    <section class="section how-section" id="how" aria-labelledby="how-title">
+      <div class="section-heading">
+        <div><span class="section-kicker">قواعد البقاء</span><h2 id="how-title">ثلاث مراحل، <em>وقرار يغيّر كل شيء.</em></h2><p>افهم إيقاع الجولة قبل أن تبدأ.</p></div>
+        <span class="heading-aside">02 <i>/</i> 03</span>
+      </div>
+      <div class="phase-grid">
+        <article class="phase-card">
+          <span class="phase-number">01</span><span class="phase-icon" aria-hidden="true">☾</span>
+          <h3>يهبط الليل</h3><p>تتحرك الذئاب سراً، وتستخدم الأدوار الخاصة قدراتها بعيداً عن أعين القرية.</p>
+          <span class="phase-caption">الأدوار السرية تبدأ</span>
+        </article>
+        <article class="phase-card">
+          <span class="phase-number">02</span><span class="phase-icon" aria-hidden="true">☼</span>
+          <h3>تستيقظ القرية</h3><p>تُكشف أحداث الليل، ويبدأ النقاش. راقب التفاصيل ولا تثق بكل رواية.</p>
+          <span class="phase-caption">حلّل وتبادل الاتهامات</span>
+        </article>
+        <article class="phase-card">
+          <span class="phase-number">03</span><span class="phase-icon" aria-hidden="true">⚖</span>
+          <h3>لحظة التصويت</h3><p>اختَر من تشكّ فيه. صوت واحد قد يغيّر مصير القرية بأكملها.</p>
+          <span class="phase-caption">قرار جماعي ومصير مجهول</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section roles-section" id="roles" aria-labelledby="roles-title">
+      <div class="section-heading">
+        <div><span class="section-kicker">وجوه من القرية</span><h2 id="roles-title">لكل دور <em>حكاية مختلفة.</em></h2><p>تعرّف على بعض الشخصيات التي قد تقابلها.</p></div>
+        <span class="heading-aside">03 <i>/</i> 03</span>
+      </div>
+      <div class="roles-grid">
+        <article class="role-card role-wolf"><span class="role-glyph" aria-hidden="true">♜</span><div class="role-copy"><h3>المستذئب</h3><p>يصطاد ليلاً ويحاول إخفاء هويته نهاراً.</p></div><span class="role-tag">فريق سري</span></article>
+        <article class="role-card"><span class="role-glyph" aria-hidden="true">♙</span><div class="role-copy"><h3>القروي</h3><p>يستخدم الملاحظة والإقناع لكشف الذئاب.</p></div><span class="role-tag">أهل القرية</span></article>
+        <article class="role-card role-seer"><span class="role-glyph" aria-hidden="true">✧</span><div class="role-copy"><h3>العرّافة</h3><p>تستطيع كشف حقيقة لاعب في كل ليلة.</p></div><span class="role-tag">دور خاص</span></article>
+        <article class="role-card role-witch"><span class="role-glyph" aria-hidden="true">⚗</span><div class="role-copy"><h3>الساحرة</h3><p>تمتلك جرعة إنقاذ وجرعة سم.</p></div><span class="role-tag">دور خاص</span></article>
+        <article class="role-card role-hunter"><span class="role-glyph" aria-hidden="true">⌖</span><div class="role-copy"><h3>الصياد</h3><p>قد يختار لاعباً ليأخذه معه عند خروجه.</p></div><span class="role-tag">دور خاص</span></article>
+        <article class="role-card role-guard"><span class="role-glyph" aria-hidden="true">⬡</span><div class="role-copy"><h3>الحارس</h3><p>يحمي لاعباً من هجوم الذئاب.</p></div><span class="role-tag">دور خاص</span></article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">☾</span><span class="brand-word">LUNARIS</span></a>
+      <p>في كل ليلة سرّ، وفي كل تصويت حكاية.</p>
+      <a class="back-top" href="#home">العودة للأعلى ↑</a>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
