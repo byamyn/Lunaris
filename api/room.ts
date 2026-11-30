@@ -74,9 +74,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
-  const supabase = createRoomServerClient(supabaseUrl, serviceRoleKey);
-
   try {
+    const { createRoomServerClient, executeRoomCommand, RoomRevisionConflict } =
+      await import("../apps/server/src/serverless.js");
+    const supabase = createRoomServerClient(supabaseUrl, serviceRoleKey);
     const { data, error } = await supabase.auth.getUser(token);
     if (error || !data.user) {
       res.status(401).json({ ok: false, error: "unauthorized" });
