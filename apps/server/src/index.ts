@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { createClient } from "@supabase/supabase-js";
 import { RoomManager } from "./rooms.js";
+import { deleteRoomSnapshot, loadRoomSnapshots, saveRoomSnapshots } from "./persistence.js";
 import { serveStatic } from "./static.js";
 
 const port = Number(process.env.PORT ?? 3001);
@@ -38,8 +39,18 @@ const rooms = new RoomManager({
   now: () => Date.now(),
   random: Math.random,
   setTimer: (fn, ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); },
-  emit: (userId, event, payload) => { io.to(`user:${userId}`).emit(event, payload); }
+  emit: (userId, event, payload) => { io.to(`user:${userId}`).emit(event, payload); },
+  ...(supabase ? {
+    persist: (snapshots) => saveRoomSnapshots(supabase, snapshots),
+    deleteSnapshot: (code) => deleteRoomSnapshot(supabase, code)
+  } : {})
 });
+
+if (supabase) {
+  const restored = await loadRoomSnapshots(supabase);
+  rooms.restore(restored);
+  console.info(`Restored ${restored.length} Lunaris room snapshot(s) from Supabase.`);
+}
 
 io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
