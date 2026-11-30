@@ -6,6 +6,16 @@ import type {
   Ack, ChatChannel, ChatMessage, ClientAction, MemberInfo, RoomInfo, RoomSettings, StateMessage
 } from "@lunaris/shared";
 
+export interface PersistedRoom {
+  code: string;
+  hostId: string;
+  status: "LOBBY" | "PLAYING" | "FINISHED";
+  members: { id: string; name: string; connected: boolean; left: boolean }[];
+  settings: RoomSettings;
+  game: GameState | null;
+  chat: ChatMessage[];
+}
+
 export interface Deps {
   now(): number;
   /** Schedules fn after ms and returns a cancel function. */
@@ -15,6 +25,8 @@ export interface Deps {
   random(): number;
   /** Reconnect grace period (default 60 s, per the approved rules). */
   graceMs?: number;
+  persist?(rooms: PersistedRoom[]): Promise<void>;
+  deleteSnapshot?(code: string): Promise<void>;
 }
 
 interface Member {
@@ -47,7 +59,52 @@ export function cleanName(raw: unknown): string | null {
 export class RoomManager {
   private rooms = new Map<string, Room>();
   private byUser = new Map<string, string>();
+  private persistenceQueue: Promise<void> = Promise.resolve();
   constructor(private readonly deps: Deps) {}
+
+  snapshot(): PersistedRoom[] {
+    return [...this.rooms.values()].map(room => ({
+      code: room.code, hostId: room.hostId, status: room.status,
+      members: room.members.map(({ id, name, connected, left }) => ({ id, name, connected, left })),
+      settings: { ...room.settings }, game: room.game, chat: room.chat
+    }));
+  }
+
+  restore(snapshots: PersistedRoom[]): void {
+    for (const saved of snapshots) {
+      if (!saved || !/^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(saved.code) ||
+          !Array.isArray(saved.members) || this.rooms.has(saved.code)) continue;
+      const members: Member[] = saved.members.map(m => ({
+        id: m.id, name: m.name, connected: false, left: m.left,
+        cancelGrace: null, lastChatAt: -Infinity
+      }));
+      const room: Room = {
+        code: saved.code, hostId: saved.hostId, status: saved.status,
+        members, settings: saved.settings, game: saved.game,
+        cancelTimer: null, chat: Array.isArray(saved.chat) ? saved.chat.slice(-CHAT_HISTORY) : []
+      };
+      this.rooms.set(room.code, room);
+      for (const member of members) {
+        if (!member.left) {
+          this.byUser.set(member.id, room.code);
+          member.cancelGrace = this.deps.setTimer(() => this.graceExpired(room, member.id), this.deps.graceMs ?? 60_000);
+        }
+      }
+      if (room.status === "PLAYING") this.schedule(room);
+    }
+  }
+
+  flushPersistence(): Promise<void> {
+    return this.persistenceQueue;
+  }
+
+  private persist(): void {
+    if (!this.deps.persist) return;
+    const snapshots = this.snapshot();
+    this.persistenceQueue = this.persistenceQueue
+      .then(() => this.deps.persist!(snapshots))
+      .catch(error => { console.error("Lunaris persistence failed", error); });
+  }
 
   /* ───── lobby ───── */
 
@@ -220,6 +277,7 @@ export class RoomManager {
     for (const r of room.members) {
       if (!r.left && this.canRead(room, r.id, channel)) this.deps.emit(r.id, "chat:msg", msg);
     }
+    this.persist();
     return { ok: true };
   }
 
@@ -286,6 +344,11 @@ export class RoomManager {
     room.cancelTimer?.();
     for (const m of room.members) { m.cancelGrace?.(); if (this.byUser.get(m.id) === room.code) this.byUser.delete(m.id); }
     this.rooms.delete(room.code);
+    if (this.deps.deleteSnapshot) {
+      this.persistenceQueue = this.persistenceQueue
+        .then(() => this.deps.deleteSnapshot!(room.code))
+        .catch(error => { console.error("Lunaris snapshot deletion failed", error); });
+    }
   }
 
   private member(id: string, name: string): Member {
@@ -322,5 +385,6 @@ export class RoomManager {
       const msg: StateMessage = { serverNow, room: info, view: room.game ? viewFor(room.game, m.id) : null };
       this.deps.emit(m.id, "state", msg);
     }
+    this.persist();
   }
 }
