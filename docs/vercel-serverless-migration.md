@@ -74,7 +74,9 @@ Run the complete Lunaris application on Vercel + the existing Lunaris Supabase p
 - `SUPABASE_SERVICE_ROLE_KEY` is not yet configured in the Vercel project. Add it as an encrypted server-only environment variable for Preview and Production; never expose it to browser code or commit it.
 - Supabase anonymous sign-in must be enabled in Authentication settings.
 - Supabase Realtime's **Allow public access** setting must be disabled so the private-channel policy is enforced.
-- No successful Vercel Preview or multi-client runtime test has been completed yet.
+- A Vercel Preview deployment is serving the homepage, `/play`, the browser transport, and public config successfully (HTTP 200). The currently deployed revision's `/api/room` invocation still fails during module initialization; a guarded lazy-import fix is committed and CI passes, but it has not yet been deployed.
+- Vercel's deployment API rejected the next Preview deployment with HTTP 402 because the team exceeded the free daily deployment API quota (retry after 24 hours). No production deployment was attempted.
+- No successful multi-client game runtime test has been completed yet.
 - Current CI covers the workspace and is being extended to typecheck the Vercel API routes; the latest run must pass before deployment.
 
 Do not treat the Vercel migration as production-ready until these configuration steps and deployed multi-player tests pass.
