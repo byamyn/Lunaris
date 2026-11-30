@@ -1,6 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createClient } from "@supabase/supabase-js";
-import { executeRoomCommand, RoomRevisionConflict } from "../apps/server/src/serverless.js";
+import { createRoomServerClient, executeRoomCommand, RoomRevisionConflict } from "../apps/server/src/serverless.js";
 
 type ApiRequest = IncomingMessage & { body?: unknown };
 type ApiResponse = ServerResponse & {
@@ -75,9 +74,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
+  const supabase = createRoomServerClient(supabaseUrl, serviceRoleKey);
 
   try {
     const { data, error } = await supabase.auth.getUser(token);
