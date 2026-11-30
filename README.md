@@ -1,23 +1,35 @@
-# Lunaris — Game UI Prototype
+# Lunaris
 
-واجهة عربية RTL للعبة اجتماعية تعتمد على الأدوار السرية وكشف الهوية، مبنية باستخدام HTML وCSS وJavaScript وSVG.
+Lunaris is an Arabic RTL online social-deduction game inspired by Loup-Garou.
 
-## الملفات
-- `index.html` — الصفحة الرئيسية وأقسام اللعب والتعريف.
-- `styles.css` — نظام التصميم والتجاوب مع الهاتف والحاسوب.
-- `app.js` — تفاعلات الواجهة الأمامية والتحقق من صيغة رمز الغرفة.
-- `assets/village.svg` — رسم متجهي لمشهد القرية الليلية.
+## Current repository state
+The original HTML/CSS/SVG prototype is preserved. Multiplayer foundations are being added incrementally: a server-authoritative game engine, authenticated Socket.IO transport, and Supabase persistence.
 
-## التشغيل
-افتح `index.html` مباشرة في المتصفح، أو شغّل خادماً محلياً ثابتاً من جذر المشروع.
+## Requirements
+- Node.js 22
+- npm
 
-## تحسينات تجربة المستخدم
-- تنقل متجاوب مع قائمة هاتف قابلة للفتح والإغلاق.
-- تسلسل بصري أوضح ودعوات فعل رئيسية متسقة.
-- إدخال رمز غرفة مع تنسيق تلقائي والتحقق من الصيغة ورسائل مساعدة.
-- حالات تفاعلية صادقة توضّح ما يحتاج إلى خادم قبل تفعيل اللعب.
-- دعم لوحة المفاتيح، مؤشرات التركيز، قارئات الشاشة، وتقليل الحركة.
-- تصميم متجاوب للشاشات الصغيرة والمتوسطة والكبيرة.
+## Workspace commands
+```sh
+npm install
+npm run typecheck
+npm test
+npm run build
+```
 
-## نطاق النسخة
-هذه واجهة Frontend فقط. لا تتضمن مصادقة أو إنشاء غرف فعلياً أو مطابقة لاعبين أو منطق جولات أو API أو قاعدة بيانات. التفاعلات الحالية توضيحية ولا تدّعي تنفيذ عمليات على خادم.
+## Server environment
+The server requires `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; `PORT` and `WEB_ORIGIN` are optional. Never expose the service-role key to browser code.
+
+## Documentation
+- [Approved game rules](docs/game-rules.md)
+- [Architecture and trust boundaries](docs/architecture.md)
+
+## Implementation status
+This foundation adds:
+- A fixed role distribution for 6–18 players.
+- Pure role assignment, vote resolution, win-condition, guard, and night-outcome rules.
+- Initial unit tests for these rules.
+- An authenticated Socket.IO server entrypoint.
+- A dedicated Supabase schema migration with RLS enabled.
+
+The room lifecycle, full phase orchestration, reconnect flow, private chat channels, frontend integration, and deployment configuration are still to be implemented and verified.
