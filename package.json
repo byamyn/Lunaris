@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p api/tsconfig.json",
     "test": "npm run test --workspace @lunaris/game-engine && npm run test --workspace @lunaris/server",
     "build": "npm run build -w @lunaris/game-engine && npm run build -w @lunaris/shared && npm run build -w @lunaris/server",
     "start": "npm run build && LUNARIS_DEV_AUTH=${LUNARIS_DEV_AUTH:-1} node apps/server/dist/index.js"
