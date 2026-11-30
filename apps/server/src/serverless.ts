@@ -88,6 +88,11 @@ export async function executeRoomCommand(
   }
 
   const now = Date.now();
+  const { error: expiredPresenceError } = await client.from("room_presence")
+    .delete()
+    .lt("expires_at", new Date(now).toISOString());
+  if (expiredPresenceError) throw new Error(`Could not clean expired Lunaris presence: ${expiredPresenceError.message}`);
+
   const [loaded, presenceResult] = await Promise.all([
     loadVersionedRoomSnapshots(client),
     client.from("room_presence")
