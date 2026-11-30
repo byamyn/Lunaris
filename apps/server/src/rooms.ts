@@ -208,6 +208,20 @@ export class RoomManager {
     return { ok: true };
   }
 
+  /** Resolve members whose durable presence lease has expired. */
+  expireDisconnected(): number {
+    let expired = 0;
+    for (const room of [...this.rooms.values()]) {
+      for (const member of [...room.members]) {
+        if (this.rooms.get(room.code) !== room) break;
+        if (member.left || member.connected) continue;
+        this.graceExpired(room, member.id);
+        expired += 1;
+      }
+    }
+    return expired;
+  }
+
   /** Send a fresh private projection and permitted chat history to one player. */
   syncUser(userId: string): void {
     const room = this.roomOf(userId);
