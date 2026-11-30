@@ -16,5 +16,6 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - run: npm run prepare:vercel
       - run: npm run typecheck
       - run: npm test
