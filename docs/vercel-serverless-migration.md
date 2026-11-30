@@ -23,25 +23,26 @@ Run the complete Lunaris application on Vercel + the existing Lunaris Supabase p
 
 ## Migration sequence
 
-### Stage 1 — deployment-safe frontend and identity
-- Add Vercel routing for static assets and the `/play` page.
-- Replace implicit guest IDs with Supabase anonymous sign-in.
-- Keep the existing Node server as a local development adapter only.
+### Stage 1 — static frontend and identity
+- Vercel routes `/play` and its static assets to `apps/web`.
+- The browser transport now uses Supabase Auth anonymous sessions and keeps the existing Socket.IO transport only as a local-development fallback.
+- The Vercel project is configured for Node 22 and has the public Supabase URL and publishable key.
 
 ### Stage 2 — transactional room state
-- Add room versioning, append-only events, and RPCs for create/join/leave/settings/start/action/chat.
-- Enforce membership, host privileges, phase, deadline, and private role projections inside trusted server-side code / database functions.
-- Add concurrent-action tests proving that only one command can commit against a given room version.
+- Added versioned snapshots and an append-only event log.
+- The Vercel command handler reloads authoritative snapshots for each request and commits mutations with compare-and-swap. Concurrent requests based on the same revision cannot both commit.
+- Durable presence leases and database-backed command/chat rate limits replace per-function memory for these concerns.
+- Each command builds per-player state projections only after the snapshot commit succeeds.
 
-### Stage 3 — realtime gateway
-- Add a Vercel WebSocket Function that authenticates the Supabase JWT, accepts commands, and subscribes to authorized Supabase Realtime Broadcast channels.
-- Use direct WebSocket transport and exponential-backoff reconnects.
-- Test multiple concurrent connections and multiple function instances.
+### Stage 3 — private realtime delivery
+- Added `POST /api/room` for authenticated game commands and `GET /api/config` for public browser configuration.
+- Supabase Realtime Broadcast uses private `user:<uuid>` topics. RLS allows each authenticated player to receive only their own topic; the browser never receives the service-role key.
+- The browser sends a heartbeat every 15 seconds; each request also advances expired game deadlines from the persisted game state.
 
-### Stage 4 — durable timers and production hardening
-- Add a Vercel Cron route and idempotent deadline-advance RPC.
-- Add rate limits, payload validation, channel authorization, observability, and cleanup.
-- Run the complete test suite and a multi-client deployment smoke test before switching production traffic.
+### Stage 4 — production verification
+- Verify Supabase anonymous sign-in is enabled and Realtime public access is disabled.
+- Configure the Vercel service-role secret, deploy a Preview, and test create/join/start/action/chat/reconnect with multiple players.
+- Verify deadline recovery and concurrent-command conflicts against the deployed functions before production traffic is switched.
 
 ## Non-negotiable correctness and security checks
 
@@ -53,26 +54,27 @@ Run the complete Lunaris application on Vercel + the existing Lunaris Supabase p
 
 ## Implementation status
 
-### Completed foundation
-- Added `room_snapshots.version`, `room_status`, and `phase_deadline` as additive columns. Existing rows default to version 0 and remain readable.
-- Added a private, service-role-only `room_snapshot_events` table.
-- Added `public.commit_room_snapshot(...)`, an invoker-rights RPC that uses a version compare-and-swap. The snapshot update and its event-log insert commit in one transaction.
-- Added server-side helpers to load snapshots with their CAS revisions and commit the next revision; stale writes are returned as conflicts, not success.
-- Added a stateless restoration mode that marks only the requesting user connected, plus `advanceExpired()` to progress overdue phases from persisted deadlines without depending on a live timer.
-- Added unit tests for successful commits, stale conflicts, invalid versions, database errors, stateless restoration, and deadline advancement.
+### Implemented
+- Added `room_snapshots.version`, `room_status`, and `phase_deadline`, plus a service-role-only compare-and-swap RPC and private event log.
+- Added `room_presence` leases, database-backed general/chat rate limits, and a private Realtime RLS policy scoped to `user:<auth.uid()>`.
+- Added stateless room restore, expired-presence cleanup, private player state synchronization, and deadline advancement from persisted deadlines.
+- Added `api/room.ts`, which authenticates the Supabase JWT, executes a command against a fresh snapshot, commits via CAS, then publishes only recipient-specific events.
+- Added `api/config.ts`, Vercel static rewrites, and a 10-second function duration setting.
+- Switched the hosted browser transport to Supabase Auth + private Realtime. Localhost retains the Socket.IO development fallback.
+- Set the Vercel project runtime to Node 22 and configured the public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` environment variables.
 
-### Verified against the Lunaris Supabase project
-- Migration `20261130224651_versioned_room_snapshots` applied successfully.
-- A database test committed revision 1, rejected a stale write at expected revision 0, committed revision 2, and verified both event rows.
-- Test snapshot and event rows were deleted after verification.
-- Privilege check confirmed `service_role` can execute the RPC and `authenticated` cannot.
-- Supabase security checks returned no findings at warning severity.
+### Applied to the dedicated Lunaris Supabase project
+- `20261130224651_versioned_room_snapshots`
+- `20261130225442_private_realtime_presence`
+- `20261130230204_rate_limit_buckets`
+- Database checks confirm the private user-topic policy exists, service-role execution is granted, and authenticated clients have no direct access to the presence table or rate-limit RPC.
+- Supabase security, performance, and health advisors currently return no warning findings.
 
-### Not yet implemented
-- The current Node Socket.IO server still uses its in-memory `RoomManager` and legacy snapshot upsert path.
-- No Vercel API/WebSocket gateway has been switched on.
-- Supabase anonymous sign-in has not been enabled or wired into the browser.
-- Realtime channel authorization/fan-out and durable deadline processing are not yet connected.
-- No Vercel deployment has been made or verified.
+### Remaining production blockers
+- `SUPABASE_SERVICE_ROLE_KEY` is not yet configured in the Vercel project. Add it as an encrypted server-only environment variable for Preview and Production; never expose it to browser code or commit it.
+- Supabase anonymous sign-in must be enabled in Authentication settings.
+- Supabase Realtime's **Allow public access** setting must be disabled so the private-channel policy is enforced.
+- No successful Vercel Preview or multi-client runtime test has been completed yet.
+- Current CI covers the workspace and is being extended to typecheck the Vercel API routes; the latest run must pass before deployment.
 
-Do not route real players to a serverless gateway until the command handlers reload authoritative state, commit via this RPC, and build each player's private projection only after the commit succeeds.
+Do not treat the Vercel migration as production-ready until these configuration steps and deployed multi-player tests pass.
