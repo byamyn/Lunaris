@@ -1,8 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PersistedRoom } from "./rooms.js";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
 /** Load snapshots only from the private server-side table. */
 export async function loadRoomSnapshots(client: SupabaseClient): Promise<PersistedRoom[]> {
   const { data, error } = await client.from("room_snapshots").select("payload");
@@ -10,10 +8,9 @@ export async function loadRoomSnapshots(client: SupabaseClient): Promise<Persist
   return (data ?? []).map(row => row.payload as unknown as PersistedRoom);
 }
 
-/** Persist authenticated UUID-backed rooms; local guest rooms intentionally remain ephemeral. */
+/** Persist room state for authenticated users and server-issued guest identities. */
 export async function saveRoomSnapshots(client: SupabaseClient, rooms: PersistedRoom[]): Promise<void> {
   const rows = rooms
-    .filter(room => UUID.test(room.hostId) && room.members.every(member => UUID.test(member.id)))
     .map(room => ({ code: room.code, owner_id: room.hostId, payload: room, updated_at: new Date().toISOString() }));
   if (rows.length > 0) {
     const { error } = await client.from("room_snapshots").upsert(rows, { onConflict: "code" });
