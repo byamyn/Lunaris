@@ -60,6 +60,7 @@ export class RoomManager {
   private rooms = new Map<string, Room>();
   private byUser = new Map<string, string>();
   private persistenceQueue: Promise<void> = Promise.resolve();
+  private persistenceError: unknown = null;
   constructor(private readonly deps: Deps) {}
 
   snapshot(): PersistedRoom[] {
@@ -94,16 +95,23 @@ export class RoomManager {
     }
   }
 
-  flushPersistence(): Promise<void> {
-    return this.persistenceQueue;
+  async flushPersistence(): Promise<void> {
+    await this.persistenceQueue;
+    if (this.persistenceError) throw this.persistenceError;
   }
 
   private persist(): void {
     if (!this.deps.persist) return;
     const snapshots = this.snapshot();
     this.persistenceQueue = this.persistenceQueue
-      .then(() => this.deps.persist!(snapshots))
-      .catch(error => { console.error("Lunaris persistence failed", error); });
+      .then(async () => {
+        await this.deps.persist!(snapshots);
+        this.persistenceError = null;
+      })
+      .catch(error => {
+        this.persistenceError = error;
+        console.error("Lunaris persistence failed", error);
+      });
   }
 
   /* ───── lobby ───── */
