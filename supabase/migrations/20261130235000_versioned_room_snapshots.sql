@@ -44,7 +44,6 @@ create table if not exists public.room_snapshot_events (
 alter table public.room_snapshot_events enable row level security;
 revoke all on table public.room_snapshot_events from anon, authenticated;
 grant select, insert, update, delete on table public.room_snapshot_events to service_role;
-grant usage, select on sequence public.room_snapshot_events_version_seq to service_role;
 
 create or replace function public.commit_room_snapshot(
   p_code text,
