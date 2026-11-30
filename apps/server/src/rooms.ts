@@ -71,12 +71,13 @@ export class RoomManager {
     }));
   }
 
-  restore(snapshots: PersistedRoom[]): void {
+  restore(snapshots: PersistedRoom[], connectedUserIds: readonly string[] = []): void {
+    const connected = new Set(connectedUserIds);
     for (const saved of snapshots) {
       if (!saved || !/^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(saved.code) ||
           !Array.isArray(saved.members) || this.rooms.has(saved.code)) continue;
       const members: Member[] = saved.members.map(m => ({
-        id: m.id, name: m.name, connected: false, left: m.left,
+        id: m.id, name: m.name, connected: connected.has(m.id), left: m.left,
         cancelGrace: null, lastChatAt: -Infinity
       }));
       const room: Room = {
@@ -88,7 +89,9 @@ export class RoomManager {
       for (const member of members) {
         if (!member.left) {
           this.byUser.set(member.id, room.code);
-          member.cancelGrace = this.deps.setTimer(() => this.graceExpired(room, member.id), this.deps.graceMs ?? 60_000);
+          if (!member.connected) {
+            member.cancelGrace = this.deps.setTimer(() => this.graceExpired(room, member.id), this.deps.graceMs ?? 60_000);
+          }
         }
       }
       if (room.status === "PLAYING") this.schedule(room);
@@ -205,6 +208,25 @@ export class RoomManager {
     return { ok: true };
   }
 
+  /**
+   * Advance at most one overdue phase per room. Serverless request handlers call
+   * this after restoring snapshots; correctness depends on persisted deadlines,
+   * never on a function instance keeping a setTimeout alive.
+   */
+  advanceExpired(now = this.deps.now()): number {
+    let advanced = 0;
+    for (const room of this.rooms.values()) {
+      if (room.status !== "PLAYING" || !room.game || room.game.deadline === null || now < room.game.deadline) continue;
+      const result = applyAction(room.game, { type: "TIMEOUT" }, now);
+      if (result.ok) {
+        room.game = result.state;
+        this.afterChange(room);
+        advanced += 1;
+      }
+    }
+    return advanced;
+  }
+
   /* ───── gameplay ───── */
 
   act(userId: string, raw: unknown): Ack {
@@ -312,10 +334,11 @@ export class RoomManager {
     const room = this.roomOf(userId);
     if (!room) return;
     const m = room.members.find(x => x.id === userId)!;
+    const wasConnected = m.connected;
     m.cancelGrace?.(); m.cancelGrace = null;
     m.connected = connected;
     if (connected) {
-      this.broadcast(room);
+      this.broadcast(room, !wasConnected);
       this.deps.emit(userId, "chat:history", room.chat.filter(c => this.canRead(room, userId, c.channel)));
       return;
     }
@@ -386,13 +409,13 @@ export class RoomManager {
     };
   }
 
-  private broadcast(room: Room): void {
+  private broadcast(room: Room, persist = true): void {
     const info = this.info(room), serverNow = this.deps.now();
     for (const m of room.members) {
       if (m.left) continue;
       const msg: StateMessage = { serverNow, room: info, view: room.game ? viewFor(room.game, m.id) : null };
       this.deps.emit(m.id, "state", msg);
     }
-    this.persist();
+    if (persist) this.persist();
   }
 }
