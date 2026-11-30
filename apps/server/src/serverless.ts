@@ -192,7 +192,7 @@ export async function executeRoomCommand(
     const { error } = await client.from("room_presence").upsert({
       user_id: userId,
       room_code: currentRoom.code,
-      expires_at: new Date(Date.now() + 45_000).toISOString(),
+      expires_at: new Date(Date.now() + 60_000).toISOString(),
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
     if (error) throw new Error(`Could not refresh Lunaris presence: ${error.message}`);
