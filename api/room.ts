@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createRoomServerClient, executeRoomCommand, RoomRevisionConflict } from "../apps/server/src/serverless.js";
+import { createRoomServerClient, executeRoomCommand, RoomRevisionConflict } from "../apps/server/dist/serverless.js";
 
 type ApiRequest = IncomingMessage & { body?: unknown };
 type ApiResponse = ServerResponse & {
