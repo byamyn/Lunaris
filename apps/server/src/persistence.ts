@@ -59,3 +59,18 @@ export async function commitRoomSnapshot(
   }
   return { version };
 }
+
+export interface VersionedRoomSnapshot {
+  room: PersistedRoom;
+  version: number;
+}
+
+/** Load authoritative room payloads together with their CAS revision. */
+export async function loadVersionedRoomSnapshots(client: SupabaseClient): Promise<VersionedRoomSnapshot[]> {
+  const { data, error } = await client.from("room_snapshots").select("payload,version");
+  if (error) throw new Error(`Could not load versioned Lunaris snapshots: ${error.message}`);
+  return (data ?? []).map(row => ({
+    room: row.payload as unknown as PersistedRoom,
+    version: Number(row.version)
+  }));
+}
