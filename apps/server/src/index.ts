@@ -86,10 +86,16 @@ io.on("connection", socket => {
       if (now - windowStart > 10_000) { windowStart = now; count = 0; }
       const reply: Ack = typeof ack === "function" ? ack : () => undefined;
       if (++count > 40) return reply({ ok: false, error: "rate_limited" });
-      try { reply(handler(asObject(payload))); } catch (error) {
-        console.error(`handler ${event} failed`, error);
-        reply({ ok: false, error: "server_error" });
-      }
+      void (async () => {
+        try {
+          const result = handler(asObject(payload));
+          await rooms.flushPersistence();
+          reply(result);
+        } catch (error) {
+          console.error(`handler ${event} failed`, error);
+          reply({ ok: false, error: "server_error" });
+        }
+      })();
     });
   };
 
