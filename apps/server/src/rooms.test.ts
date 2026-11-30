@@ -202,3 +202,21 @@ describe("stateless restoration", () => {
     expect(manager.advanceExpired()).toBe(0);
   });
 });
+
+
+describe("expired presence leases", () => {
+  it("removes only players whose presence lease is missing", () => {
+    const { h, code } = lobby(6);
+    const restored = new RoomManager({
+      now: h.now,
+      random: () => 0.5,
+      setTimer: () => () => undefined,
+      emit: () => undefined,
+      graceMs: 0
+    });
+    restored.restore(h.mgr.snapshot(), ["u1", "u3"]);
+    expect(restored.expireDisconnected()).toBe(4);
+    const room = restored.snapshot().find(item => item.code === code);
+    expect(room?.members.map(member => member.id).sort()).toEqual(["u1", "u3"]);
+  });
+});
