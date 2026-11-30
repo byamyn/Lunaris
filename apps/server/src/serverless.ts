@@ -1,0 +1,197 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { RoomManager, type PersistedRoom } from "./rooms.js";
+import { commitRoomSnapshot, loadVersionedRoomSnapshots } from "./persistence.js";
+
+export class RoomRevisionConflict extends Error {
+  constructor() {
+    super("room_revision_conflict");
+    this.name = "RoomRevisionConflict";
+  }
+}
+
+type PlayerEvent =
+  | "room:create"
+  | "room:join"
+  | "room:leave"
+  | "room:settings"
+  | "room:start"
+  | "game:action"
+  | "chat:send"
+  | "presence:heartbeat";
+
+type OutgoingEvent = { event: string; payload: unknown };
+
+const objectValue = (value: unknown): Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+
+async function publishPrivateEvents(
+  client: SupabaseClient,
+  events: Map<string, OutgoingEvent[]>
+): Promise<void> {
+  for (const [userId, messages] of events) {
+    const channel = client.channel(`user:${userId}`, { config: { private: true } });
+    try {
+      for (const message of messages) {
+        const status = await channel.send({
+          type: "broadcast",
+          event: message.event,
+          payload: message.payload
+        });
+        if (status !== "ok") {
+          // The database commit is authoritative; a reconnect/heartbeat can resync the view.
+          console.error("Lunaris Realtime delivery failed", { userId, event: message.event, status });
+        }
+      }
+    } finally {
+      await client.removeChannel(channel);
+    }
+  }
+}
+
+/**
+ * Execute one authenticated game command against a freshly loaded snapshot.
+ * A command is acknowledged only after its snapshot revision commits atomically.
+ */
+export async function executeRoomCommand(
+  client: SupabaseClient,
+  userId: string,
+  event: PlayerEvent,
+  rawPayload: unknown
+): Promise<{ ok: boolean; error?: string; [key: string]: unknown }> {
+  const payload = objectValue(rawPayload);
+
+  const { data: allowed, error: limitError } = await client.rpc("consume_room_command_limit", {
+    p_user_id: userId,
+    p_limit: 40,
+    p_window_ms: 10_000
+  });
+  if (limitError) throw new Error(`Rate-limit check failed: ${limitError.message}`);
+  if (allowed !== true) return { ok: false, error: "rate_limited" };
+
+  const now = Date.now();
+  const [loaded, presenceResult] = await Promise.all([
+    loadVersionedRoomSnapshots(client),
+    client.from("room_presence")
+      .select("user_id,room_code")
+      .gt("expires_at", new Date(now).toISOString())
+  ]);
+  if (presenceResult.error) throw new Error(`Could not load Lunaris presence: ${presenceResult.error.message}`);
+
+  const versions = new Map<string, number>();
+  const savedPayloads = new Map<string, string>();
+  const codes = new Set<string>();
+  for (const item of loaded) {
+    versions.set(item.room.code, item.version);
+    savedPayloads.set(item.room.code, JSON.stringify(item.room));
+    codes.add(item.room.code);
+  }
+
+  const onlineIds = new Set<string>(
+    (presenceResult.data ?? []).map((row: { user_id: string }) => row.user_id)
+  );
+  // The current authenticated request itself proves this player is online.
+  onlineIds.add(userId);
+
+  const outgoing = new Map<string, OutgoingEvent[]>();
+  const emit = (recipient: string, name: string, message: unknown): void => {
+    const list = outgoing.get(recipient) ?? [];
+    list.push({ event: name, payload: message });
+    outgoing.set(recipient, list);
+  };
+
+  const manager = new RoomManager({
+    now: () => Date.now(),
+    random: Math.random,
+    graceMs: 0,
+    setTimer: (fn, ms) => {
+      // Expired disconnect grace periods are resolved during this request.
+      // Future game deadlines are advanced lazily on the next request/Cron tick.
+      if (ms <= 0) queueMicrotask(fn);
+      return () => undefined;
+    },
+    emit,
+    persist: async (rooms: PersistedRoom[]) => {
+      for (const room of rooms) {
+        const fingerprint = JSON.stringify(room);
+        if (savedPayloads.get(room.code) === fingerprint) continue;
+        const expectedVersion = versions.get(room.code) ?? 0;
+        const committed = await commitRoomSnapshot(client, room, expectedVersion);
+        if (!committed) throw new RoomRevisionConflict();
+        versions.set(room.code, committed.version);
+        savedPayloads.set(room.code, fingerprint);
+        codes.add(room.code);
+      }
+    },
+    deleteSnapshot: async (code: string) => {
+      const expectedVersion = versions.get(code);
+      if (expectedVersion === undefined) return;
+      const { data, error } = await client.from("room_snapshots")
+        .delete()
+        .eq("code", code)
+        .eq("version", expectedVersion)
+        .select("code");
+      if (error) throw new Error(`Could not delete Lunaris room snapshot: ${error.message}`);
+      if (!data?.length) throw new RoomRevisionConflict();
+      versions.delete(code);
+      savedPayloads.delete(code);
+      codes.delete(code);
+    }
+  });
+
+  manager.restore(loaded.map(item => item.room), [...onlineIds]);
+  manager.syncUser(userId);
+  manager.advanceExpired();
+
+  let result: { ok: boolean; error?: string; [key: string]: unknown };
+  switch (event) {
+    case "room:create":
+      result = manager.create(userId, payload.name);
+      break;
+    case "room:join":
+      result = manager.join(userId, payload.name, payload.code);
+      break;
+    case "room:leave":
+      result = manager.leave(userId);
+      break;
+    case "room:settings":
+      result = manager.setSettings(userId, payload);
+      break;
+    case "room:start":
+      result = manager.start(userId);
+      break;
+    case "game:action":
+      result = manager.act(userId, payload);
+      break;
+    case "chat:send":
+      result = manager.chat(userId, payload.channel, payload.text);
+      break;
+    case "presence:heartbeat":
+      result = { ok: true };
+      break;
+    default:
+      result = { ok: false, error: "bad_request" };
+  }
+
+  await manager.flushPersistence();
+
+  const currentRoom = manager.snapshot().find(room =>
+    room.members.some(member => member.id === userId && !member.left)
+  );
+  if (currentRoom) {
+    const { error } = await client.from("room_presence").upsert({
+      user_id: userId,
+      room_code: currentRoom.code,
+      expires_at: new Date(Date.now() + 45_000).toISOString(),
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw new Error(`Could not refresh Lunaris presence: ${error.message}`);
+  } else {
+    const { error } = await client.from("room_presence").delete().eq("user_id", userId);
+    if (error) throw new Error(`Could not clear Lunaris presence: ${error.message}`);
+  }
+
+  await publishPrivateEvents(client, outgoing);
+  return result;
+}
