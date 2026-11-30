@@ -162,3 +162,43 @@ describe("chat channels", () => {
     expect(h.mgr.chat(living, "day", "again")).toEqual({ ok: false, error: "rate_limited" });
   });
 });
+
+
+describe("stateless restoration", () => {
+  it("restores only the requesting user as connected", () => {
+    const { h, code, ids } = lobby(6);
+    h.mgr.start("u1");
+    const saved = h.mgr.snapshot();
+    const restored = new RoomManager({
+      now: h.now,
+      random: () => 0.5,
+      setTimer: () => () => undefined,
+      emit: () => undefined
+    });
+    restored.restore(saved, ["u3"]);
+    const members = restored.snapshot()[0]!.members;
+    expect(members.find(m => m.id === "u3")!.connected).toBe(true);
+    expect(members.filter(m => m.id !== "u3").every(m => !m.connected)).toBe(true);
+    expect(restored.join("new-user", "New", code)).toEqual({ ok: false, error: "game_in_progress" });
+    expect(ids).toHaveLength(6);
+  });
+
+  it("advances an expired phase from its stored deadline without a live timer", () => {
+    let now = 10_000;
+    const manager = new RoomManager({
+      now: () => now,
+      random: () => 0.42,
+      setTimer: () => () => undefined,
+      emit: () => undefined
+    });
+    const created = manager.create("u1", "Host");
+    if (!created.ok) throw new Error("create failed");
+    for (let i = 2; i <= 6; i++) manager.join(`u${i}`, `Player${i}`, created.code);
+    expect(manager.start("u1").ok).toBe(true);
+    expect(manager.snapshot()[0]!.game!.phase).toBe("NIGHT_GUARD");
+    now += 20_001;
+    expect(manager.advanceExpired()).toBe(1);
+    expect(manager.snapshot()[0]!.game!.phase).toBe("NIGHT_SEER");
+    expect(manager.advanceExpired()).toBe(0);
+  });
+});
