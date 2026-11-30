@@ -1,5 +1,4 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createRoomServerClient, executeRoomCommand, RoomRevisionConflict } from "../apps/server/dist/serverless.js";
 
 type ApiRequest = IncomingMessage & { body?: unknown };
 type ApiResponse = ServerResponse & {
@@ -75,24 +74,23 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   }
 
   try {
-    const { createRoomServerClient, executeRoomCommand, RoomRevisionConflict } =
-      await import("../apps/server/src/serverless.js");
-    const supabase = createRoomServerClient(supabaseUrl, serviceRoleKey);
+    const runtime = await import("../apps/server/dist/serverless.js");
+    const supabase = runtime.createRoomServerClient(supabaseUrl, serviceRoleKey);
     const { data, error } = await supabase.auth.getUser(token);
     if (error || !data.user) {
       res.status(401).json({ ok: false, error: "unauthorized" });
       return;
     }
 
-    const result = await executeRoomCommand(
+    const result = await runtime.executeRoomCommand(
       supabase,
       data.user.id,
-      event as Parameters<typeof executeRoomCommand>[2],
+      event as Parameters<typeof runtime.executeRoomCommand>[2],
       body.payload
     );
     res.status(result.ok ? 200 : result.error === "rate_limited" ? 429 : 400).json(result);
   } catch (error) {
-    if (error instanceof RoomRevisionConflict || (error instanceof Error && error.message.includes("room_revision_conflict"))) {
+    if (error instanceof Error && (error.name === "RoomRevisionConflict" || error.message === "room_revision_conflict")) {
       res.status(409).json({ ok: false, error: "room_conflict", retry: true });
       return;
     }
