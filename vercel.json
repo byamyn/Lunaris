@@ -6,8 +6,18 @@
     }
   },
   "rewrites": [
-    { "source": "/play", "destination": "/apps/web/play.html" },
-    { "source": "/play/", "destination": "/apps/web/play.html" },
-    { "source": "/play/:path*", "destination": "/apps/web/:path*" }
-  ]
+    {
+      "source": "/play",
+      "destination": "/apps/web/play.html"
+    },
+    {
+      "source": "/play/",
+      "destination": "/apps/web/play.html"
+    },
+    {
+      "source": "/play/:path*",
+      "destination": "/apps/web/:path*"
+    }
+  ],
+  "outputDirectory": "public"
 }
