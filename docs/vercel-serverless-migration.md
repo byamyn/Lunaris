@@ -57,8 +57,9 @@ Run the complete Lunaris application on Vercel + the existing Lunaris Supabase p
 - Added `room_snapshots.version`, `room_status`, and `phase_deadline` as additive columns. Existing rows default to version 0 and remain readable.
 - Added a private, service-role-only `room_snapshot_events` table.
 - Added `public.commit_room_snapshot(...)`, an invoker-rights RPC that uses a version compare-and-swap. The snapshot update and its event-log insert commit in one transaction.
-- Added a server-side TypeScript helper that calls the RPC and treats a stale revision as a conflict (null), not as success.
-- Added unit tests for successful commits, stale conflicts, invalid versions, and database errors.
+- Added server-side helpers to load snapshots with their CAS revisions and commit the next revision; stale writes are returned as conflicts, not success.
+- Added a stateless restoration mode that marks only the requesting user connected, plus `advanceExpired()` to progress overdue phases from persisted deadlines without depending on a live timer.
+- Added unit tests for successful commits, stale conflicts, invalid versions, database errors, stateless restoration, and deadline advancement.
 
 ### Verified against the Lunaris Supabase project
 - Migration `20261130224651_versioned_room_snapshots` applied successfully.
