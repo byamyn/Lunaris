@@ -59,7 +59,8 @@ Run the complete Lunaris application on Vercel + the existing Lunaris Supabase p
 - Added `room_presence` leases, database-backed general/chat rate limits, and a private Realtime RLS policy scoped to `user:<auth.uid()>`.
 - Added stateless room restore, expired-presence cleanup, private player state synchronization, and deadline advancement from persisted deadlines.
 - Added `api/room.ts`, which authenticates the Supabase JWT, executes a command against a fresh snapshot, commits via CAS, then publishes only recipient-specific events.
-- Added `api/config.ts`, Vercel static rewrites, and a 10-second function duration setting.
+- Added `api/config.ts`, Vercel static rewrites, a generated `public/` output directory, and a 10-second function duration setting.
+- Upgraded Vitest to `5.1.2`; dependency audit now reports zero vulnerabilities.
 - Switched the hosted browser transport to Supabase Auth + private Realtime. Localhost retains the Socket.IO development fallback.
 - Set the Vercel project runtime to Node 22 and configured the public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` environment variables.
 
@@ -77,6 +78,6 @@ Run the complete Lunaris application on Vercel + the existing Lunaris Supabase p
 - A Vercel Preview deployment is serving the homepage, `/play`, the browser transport, and public config successfully (HTTP 200). The currently deployed revision's `/api/room` invocation still fails during module initialization; a guarded lazy-import fix is committed and CI passes, but it has not yet been deployed.
 - Vercel's deployment API rejected the next Preview deployment with HTTP 402 because the team exceeded the free daily deployment API quota (retry after 24 hours). No production deployment was attempted.
 - No successful multi-client game runtime test has been completed yet.
-- Current CI covers the workspace and is being extended to typecheck the Vercel API routes; the latest run must pass before deployment.
+- CI now builds the server, prepares the Vercel static output, typechecks workspace and API routes, and runs tests. Latest run `46534366972` passed; `npm audit` reports zero vulnerabilities after upgrading Vitest to `5.1.2`.
 
 Do not treat the Vercel migration as production-ready until these configuration steps and deployed multi-player tests pass.
