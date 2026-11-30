@@ -30,7 +30,7 @@ async function publishPrivateEvents(
   client: SupabaseClient,
   events: Map<string, OutgoingEvent[]>
 ): Promise<void> {
-  for (const [userId, messages] of events) {
+  await Promise.all([...events].map(async ([userId, messages]) => {
     const channel = client.channel(`user:${userId}`, { config: { private: true } });
     try {
       for (const message of messages) {
@@ -47,7 +47,7 @@ async function publishPrivateEvents(
     } finally {
       await client.removeChannel(channel);
     }
-  }
+  }));
 }
 
 /**
@@ -65,10 +65,21 @@ export async function executeRoomCommand(
   const { data: allowed, error: limitError } = await client.rpc("consume_room_command_limit", {
     p_user_id: userId,
     p_limit: 40,
-    p_window_ms: 10_000
+    p_window_ms: 10_000,
+    p_bucket: "general"
   });
   if (limitError) throw new Error(`Rate-limit check failed: ${limitError.message}`);
   if (allowed !== true) return { ok: false, error: "rate_limited" };
+  if (event === "chat:send") {
+    const { data: chatAllowed, error: chatLimitError } = await client.rpc("consume_room_command_limit", {
+      p_user_id: userId,
+      p_limit: 1,
+      p_window_ms: 400,
+      p_bucket: "chat"
+    });
+    if (chatLimitError) throw new Error(`Chat rate-limit check failed: ${chatLimitError.message}`);
+    if (chatAllowed !== true) return { ok: false, error: "rate_limited" };
+  }
 
   const now = Date.now();
   const [loaded, presenceResult] = await Promise.all([
