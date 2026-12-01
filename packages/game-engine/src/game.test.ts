@@ -230,6 +230,26 @@ describe("hunter and win conditions", () => {
     expect(s.deadline).toBe(originalDeadline);
   });
 
+  it.each(["NIGHT_GUARD", "DISCUSSION", "VOTE"] as const)(
+    "restores the interrupted %s phase after a departing hunter shoots",
+    phase => {
+      let s = newGame(8);
+      if (phase !== "NIGHT_GUARD") {
+        s = night(s);
+        s = tick(s); // discussion
+        if (phase === "VOTE") s = tick(s);
+      }
+      expect(s.phase).toBe(phase);
+      const hunter = one(s, "hunter");
+      const deadline = s.deadline;
+      s = act(s, { type: "LEAVE", actor: hunter }, 0);
+      expect(s.phase).toBe("HUNTER_SHOT");
+      s = act(s, { type: "HUNTER_SHOOT", actor: hunter, target: wolfOf(s) }, 1);
+      expect(s.phase).toBe(phase);
+      expect(s.deadline).toBe(deadline);
+    }
+  );
+
   it("lets a dead hunter shoot before the game can end", () => {
     let s = newGame(8);
     const h = one(s, "hunter");
