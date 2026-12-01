@@ -179,3 +179,22 @@ body.modal-open { overflow: hidden; }
 .friend-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
 .friend-actions .compact-button { padding: 6px 9px; font-size: 10px; }
 .subtle-button { border-color: var(--line); background: transparent; color: var(--muted); }
+
+
+/* Small-screen layout hardening */
+.home-header { grid-template-columns: minmax(0, 1fr) minmax(44px, auto); column-gap: 12px; }
+.profile-trigger, .profile-label { min-width: 0; }
+.modal-panel { min-height: 0; }
+.modal-content { min-height: 0; overscroll-behavior: contain; }
+.friend-row { flex-wrap: wrap; }
+.friend-row > strong { flex: 1 1 90px; }
+.friend-actions { margin-inline-start: auto; }
+@media (max-width: 380px) {
+  .join-controls { flex-wrap: wrap; }
+  .join-controls .compact-button { flex: 1 1 100%; min-height: 42px; }
+  .setting-row { align-items: flex-start; padding: 10px 0; }
+  .setting-row select { max-width: 48%; }
+  .profile-summary { gap: 9px; padding: 10px; }
+  .leader-row { grid-template-columns: 28px minmax(0, 1fr); }
+  .leader-row > span:nth-of-type(2) { grid-column: 2; }
+}
