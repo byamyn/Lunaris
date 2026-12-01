@@ -80,7 +80,7 @@ io.on("connection", socket => {
 
   // Simple flood guard: at most 40 events per 10 seconds per socket.
   let windowStart = Date.now(), count = 0;
-  const on = (event: string, handler: (payload: Record<string, unknown>) => unknown): void => {
+  const on = (event: string, handler: (payload: Record<string, unknown>) => unknown | Promise<unknown>): void => {
     socket.on(event, (payload: unknown, ack?: Ack) => {
       const now = Date.now();
       if (now - windowStart > 10_000) { windowStart = now; count = 0; }
@@ -88,7 +88,7 @@ io.on("connection", socket => {
       if (++count > 40) return reply({ ok: false, error: "rate_limited" });
       void (async () => {
         try {
-          const result = handler(asObject(payload));
+          const result = await handler(asObject(payload));
           await rooms.flushPersistence();
           reply(result);
         } catch (error) {
@@ -106,6 +106,19 @@ io.on("connection", socket => {
   on("room:start", () => rooms.start(userId));
   on("game:action", p => rooms.act(userId, p));
   on("chat:send", p => rooms.chat(userId, p.channel, p.text));
+  on("room:invite", async p => {
+    const targetId = typeof p.userId === "string" ? p.userId.toLowerCase() : "";
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuid.test(targetId) || targetId === userId) return { ok: false, error: "invalid_target" };
+    if (!supabase) return { ok: false, error: "not_friends" };
+    const low = userId < targetId ? userId : targetId;
+    const high = userId < targetId ? targetId : userId;
+    const { data, error } = await supabase.from("friendships").select("status")
+      .eq("user_low", low).eq("user_high", high).maybeSingle();
+    if (error) throw error;
+    if (data?.status !== "accepted") return { ok: false, error: "not_friends" };
+    return rooms.invite(userId, targetId);
+  });
 
   socket.on("disconnect", () => {
     void io.in(`user:${userId}`).fetchSockets().then(remaining => {
