@@ -108,7 +108,7 @@
         body: `<p class="modal-description">اختر كيف تريد دخول القرية.</p>
           ${actionButton("إنشاء غرفة جديدة", "create-room", "menu-row-primary")}
           <div class="join-box"><label for="room-code">الانضمام باستخدام رمز</label><div class="join-controls"><input id="room-code" type="text" maxlength="10" placeholder="LUNA-284" dir="ltr" autocomplete="off" autocapitalize="characters"><button class="compact-button" type="button" data-modal-action="join-room">انضمام</button></div><p class="field-note" id="join-feedback" aria-live="polite">أدخل رمز الغرفة الذي شاركه المضيف.</p></div>
-          <button class="menu-row is-disabled" type="button" disabled><span>استعراض الغرف العامة</span><span class="coming-soon">قريباً</span></button>`
+          ${actionButton("استعراض الغرف العامة", "browse-rooms")}`
       },
       profile: {
         title: "الملف الشخصي",
@@ -125,6 +125,7 @@
           ${actionButton("المساعدة", "help")} ${actionButton("حول Lunaris", "about")}
           ${authSession?.user && !authSession.user.is_anonymous ? actionButton("تسجيل الخروج", "sign-out", "menu-row-danger") : '<p class="field-note">أنت تلعب كضيف. أنشئ حساباً من الملف الشخصي لحفظ إمكانية العودة إليه.</p>'}`
       },
+      browse: { title: "الغرف العامة", body: `<p class="modal-description">غرف الانتظار المفتوحة للانضمام.</p><div id="public-rooms-list"><p class="field-note">جارٍ تحميل الغرف…</p></div><button class="menu-row" type="button" data-modal-action="browse-rooms"><span>تحديث القائمة</span><span aria-hidden="true">↻</span></button>` },
       friends: {
         title: "الأصدقاء",
         body: `<div class="empty-state"><span aria-hidden="true">♧</span><strong>قائمة الأصدقاء فارغة</strong><p>يمكنك دعوة أصدقائك إلى غرفة بعد إنشائها ومشاركة رمزها معهم.</p><button class="compact-button" type="button" data-modal-action="open-play">إنشاء غرفة</button></div>`
@@ -166,6 +167,39 @@
     content.innerHTML = view.body;
   }
 
+
+  async function loadPublicRooms() {
+    const target = $("#public-rooms-list");
+    if (!target) return;
+    if (!authClient) {
+      target.innerHTML = '<p class="field-note">خدمة الحسابات غير متاحة حالياً. أعد المحاولة بعد قليل.</p>';
+      return;
+    }
+    target.innerHTML = '<p class="field-note">جارٍ تحميل الغرف…</p>';
+    try {
+      const { data } = await authClient.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("unauthorized");
+      const response = await fetch("/api/rooms", {
+        headers: { authorization: "Bearer " + token },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "server_error");
+      if (activeView !== "browse") return;
+      if (!Array.isArray(result.rooms) || result.rooms.length === 0) {
+        target.innerHTML = '<div class="empty-state"><span aria-hidden="true">⌂</span><strong>لا توجد غرف عامة متاحة الآن</strong><p>يمكنك إنشاء غرفة ودعوة أصدقائك.</p></div>';
+        return;
+      }
+      target.innerHTML = result.rooms.map(room => {
+        const full = room.playerCount >= room.maxPlayers;
+        return `<article class="public-room"><div><strong>${escapeHtml(room.code)}</strong><small>المضيف: ${escapeHtml(room.hostName)} · ${room.playerCount}/${room.maxPlayers} لاعب</small></div><button class="compact-button" type="button" data-modal-action="join-public-room" data-code="${escapeHtml(room.code)}" ${full ? "disabled" : ""}>${full ? "مكتملة" : "انضمام"}</button></article>`;
+      }).join("");
+    } catch (error) {
+      target.innerHTML = '<p class="field-note">تعذر تحميل الغرف. تحقق من اتصالك وحاول مجدداً.</p><button class="compact-button" type="button" data-modal-action="browse-rooms">إعادة المحاولة</button>';
+    }
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   }
@@ -191,6 +225,8 @@
     if (action) {
       const key = action.dataset.modalAction;
       if (key === "create-room" || key === "open-play") goToPlay();
+      else if (key === "browse-rooms") { activeView = "browse"; renderModal(); void loadPublicRooms(); }
+      else if (key === "join-public-room") { const code = action.dataset.code; if (code) goToPlay(code); }
       else if (key === "sign-in" || key === "sign-up") {
         void (async () => {
           if (!authClient) { announce("خدمة الحسابات غير متاحة حالياً."); return; }
