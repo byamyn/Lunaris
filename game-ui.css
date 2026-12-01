@@ -265,7 +265,7 @@ body::before {
   max-width: none;
   max-height: none;
   overflow: visible;
-  box-sizing: content-box;
+  box-sizing: border-box;
   vector-effect: non-scaling-stroke;
 }
 .game-icon path,
@@ -283,4 +283,41 @@ body::before {
 @media (max-width: 620px) {
   .side-icon { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
   .role-icon { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+}
+
+
+/* Responsive layout safeguards */
+.profile-trigger,
+.profile-label { min-width: 0; }
+.modal-panel { min-height: 0; }
+.modal-content {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .home-shell { padding-block: 10px; }
+  .home-header { min-height: 48px; }
+  .side-actions {
+    top: auto;
+    right: 50%;
+    bottom: 86px;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    transform: translateX(50%);
+  }
+  .side-action { min-width: 84px; padding: 6px 8px; }
+  .home-footer { padding-bottom: 4px; gap: 6px; }
+  .start-button { min-height: 48px; }
+}
+@media (max-width: 360px) {
+  .home-shell { padding-inline: 12px; }
+  .home-header { column-gap: 8px; }
+  .profile-trigger { gap: 6px; padding-inline: 2px; }
+  .avatar { width: 38px; height: 38px; }
+  .profile-label strong { max-width: 82px; }
+  .side-actions { right: 5px; }
+  .side-action { min-width: 52px; }
+  .modal-content { padding-inline: 12px; }
+  .menu-row { gap: 8px; padding-inline: 11px; }
 }
