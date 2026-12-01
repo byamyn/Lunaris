@@ -21,3 +21,17 @@
 .profile-recent-row strong { color: var(--gold-bright); }
 .profile-recent-row span, .profile-recent-row small { color: var(--muted); }
 @media (max-width: 380px) { .profile-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* Achievement badges */
+.profile-achievements-wrap { margin: 14px 0 4px; }
+.profile-achievements-wrap > strong { display: block; margin-bottom: 8px; font-size: 12px; }
+.profile-achievements { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.achievement-card { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 9px 7px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.025); }
+.achievement-card.is-locked { opacity: .55; }
+.achievement-card.is-unlocked { border-color: rgba(201,168,117,.48); background: rgba(201,168,117,.07); }
+.achievement-icon { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 8px; background: rgba(201,168,117,.12); color: var(--gold-bright); font-size: 15px; }
+.achievement-copy { display: grid; min-width: 0; gap: 1px; }
+.achievement-copy strong { overflow: hidden; color: var(--text); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.achievement-copy small { overflow: hidden; color: var(--subtle); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.achievement-state { margin-inline-start: auto; color: var(--gold-bright); font-size: 9px; white-space: nowrap; }
+@media (max-width: 340px) { .profile-achievements { grid-template-columns: 1fr; } }
