@@ -46,6 +46,11 @@
       const { data, error } = await authClient.auth.getSession();
       if (error) throw error;
       authSession = data.session;
+      if (!authSession) {
+        const guest = await authClient.auth.signInAnonymously();
+        if (guest.error || !guest.data.session) throw guest.error || new Error("anonymous_auth_unavailable");
+        authSession = guest.data.session;
+      }
       authClient.auth.onAuthStateChange((_event, session) => {
         authSession = session;
         updateName();
