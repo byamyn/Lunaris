@@ -74,7 +74,9 @@ describe("lobby", () => {
     expect(h.mgr.invite("u2", "u3")).toEqual({ ok: false, error: "not_host" });
     expect(h.mgr.invite("u1", "u1")).toEqual({ ok: false, error: "invalid_target" });
     expect(h.mgr.invite("u1", "u2")).toEqual({ ok: false, error: "already_in_room" });
-    expect(h.mgr.invite("u1", "u3")).toEqual({ ok: true });
+    expect(h.mgr.invite("u1", "u3", false)).toEqual({ ok: false, error: "user_offline" });
+    expect(h.events("u3").some(event => event.event === "room:invite:received")).toBe(false);
+    expect(h.mgr.invite("u1", "u3", true)).toEqual({ ok: true });
     const invite = h.events("u3").find(event => event.event === "room:invite:received");
     expect(invite?.payload).toEqual({ roomCode: code, inviterId: "u1", inviterName: "Host" });
   });
