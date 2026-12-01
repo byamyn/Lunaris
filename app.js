@@ -36,7 +36,7 @@
 
   async function syncPublicProfile() {
     if (!authClient?.auth || !authSession?.user) return;
-    const displayName = safeName().replace(/[\\u0000-\\u001f\\u007f<>]/g, "").replace(/\\s+/g, " ").trim().slice(0, 32);
+    const displayName = safeName().replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 32);
     if (displayName.length < 2) return;
     const { error } = await authClient.from("profiles").upsert({
       id: authSession.user.id, display_name: displayName, updated_at: new Date().toISOString()
