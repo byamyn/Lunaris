@@ -19,7 +19,7 @@
   const TEAM = { village: "القرويون", wolves: "الذئاب" };
   const ERRORS = {
     invalid_name: "اكتب اسماً صحيحاً.", already_in_room: "أنت في غرفة بالفعل.", room_not_found: "لا توجد غرفة بهذا الرمز.",
-    game_in_progress: "اللعبة بدأت بالفعل.", not_friends: "يمكنك دعوة أصدقائك المقبولين فقط.", invalid_target: "لا يمكن دعوة هذا اللاعب.", already_in_room: "هذا اللاعب في غرفة بالفعل.", not_in_room: "أنت لست داخل غرفة.", room_full: "الغرفة ممتلئة.", not_host: "هذا للمضيف فقط.",
+    game_in_progress: "اللعبة بدأت بالفعل.", not_friends: "يمكنك دعوة أصدقائك المقبولين فقط.", user_offline: "لا يمكن دعوة صديق غير متصل.", invalid_target: "لا يمكن دعوة هذا اللاعب.", already_in_room: "هذا اللاعب في غرفة بالفعل.", not_in_room: "أنت لست داخل غرفة.", room_full: "الغرفة ممتلئة.", not_host: "هذا للمضيف فقط.",
     not_enough_players: "تحتاج 6 لاعبين على الأقل.", rate_limited: "أبطئ قليلاً.", chat_forbidden: "لا يمكنك الكتابة هنا الآن.",
     wrong_phase: "ليس وقت هذا الفعل.", not_allowed: "هذا الفعل غير متاح لك.", already_acted: "فعلتَ هذا بالفعل.",
     invalid_target: "هدف غير صالح.", potion_unavailable: "الجرعة غير متاحة.", empty: "اكتب رسالة أولاً.",
@@ -321,7 +321,7 @@
     } else if (Array.isArray(S.inviteFriends)) {
       o.hidden = false;
       o.innerHTML = `<div class="modal card"><h2>دعوة صديق</h2>
-        ${S.inviteFriends.length ? `<ul class="members">${S.inviteFriends.map(friend => `<li><span>${esc(friend.name || "لاعب")}</span><button class="btn" data-act="invite-send" data-user="${esc(friend.id)}">دعوة</button></li>`).join("")}</ul>` : '<p class="muted">لا يوجد أصدقاء لإضافتهم بعد.</p>'}
+        ${S.inviteFriends.length ? `<ul class="members">${S.inviteFriends.map(friend => `<li><span class="dot${friend.online ? "" : " off"}" title="${friend.online ? "متصل" : "غير متصل"}" aria-label="${friend.online ? "متصل" : "غير متصل"}"></span><span>${esc(friend.name || "لاعب")}</span><span class="muted small">${friend.online ? "متصل" : "غير متصل"}</span><button class="btn" data-act="invite-send" data-user="${esc(friend.id)}" ${friend.online ? "" : "disabled"}>${friend.online ? "دعوة" : "غير متصل"}</button></li>`).join("")}</ul>` : '<p class="muted">لا يوجد أصدقاء لإضافتهم بعد.</p>'}
         <button class="btn btn-block" data-act="invite-close" style="margin-top:10px">إغلاق</button></div>`;
     } else if (S.tutorial) {
       o.hidden = false;
