@@ -20,7 +20,8 @@
         if (localSocket) localSocket.emit(event, payload, ack);
         else pending.push([event, payload, ack]);
         return proxy;
-      }
+      },
+      getFriends() { return Promise.resolve([]); }
     };
 
     const script = document.createElement("script");
@@ -79,6 +80,17 @@
           if (typeof ack === "function") ack(result);
         });
         return socket;
+      },
+      async getFriends() {
+        const { data } = await client.auth.getSession();
+        const token = data.session?.access_token;
+        if (!token) throw new Error("unauthorized");
+        const response = await fetch("/api/friends", {
+          headers: { authorization: "Bearer " + token }, cache: "no-store"
+        });
+        if (!response.ok) throw new Error("friends_unavailable");
+        const result = await response.json();
+        return Array.isArray(result.friends) ? result.friends : [];
       }
     };
 
@@ -128,7 +140,7 @@
         const userId = data.session.user.id;
         client.realtime.setAuth(data.session.access_token);
         channel = client.channel("user:" + userId, { config: { private: true } });
-        for (const event of ["state", "chat:msg", "chat:history"]) {
+        for (const event of ["state", "chat:msg", "chat:history", "room:invite:received"]) {
           channel.on("broadcast", { event }, message => {
             dispatch(event, message?.payload ?? message);
           });
