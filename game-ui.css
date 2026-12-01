@@ -622,3 +622,105 @@ button svg.game-icon {
 .profile-trigger .avatar { overflow: hidden; border-radius: 50%; }
 .profile-trigger .avatar > img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 .profile-avatar-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+
+
+/* Home screen visual correction — mobile */
+#main.home-shell {
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+#main.home-shell .profile-trigger .avatar {
+  overflow: hidden;
+  border-radius: 50%;
+  background: #211b28;
+}
+#main.home-shell .profile-trigger .avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+#main.home-shell .settings-trigger svg.game-icon {
+  width: 24px !important;
+  height: 24px !important;
+  color: #f0d7a7 !important;
+  stroke: #f0d7a7 !important;
+}
+#main.home-shell .empty-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 300px;
+}
+#main.home-shell .empty-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  width: min(68vw, 310px);
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  border: 1px solid rgba(216,183,125,.34);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216,183,125,.12), rgba(25,19,29,.18) 58%, transparent 72%);
+  box-shadow: 0 0 65px rgba(216,183,125,.09), inset 0 0 40px rgba(216,183,125,.06);
+}
+#main.home-shell .empty-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 16%;
+  transform: translateX(-50%);
+  width: min(88vw, 430px);
+  height: clamp(100px, 19vh, 170px);
+  opacity: .82;
+  background: linear-gradient(180deg, rgba(22,17,26,.95), rgba(7,7,13,.98));
+  clip-path: polygon(0 100%,0 48%,8% 48%,8% 28%,14% 28%,14% 55%,21% 55%,21% 38%,28% 38%,28% 60%,36% 60%,36% 18%,43% 18%,43% 0,50% 0,50% 58%,58% 58%,58% 34%,65% 34%,65% 60%,73% 60%,73% 25%,80% 25%,80% 48%,88% 48%,88% 38%,94% 38%,94% 58%,100% 58%,100% 100%);
+  filter: drop-shadow(0 -8px 18px rgba(216,183,125,.12));
+}
+#main.home-shell .stage-mark {
+  display: block;
+  position: relative;
+  z-index: 1;
+  color: #e8cea0;
+  font-size: 54px;
+  text-shadow: 0 0 28px rgba(216,183,125,.55);
+}
+#main.home-shell > .home-footer > button.start-button {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(220px, 72vw) !important;
+  min-width: 0 !important;
+  max-width: 220px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  flex: 0 0 50px !important;
+  padding: 0 24px !important;
+  gap: 10px !important;
+  border: 1px solid #d8b77d !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, rgba(48,37,39,.98), rgba(19,16,23,.98)) !important;
+  color: #f0dfbf !important;
+  font-size: 14px !important;
+  box-shadow: inset 0 0 0 1px rgba(216,183,125,.12), 0 8px 24px rgba(0,0,0,.4) !important;
+}
+#main.home-shell > .home-footer > button.start-button > svg {
+  display: none !important;
+}
+#main.home-shell > .home-footer > button.start-button::before,
+#main.home-shell > .home-footer > button.start-button::after {
+  color: #e8c98f !important;
+  font-size: 10px !important;
+}
+@media (max-width: 620px) {
+  #main.home-shell .empty-stage { min-height: 0; flex: 1 1 auto; }
+  #main.home-shell .empty-stage::before { width: min(68vw, 290px); }
+  #main.home-shell .empty-stage::after { bottom: 17%; }
+  #main.home-shell > .home-footer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+}
