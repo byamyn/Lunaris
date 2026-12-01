@@ -1,69 +1,21 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101018">
-  <meta name="description" content="Lunaris — لعبة الخداع وكشف الهوية. اجمع فريقك واكتشف من يخفي الحقيقة.">
-  <meta name="color-scheme" content="dark">
-  <title>Lunaris — لكل ليلة سرّ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="apps/web/screens/profile.css">
-  <link rel="stylesheet" href="apps/web/screens/entry.css">
-  <link rel="stylesheet" href="apps/web/screens/game-ui.css?v=homefix-46378e52">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
-  <script src="apps/web/screens/roles.js" defer></script>
-  <script src="apps/web/screens/views.js" defer></script>
-  <script src="apps/web/screens/home.js" defer></script>
-  <script src="apps/web/screens/profile.js" defer></script>
-  <script src="apps/web/screens/entry.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050912">
+<meta name="description" content="Lunaris — الذئب المستذئب">
+<title>Lunaris – الذئب المستذئب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <section class="entry-screen" id="lunaris-splash" aria-label="شاشة التحميل">
-    <div class="entry-card">
-      <span class="entry-spinner" role="status" aria-label="جارٍ التحميل"></span>
-    </div>
-  </section>
-  <section class="entry-screen" id="lunaris-entry" aria-label="الدخول إلى Lunaris" hidden>
-    <div class="entry-card">
-      <div class="entry-actions">
-        <button class="entry-action" id="entry-account" type="button">تسجيل الدخول أو إنشاء حساب</button>
+<div id="bg" role="img" aria-label="أشخاص يجلسون على جذوع في حلقة حول نار مخيم ليلاً"></div><div id="shade"></div>
+<button class="snd" id="snd" data-a="snd" aria-label="كتم الصوت">🔊</button><main id="app"></main><div id="ov" hidden></div>
 
-      </div>
-    </div>
-  </section>
-  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
-  <main id="main" class="home-shell">
-    <header class="home-header">
-      <button class="profile-trigger" type="button" data-open="profile" aria-haspopup="dialog">
-        <span class="avatar" aria-hidden="true"><img class="profile-avatar-image" src="/player-default.jpg" alt="" loading="eager" decoding="async" onerror="this.onerror=null;this.parentElement.textContent='؟'"></span>
-        <span class="profile-label"><strong id="player-name">لاعب جديد</strong><small>الملف الشخصي</small></span>
-      </button>
-      <button class="icon-button settings-trigger" type="button" data-open="settings" aria-label="الإعدادات" title="الإعدادات">
-        <svg class="game-icon" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/></svg>
-      </button>
-    </header>
-    <aside class="side-actions" aria-label="القوائم">
-      <button class="side-action" type="button" data-open="friends"><svg class="game-icon side-icon" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>الأصدقاء</span></button>
-      <button class="side-action" type="button" data-open="more"><svg class="game-icon side-icon" viewBox="-1 -1 26 26" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>المزيد</span></button>
-    </aside>
-    <section class="empty-stage" aria-label="المساحة الرئيسية"><span class="stage-mark" aria-hidden="true">✦</span></section>
-    <footer class="home-footer">
-      <button class="start-button" type="button" data-open="play"><svg class="game-icon start-icon" viewBox="-1 -1 26 26" aria-hidden="true"><path d="m14.5 17.5 3 3L22 16l-3-3"/><path d="m3 3 7.5 7.5"/><path d="m13 5 6-2 2 2-2 6"/><path d="m3 21 6-6"/><path d="m5 13 6-6"/><path d="m7 17 4 4"/></svg><span>ابدأ اللعب</span></button>
-    </footer>
-  </main>
-  <div class="modal-backdrop" id="modal-backdrop" hidden>
-    <section class="modal-panel" id="main-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
-      <header class="modal-header">
-        <div><h1 id="modal-title">القائمة</h1></div>
-        <button class="icon-button close-button" type="button" data-close aria-label="إغلاق النافذة">×</button>
-      </header>
-      <div class="modal-content" id="modal-content"></div>
-    </section>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js" defer></script>
 </body>
 </html>
