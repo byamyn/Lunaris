@@ -153,3 +153,14 @@ body.modal-open { overflow: hidden; }
   .modal-content { padding: 14px 16px 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+
+/* Friends and player discovery */
+.friend-section { margin-top: 18px; }
+.friend-section h3 { margin: 0 0 8px; color: var(--gold-bright); font-size: 12px; }
+.friend-row { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.friend-avatar { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; color: var(--gold-bright); background: rgba(255,255,255,.035); }
+.friend-row > strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; font-weight: 600; }
+.friend-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.friend-actions .compact-button { padding: 6px 9px; font-size: 10px; }
+.subtle-button { border-color: var(--line); background: transparent; color: var(--muted); }
