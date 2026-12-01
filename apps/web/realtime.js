@@ -127,14 +127,17 @@
         });
 
         client.auth.onAuthStateChange((_event, session) => {
+          if (session?.user?.is_anonymous) {
+            void client.auth.signOut();
+            return;
+          }
           if (session?.access_token) client.realtime.setAuth(session.access_token);
         });
 
-        let { data } = await client.auth.getSession();
-        if (!data.session) {
-          const signedIn = await client.auth.signInAnonymously();
-          if (signedIn.error || !signedIn.data.session) throw new Error("unauthorized");
-          data = { session: signedIn.data.session };
+        const { data, error } = await client.auth.getSession();
+        if (error || !data.session || data.session.user.is_anonymous) {
+          if (data.session?.user?.is_anonymous) void client.auth.signOut();
+          throw new Error("unauthorized");
         }
 
         const userId = data.session.user.id;
