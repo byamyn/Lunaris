@@ -23,6 +23,7 @@ type PlayerEvent =
   | "room:start"
   | "game:action"
   | "chat:send"
+  | "room:invite"
   | "presence:heartbeat";
 
 type OutgoingEvent = { event: string; payload: unknown };
@@ -181,6 +182,25 @@ export async function executeRoomCommand(
     case "chat:send":
       result = manager.chat(userId, payload.channel, payload.text);
       break;
+    case "room:invite": {
+      const targetId = typeof payload.userId === "string" ? payload.userId.toLowerCase() : "";
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (!uuid.test(targetId) || targetId === userId) {
+        result = { ok: false, error: "invalid_target" };
+        break;
+      }
+      const low = userId < targetId ? userId : targetId;
+      const high = userId < targetId ? targetId : userId;
+      const { data: friendship, error: friendshipError } = await client.from("friendships")
+        .select("status").eq("user_low", low).eq("user_high", high).maybeSingle();
+      if (friendshipError) throw new Error(`Could not verify friendship: ${friendshipError.message}`);
+      if (friendship?.status !== "accepted") {
+        result = { ok: false, error: "not_friends" };
+        break;
+      }
+      result = manager.invite(userId, targetId);
+      break;
+    }
     case "presence:heartbeat":
       result = { ok: true };
       break;
