@@ -25,7 +25,7 @@ export default async function handler(req: Request, res: Response): Promise<void
   try {
     const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: auth, error: authError } = await client.auth.getUser(token);
-    if (authError || !auth.user) return void fail(res, 401, "unauthorized");
+    if (authError || !auth.user || auth.user.is_anonymous) return void fail(res, 401, "unauthorized");
     const userId = auth.user.id;
 
     const { data: allowed, error: limitError } = await client.rpc("consume_room_command_limit", {
