@@ -216,6 +216,20 @@ describe("day voting", () => {
 });
 
 describe("hunter and win conditions", () => {
+  it("allows a hunter who leaves to take the shot, then resumes the interrupted phase", () => {
+    let s = newGame(8);
+    const hunter = one(s, "hunter");
+    const originalDeadline = s.deadline;
+    s = act(s, { type: "LEAVE", actor: hunter }, 100);
+    expect(s.phase).toBe("HUNTER_SHOT");
+    expect(viewFor(s, hunter).prompt).toMatchObject({ kind: "hunter" });
+    const target = wolfOf(s);
+    s = act(s, { type: "HUNTER_SHOOT", actor: hunter, target }, 200);
+    expect(s.players.find(p => p.id === target)!.alive).toBe(false);
+    expect(s.phase).toBe("NIGHT_GUARD");
+    expect(s.deadline).toBe(originalDeadline);
+  });
+
   it("lets a dead hunter shoot before the game can end", () => {
     let s = newGame(8);
     const h = one(s, "hunter");
