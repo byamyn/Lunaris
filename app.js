@@ -184,6 +184,13 @@
 
   function renderModal() {
     const name = safeName();
+    const views = window.LunarisScreenViews({
+      name, authSession,
+      muted: localStorage.getItem(STORAGE.muted) === "1",
+      actionButton, escapeHtml, roles, iconSvg
+    });
+
+    const name = safeName();
     const views = {
       play: {
         title: "ابدأ اللعب",
