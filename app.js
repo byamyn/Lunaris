@@ -212,6 +212,7 @@
   }
 
   function goToPlay(code = "") {
+    try { localStorage.setItem("lunaris_name", safeName()); } catch { /* storage may be unavailable */ }
     const destination = "/play" + (code ? "#" + encodeURIComponent(code) : "");
     window.location.href = destination;
   }
