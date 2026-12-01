@@ -13,6 +13,7 @@ export interface PersistedRoom {
   members: { id: string; name: string; connected: boolean; left: boolean }[];
   settings: RoomSettings;
   game: GameState | null;
+  startedAt: number | null;
   chat: ChatMessage[];
 }
 
@@ -36,7 +37,7 @@ interface Member {
 
 interface Room {
   code: string; hostId: string; status: "LOBBY" | "PLAYING" | "FINISHED";
-  members: Member[]; settings: RoomSettings; game: GameState | null;
+  members: Member[]; settings: RoomSettings; game: GameState | null; startedAt: number | null;
   cancelTimer: (() => void) | null; chat: ChatMessage[];
 }
 
@@ -67,7 +68,7 @@ export class RoomManager {
     return [...this.rooms.values()].map(room => ({
       code: room.code, hostId: room.hostId, status: room.status,
       members: room.members.map(({ id, name, connected, left }) => ({ id, name, connected, left })),
-      settings: { ...room.settings }, game: room.game, chat: room.chat
+      settings: { ...room.settings }, game: room.game, startedAt: room.startedAt, chat: room.chat
     }));
   }
 
@@ -82,7 +83,7 @@ export class RoomManager {
       }));
       const room: Room = {
         code: saved.code, hostId: saved.hostId, status: saved.status,
-        members, settings: saved.settings, game: saved.game,
+        members, settings: saved.settings, game: saved.game, startedAt: saved.startedAt ?? null,
         cancelTimer: null, chat: Array.isArray(saved.chat) ? saved.chat.slice(-CHAT_HISTORY) : []
       };
       this.rooms.set(room.code, room);
@@ -126,7 +127,7 @@ export class RoomManager {
     const code = this.newCode();
     const room: Room = {
       code, hostId: userId, status: "LOBBY", settings: { ...DEFAULT_ROOM_SETTINGS },
-      members: [this.member(userId, name)], game: null, cancelTimer: null, chat: []
+      members: [this.member(userId, name)], game: null, startedAt: null, cancelTimer: null, chat: []
     };
     this.rooms.set(code, room);
     this.byUser.set(userId, code);
@@ -209,6 +210,7 @@ export class RoomManager {
     if (members.length < MIN_PLAYERS) return fail("not_enough_players");
     if (members.length > MAX_PLAYERS) return fail("room_full");
     room.members = members;
+    room.startedAt = this.deps.now();
     room.game = createGame({
       players: members.map(m => ({ id: m.id, name: m.name })),
       now: this.deps.now(), rng: () => this.deps.random(),
