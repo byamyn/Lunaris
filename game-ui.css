@@ -512,3 +512,19 @@ body::before {
  .side-actions { bottom:100px; }
  .home-shell { padding-top:12px; }
 }
+
+
+/* Compact primary play button */
+.start-button {
+  width: min(240px, 76vw);
+  min-height: 50px;
+  padding: 0 38px;
+  font-size: 15px;
+  letter-spacing: .3px;
+  box-shadow: inset 0 0 0 1px rgba(216,183,125,.09), 0 7px 22px rgba(0,0,0,.38);
+}
+.start-button::before { right: 12px; font-size: 9px; }
+.start-button::after { left: 12px; font-size: 9px; }
+@media (max-width: 360px) {
+  .start-button { width: min(220px, 74vw); min-height: 46px; font-size: 14px; }
+}
