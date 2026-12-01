@@ -54,7 +54,7 @@
   }
 
   function actionButton(label, action, extra = "") {
-    return `<button class="menu-row" type="button" data-modal-action="${action}" ${extra}><span>${label}</span><span aria-hidden="true">←</span></button>`;
+    return `<button class="menu-row ${extra}" type="button" data-modal-action="${action}"><span>${label}</span><span aria-hidden="true">←</span></button>`;
   }
 
   function renderModal() {
@@ -63,7 +63,7 @@
       play: {
         title: "ابدأ اللعب",
         body: `<p class="modal-description">اختر كيف تريد دخول القرية.</p>
-          ${actionButton("إنشاء غرفة جديدة", "create-room", 'class="menu-row menu-row-primary"')}
+          ${actionButton("إنشاء غرفة جديدة", "create-room", "menu-row-primary")}
           <div class="join-box"><label for="room-code">الانضمام باستخدام رمز</label><div class="join-controls"><input id="room-code" type="text" maxlength="10" placeholder="LUNA-284" dir="ltr" autocomplete="off" autocapitalize="characters"><button class="compact-button" type="button" data-modal-action="join-room">انضمام</button></div><p class="field-note" id="join-feedback" aria-live="polite">أدخل رمز الغرفة الذي شاركه المضيف.</p></div>
           <button class="menu-row is-disabled" type="button" disabled><span>استعراض الغرف العامة</span><span class="coming-soon">قريباً</span></button>`
       },
