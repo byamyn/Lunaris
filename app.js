@@ -182,7 +182,7 @@
     window.location.href = destination;
   }
 
-  document.addEventListener("click", event => {
+  document.addEventListener("click", async event => {
     const open = event.target.closest("[data-open]");
     const close = event.target.closest("[data-close]");
     const action = event.target.closest("[data-modal-action]");
