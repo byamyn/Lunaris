@@ -11,12 +11,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="profile.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
   <script src="app.js" defer></script>
+  <script src="profile.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
-
   <main id="main" class="home-shell">
     <header class="home-header">
       <button class="profile-trigger" type="button" data-open="profile" aria-haspopup="dialog">
@@ -31,29 +32,17 @@
         <span aria-hidden="true">⚙</span>
       </button>
     </header>
-
     <aside class="side-actions" aria-label="القوائم">
-      <button class="side-action" type="button" data-open="friends">
-        <span class="side-icon" aria-hidden="true">♧</span><span>الأصدقاء</span>
-      </button>
-      <button class="side-action" type="button" data-open="more">
-        <span class="side-icon" aria-hidden="true">⋯</span><span>المزيد</span>
-      </button>
+      <button class="side-action" type="button" data-open="friends"><span class="side-icon" aria-hidden="true">♧</span><span>الأصدقاء</span></button>
+      <button class="side-action" type="button" data-open="more"><span class="side-icon" aria-hidden="true">⋯</span><span>المزيد</span></button>
     </aside>
-
-    <section class="empty-stage" aria-label="المساحة الرئيسية">
-      <span class="stage-mark" aria-hidden="true">✦</span>
-    </section>
-
+    <section class="empty-stage" aria-label="المساحة الرئيسية"><span class="stage-mark" aria-hidden="true">✦</span></section>
     <footer class="home-footer">
       <p class="home-hint">اجمع فريقك… فالليل لا ينتظر أحداً</p>
-      <button class="start-button" type="button" data-open="play">
-        <span>ابدأ اللعب</span><span class="start-arrow" aria-hidden="true">←</span>
-      </button>
+      <button class="start-button" type="button" data-open="play"><span>ابدأ اللعب</span><span class="start-arrow" aria-hidden="true">←</span></button>
       <span class="footer-version">LUNARIS <i>·</i> لكل ليلة سرّ</span>
     </footer>
   </main>
-
   <div class="modal-backdrop" id="modal-backdrop" hidden>
     <section class="modal-panel" id="main-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
       <header class="modal-header">
@@ -63,7 +52,6 @@
       <div class="modal-content" id="modal-content"></div>
     </section>
   </div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
