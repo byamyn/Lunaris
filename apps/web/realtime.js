@@ -149,6 +149,7 @@
           if (status === "SUBSCRIBED") {
             connected = true;
             dispatch("connect");
+            dispatch("server:ready", { userId });
             void send("presence:heartbeat");
           } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
             if (connected) dispatch("disconnect");
