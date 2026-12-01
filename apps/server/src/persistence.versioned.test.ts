@@ -9,6 +9,7 @@ const room: PersistedRoom = {
   members: [{ id: "host-user", name: "Host", connected: true, left: false }],
   settings: { discussionSec: 120, voteSec: 45, publicVotes: false },
   game: null,
+  startedAt: null,
   chat: []
 };
 
