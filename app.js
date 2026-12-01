@@ -137,7 +137,7 @@
     shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>'
   };
   function iconSvg(name, extra = "") {
-    return `<svg class="game-icon ${extra}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${iconPaths[name] || iconPaths.ellipsis}</svg>`;
+    return `<svg class="game-icon ${extra}" viewBox="-1 -1 26 26" aria-hidden="true" focusable="false">${iconPaths[name] || iconPaths.ellipsis}</svg>`;
   }
   function actionButton(label, action, extra = "") {
     const icons = { history: "history", leaderboard: "trophy", rules: "scroll-text", roles: "users", help: "eye", about: "user-round" };
