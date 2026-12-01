@@ -68,6 +68,11 @@
       const avatar = panel.querySelector("[data-profile-avatar]");
       const input = panel.querySelector("#profile-avatar-url");
       if (avatar) avatar.innerHTML = avatarMarkup(profile.avatar_url, profile.display_name);
+      const homeAvatar = document.querySelector(".profile-trigger .avatar");
+      if (homeAvatar) {
+        homeAvatar.innerHTML = avatarMarkup(profile.avatar_url, profile.display_name);
+        homeAvatar.classList.toggle("has-profile-image", !!profile.avatar_url);
+      }
       if (input) input.value = profile.avatar_url || "";
       panel.querySelector("[data-profile-stats]").innerHTML = statsMarkup(dataJson.stats || {
         gamesPlayed: 0, wins: 0, losses: 0, winRate: 0
