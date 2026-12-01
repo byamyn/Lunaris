@@ -45,7 +45,19 @@
     });
   });
 
-  socket.on("connect", () => { $("#conn").hidden = true; });
+  let autoJoinAttempted = false;
+  socket.on("connect", () => {
+    $("#conn").hidden = true;
+    const sharedCode = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+    if (!autoJoinAttempted && /^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(sharedCode)) {
+      autoJoinAttempted = true;
+      const savedName = store.get("lunaris_player_name") || store.get("lunaris_name") || "لاعب جديد";
+      store.set("lunaris_name", savedName);
+      send("room:join", { name: savedName, code: sharedCode }).then(result => {
+        if (result?.ok) history.replaceState(null, "", "/play");
+      });
+    }
+  });
   socket.on("disconnect", () => { $("#conn").hidden = false; });
   socket.on("connect_error", e => { $("#conn").hidden = false; if (e.message === "unauthorized") toast(ERRORS.unauthorized); });
 
@@ -127,7 +139,7 @@
       <h1>في هذه القرية، الحقيقة لا تنام</h1>
       <p class="muted">6–18 لاعباً. أنشئ غرفة وشارك الرمز مع أصدقائك.</p>
       <label for="nm">اسمك</label>
-      <input id="nm" type="text" maxlength="20" autocomplete="nickname" value="${esc(store.get("lunaris_name"))}" placeholder="مثال: ليلى">
+      <input id="nm" type="text" maxlength="20" autocomplete="nickname" value="${esc(store.get("lunaris_name") || store.get("lunaris_player_name"))}" placeholder="مثال: ليلى">
       <button class="btn btn-primary btn-block" data-act="create" style="margin-top:14px">إنشاء غرفة جديدة</button>
       <div class="divider">أو</div>
       <label for="cd">رمز الغرفة</label>
