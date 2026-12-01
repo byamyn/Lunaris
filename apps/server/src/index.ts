@@ -117,7 +117,9 @@ io.on("connection", socket => {
       .eq("user_low", low).eq("user_high", high).maybeSingle();
     if (error) throw error;
     if (data?.status !== "accepted") return { ok: false, error: "not_friends" };
-    return rooms.invite(userId, targetId);
+    const activeSockets = await io.in(`user:${targetId}`).fetchSockets();
+    if (activeSockets.length === 0) return { ok: false, error: "user_offline" };
+    return rooms.invite(userId, targetId, true);
   });
 
   socket.on("disconnect", () => {
