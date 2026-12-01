@@ -105,6 +105,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .switch input:checked + span { background: #8c7148; }
 .switch input:checked + span::after { transform: translateX(-18px); }
 .switch input:focus-visible + span { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.public-room { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.025); }
+.public-room > div { min-width: 0; display: grid; gap: 5px; }
+.public-room strong { color: var(--gold-bright); font-size: 13px; direction: ltr; text-align: right; }
+.public-room small { color: var(--muted); font-size: 10px; }
+.public-room button:disabled { opacity: .55; cursor: not-allowed; }
 .empty-state { display: grid; justify-items: center; gap: 8px; padding: 28px 12px; text-align: center; }
 .empty-state > span { color: var(--gold); font: 34px Georgia, serif; }
 .empty-state strong { font-size: 13px; }
