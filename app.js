@@ -34,6 +34,16 @@
     catch { return "لاعب جديد"; }
   }
 
+  async function syncPublicProfile() {
+    if (!authClient?.auth || !authSession?.user) return;
+    const displayName = safeName().replace(/[\\u0000-\\u001f\\u007f<>]/g, "").replace(/\\s+/g, " ").trim().slice(0, 32);
+    if (displayName.length < 2) return;
+    const { error } = await authClient.from("profiles").upsert({
+      id: authSession.user.id, display_name: displayName, updated_at: new Date().toISOString()
+    });
+    if (error) console.warn("Lunaris profile sync failed", error);
+  }
+
   async function initAuth() {
     try {
       const response = await fetch("/api/config", { cache: "force-cache" });
@@ -51,8 +61,10 @@
         if (guest.error || !guest.data.session) throw guest.error || new Error("anonymous_auth_unavailable");
         authSession = guest.data.session;
       }
+      await syncPublicProfile();
       authClient.auth.onAuthStateChange((_event, session) => {
         authSession = session;
+        void syncPublicProfile();
         updateName();
         if (!backdrop.hidden && activeView === "profile") renderModal();
       });
@@ -372,9 +384,11 @@
         const name = input?.value.trim().replace(/\s+/g, " ") || "";
         if (!name || name.length > 20) { announce("اكتب اسماً من 1 إلى 20 حرفاً."); return; }
         try { localStorage.setItem(STORAGE.name, name); } catch { /* storage may be unavailable */ }
-        if (authSession?.user && !authSession.user.is_anonymous) {
+        if (authSession?.user) {
           const { error } = await authClient.auth.updateUser({ data: { display_name: name } });
-          if (error) { announce("تعذر تحديث اسم الحساب."); return; }
+          if (error) { announce("تعذر تحديث اسم اللاعب."); return; }
+          authSession = (await authClient.auth.getSession()).data.session;
+          await syncPublicProfile();
         }
         updateName();
         renderModal();
