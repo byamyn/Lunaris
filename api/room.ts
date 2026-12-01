@@ -8,7 +8,7 @@ type ApiResponse = ServerResponse & {
 
 const allowedEvents = new Set([
   "room:create", "room:join", "room:leave", "room:settings",
-  "room:start", "game:action", "chat:send", "presence:heartbeat"
+  "room:start", "game:action", "chat:send", "room:invite", "presence:heartbeat"
 ]);
 
 const asObject = (value: unknown): Record<string, unknown> =>
