@@ -23,17 +23,15 @@
     not_enough_players: "تحتاج 6 لاعبين على الأقل.", rate_limited: "أبطئ قليلاً.", chat_forbidden: "لا يمكنك الكتابة هنا الآن.",
     wrong_phase: "ليس وقت هذا الفعل.", not_allowed: "هذا الفعل غير متاح لك.", already_acted: "فعلتَ هذا بالفعل.",
     invalid_target: "هدف غير صالح.", potion_unavailable: "الجرعة غير متاحة.", empty: "اكتب رسالة أولاً.",
-    server_error: "خطأ في الخادم، حاول مجدداً.", unauthorized: "تعذّر تسجيل الدخول."
+    server_error: "خطأ في الخادم، حاول مجدداً.", unauthorized: "تعذّر تسجيل الدخول.", room_conflict: "تغيّرت حالة الغرفة، حدّث الصفحة وحاول مجدداً."
   };
 
   /* ───── connection ───── */
-  if (typeof io !== "function") {
-    $("#screen").innerHTML = '<div class="card"><h2>الخادم غير متاح</h2><p class="muted">شغّل الخادم ثم افتح <b dir="ltr">http://localhost:3001/play</b></p></div>';
+  if (!window.LunarisRealtime?.create) {
+    $("#screen").innerHTML = '<div class="card"><h2>الخادم غير متاح</h2><p class="muted">تعذّر تحميل اتصال اللعبة. أعد تحميل الصفحة.</p></div>';
     return;
   }
-  let guest = store.get("lunaris_guest");
-  if (!guest) { guest = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set("lunaris_guest", guest); }
-  const socket = io({ auth: { token: window.LUNARIS_TOKEN || "guest:" + guest }, reconnection: true });
+  const socket = window.LunarisRealtime.create();
 
   const S = {
     msg: null, offset: 0, total: 1, chat: [], tab: "day", pick: null, witchSave: false,

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/*.ts": {
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/play",
+      "destination": "/apps/web/play.html"
+    },
+    {
+      "source": "/play/",
+      "destination": "/apps/web/play.html"
+    },
+    {
+      "source": "/play/:path*",
+      "destination": "/apps/web/:path*"
+    }
+  ],
+  "outputDirectory": "public"
+}

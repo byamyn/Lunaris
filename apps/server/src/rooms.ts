@@ -71,12 +71,13 @@ export class RoomManager {
     }));
   }
 
-  restore(snapshots: PersistedRoom[]): void {
+  restore(snapshots: PersistedRoom[], connectedUserIds: readonly string[] = []): void {
+    const connected = new Set(connectedUserIds);
     for (const saved of snapshots) {
       if (!saved || !/^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(saved.code) ||
           !Array.isArray(saved.members) || this.rooms.has(saved.code)) continue;
       const members: Member[] = saved.members.map(m => ({
-        id: m.id, name: m.name, connected: false, left: m.left,
+        id: m.id, name: m.name, connected: connected.has(m.id), left: m.left,
         cancelGrace: null, lastChatAt: -Infinity
       }));
       const room: Room = {
@@ -88,7 +89,9 @@ export class RoomManager {
       for (const member of members) {
         if (!member.left) {
           this.byUser.set(member.id, room.code);
-          member.cancelGrace = this.deps.setTimer(() => this.graceExpired(room, member.id), this.deps.graceMs ?? 60_000);
+          if (!member.connected) {
+            member.cancelGrace = this.deps.setTimer(() => this.graceExpired(room, member.id), this.deps.graceMs ?? 60_000);
+          }
         }
       }
       if (room.status === "PLAYING") this.schedule(room);
@@ -205,6 +208,52 @@ export class RoomManager {
     return { ok: true };
   }
 
+  /** Resolve members whose durable presence lease has expired. */
+  expireDisconnected(): number {
+    let expired = 0;
+    for (const room of [...this.rooms.values()]) {
+      for (const member of [...room.members]) {
+        if (this.rooms.get(room.code) !== room) break;
+        if (member.left || member.connected) continue;
+        this.graceExpired(room, member.id);
+        expired += 1;
+      }
+    }
+    return expired;
+  }
+
+  /** Send a fresh private projection and permitted chat history to one player. */
+  syncUser(userId: string): void {
+    const room = this.roomOf(userId);
+    if (!room) return;
+    const message: StateMessage = {
+      serverNow: this.deps.now(),
+      room: this.info(room),
+      view: room.game ? viewFor(room.game, userId) : null
+    };
+    this.deps.emit(userId, "state", message);
+    this.deps.emit(userId, "chat:history", room.chat.filter(item => this.canRead(room, userId, item.channel)));
+  }
+
+  /**
+   * Advance at most one overdue phase per room. Serverless request handlers call
+   * this after restoring snapshots; correctness depends on persisted deadlines,
+   * never on a function instance keeping a setTimeout alive.
+   */
+  advanceExpired(now = this.deps.now()): number {
+    let advanced = 0;
+    for (const room of this.rooms.values()) {
+      if (room.status !== "PLAYING" || !room.game || room.game.deadline === null || now < room.game.deadline) continue;
+      const result = applyAction(room.game, { type: "TIMEOUT" }, now);
+      if (result.ok) {
+        room.game = result.state;
+        this.afterChange(room);
+        advanced += 1;
+      }
+    }
+    return advanced;
+  }
+
   /* ───── gameplay ───── */
 
   act(userId: string, raw: unknown): Ack {
@@ -228,7 +277,7 @@ export class RoomManager {
         return tStr ? { type: a.type, actor, target } : null;
       case "WITCH":
         return typeof a.save === "boolean" && (typeof a.poison === "string" || a.poison === null)
-          ? { type: "WITCH", actor, save: a.save, poison: a.poison } : null;
+          ? { type: "WITCH", actor, save: a.save, poison: a.poison as string | null } : null;
       default: return null;
     }
   }
@@ -236,7 +285,7 @@ export class RoomManager {
   private apply(room: Room, action: Action): Ack {
     if (!room.game) return fail("no_game");
     const r = applyAction(room.game, action, this.deps.now());
-    if (!r.ok) return fail(r.error);
+    if (r.ok === false) return fail(r.error);
     room.game = r.state;
     this.afterChange(room);
     return { ok: true };
@@ -261,8 +310,8 @@ export class RoomManager {
     room.cancelTimer = null;
     if (!room.game || room.status !== "PLAYING") return;
     const r = applyAction(room.game, { type: "TIMEOUT" }, this.deps.now());
-    if (r.ok) { room.game = r.state; this.afterChange(room); }
-    else if (r.error === "too_early") this.schedule(room);
+    if (r.ok === true) { room.game = r.state; this.afterChange(room); }
+    else if (r.ok === false && r.error === "too_early") this.schedule(room);
   }
 
   /* ───── chat ───── */
@@ -312,10 +361,11 @@ export class RoomManager {
     const room = this.roomOf(userId);
     if (!room) return;
     const m = room.members.find(x => x.id === userId)!;
+    const wasConnected = m.connected;
     m.cancelGrace?.(); m.cancelGrace = null;
     m.connected = connected;
     if (connected) {
-      this.broadcast(room);
+      this.broadcast(room, !wasConnected);
       this.deps.emit(userId, "chat:history", room.chat.filter(c => this.canRead(room, userId, c.channel)));
       return;
     }
@@ -386,13 +436,13 @@ export class RoomManager {
     };
   }
 
-  private broadcast(room: Room): void {
+  private broadcast(room: Room, persist = true): void {
     const info = this.info(room), serverNow = this.deps.now();
     for (const m of room.members) {
       if (m.left) continue;
       const msg: StateMessage = { serverNow, room: info, view: room.game ? viewFor(room.game, m.id) : null };
       this.deps.emit(m.id, "state", msg);
     }
-    this.persist();
+    if (persist) this.persist();
   }
 }
