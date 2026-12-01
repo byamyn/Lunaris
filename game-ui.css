@@ -581,3 +581,38 @@ body::before {
     width: 220px !important;
   }
 }
+
+
+/* Definitive SVG icon rendering: explicit paint on the SVG and every drawn shape */
+svg.game-icon {
+  display: inline-block !important;
+  visibility: visible !important;
+  color: #e6c68f !important;
+  stroke: #e6c68f !important;
+  fill: none !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  shape-rendering: geometricPrecision;
+}
+svg.game-icon > path,
+svg.game-icon > circle,
+svg.game-icon > line,
+svg.game-icon > polyline,
+svg.game-icon > polygon,
+svg.game-icon > rect,
+svg.game-icon > ellipse {
+  stroke: #e6c68f !important;
+  fill: none !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.side-action svg.game-icon,
+.menu-row-label svg.game-icon,
+.role-heading svg.game-icon,
+button svg.game-icon {
+  color: #f0d7a7 !important;
+  stroke: #f0d7a7 !important;
+}
