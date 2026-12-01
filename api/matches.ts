@@ -37,8 +37,9 @@ export default async function handler(req: Request, res: Response): Promise<void
     const view = new URL(req.url || "/", "http://localhost").searchParams.get("view");
     if (view === "history") {
       const { data: playerRows, error: playerError } = await client.from("match_result_players")
-        .select("match_id,display_name,role,team,won,alive_at_end")
-        .eq("user_id", userId).limit(50);
+        .select("match_id,role,team,won,alive_at_end,match_results!inner(ended_at)")
+        .eq("user_id", userId)
+        .order("ended_at", { foreignTable: "match_results", ascending: false }).limit(50);
       if (playerError) throw playerError;
       const rows = playerRows ?? [];
       if (!rows.length) return void res.status(200).json({ history: [] });
