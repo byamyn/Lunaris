@@ -56,12 +56,8 @@
       const { data, error } = await authClient.auth.getSession();
       if (error) throw error;
       authSession = data.session;
-      if (!authSession) {
-        const guest = await authClient.auth.signInAnonymously();
-        if (guest.error || !guest.data.session) throw guest.error || new Error("anonymous_auth_unavailable");
-        authSession = guest.data.session;
-      }
-      await syncPublicProfile();
+      // Registered accounts only: never create anonymous sessions.
+      if (authSession) await syncPublicProfile();
       authClient.auth.onAuthStateChange((_event, session) => {
         authSession = session;
         void syncPublicProfile();
@@ -169,9 +165,9 @@
       },
       profile: {
         title: "الملف الشخصي",
-        body: `<div class="profile-summary"><span class="avatar avatar-large" aria-hidden="true">؟</span><div><strong>${escapeHtml(name)}</strong><small>${authSession?.user?.email ? escapeHtml(authSession.user.email) : "ضيف — بياناتك محفوظة على هذا الجهاز فقط"}</small></div></div>
+        body: `<div class="profile-summary"><span class="avatar avatar-large" aria-hidden="true">؟</span><div><strong>${escapeHtml(name)}</strong><small>${authSession?.user?.email ? escapeHtml(authSession.user.email) : "غير مسجل الدخول"}</small></div></div>
           <label class="field-label" for="profile-name">اسم اللاعب</label><div class="join-controls"><input id="profile-name" type="text" maxlength="20" value="${escapeHtml(name)}" placeholder="اكتب اسمك"><button class="compact-button" type="button" data-modal-action="save-name">حفظ</button></div>
-          ${authSession?.user && !authSession.user.is_anonymous ? '<p class="field-note">حسابك مسجل ويمكنك استخدامه على أجهزة أخرى.</p>' : `<div class="auth-panel"><h2>حفظ حسابك</h2><p class="field-note">أنشئ حساباً بالبريد الإلكتروني لتتمكن من العودة إليه لاحقاً.</p><label class="field-label" for="auth-email">البريد الإلكتروني</label><input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com"><label class="field-label" for="auth-password">كلمة المرور</label><input id="auth-password" type="password" minlength="6" autocomplete="current-password" placeholder="6 أحرف على الأقل"><div class="join-controls"><button class="compact-button" type="button" data-modal-action="sign-in">تسجيل الدخول</button><button class="compact-button" type="button" data-modal-action="sign-up">إنشاء حساب</button></div><p class="field-note" id="auth-feedback" aria-live="polite"></p></div>`}
+          ${authSession?.user && !authSession.user.is_anonymous ? '<p class="field-note">حسابك مسجل ويمكنك استخدامه على أجهزة أخرى.</p>' : `<div class="auth-panel"><h2>حساب Lunaris</h2><p class="field-note">يجب تسجيل الدخول أو إنشاء حساب للعب. لا يتوفر الدخول كضيف.</p><label class="field-label" for="auth-email">البريد الإلكتروني</label><input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com"><label class="field-label" for="auth-password">كلمة المرور</label><input id="auth-password" type="password" minlength="6" autocomplete="current-password" placeholder="6 أحرف على الأقل"><div class="join-controls"><button class="compact-button" type="button" data-modal-action="sign-in">تسجيل الدخول</button><button class="compact-button" type="button" data-modal-action="sign-up">إنشاء حساب</button></div><p class="field-note" id="auth-feedback" aria-live="polite"></p></div>`}
           ${actionButton("سجل المباريات", "history")} ${actionButton("لوحة المتصدرين", "leaderboard")}`
       },
       settings: {
@@ -180,7 +176,7 @@
           <div class="setting-row"><div><strong>اللغة</strong><small>لغة واجهة اللعبة</small></div><select id="language-select"><option value="ar" selected>العربية</option><option value="en" disabled>English — قريباً</option></select></div>
           <div class="setting-row"><div><strong>المظهر</strong><small>المظهر الليلي</small></div><span class="setting-value">داكن</span></div>
           ${actionButton("المساعدة", "help")} ${actionButton("حول Lunaris", "about")}
-          ${authSession?.user && !authSession.user.is_anonymous ? actionButton("تسجيل الخروج", "sign-out", "menu-row-danger") : '<p class="field-note">أنت تلعب كضيف. أنشئ حساباً من الملف الشخصي لحفظ إمكانية العودة إليه.</p>'}`
+          ${authSession?.user && !authSession.user.is_anonymous ? actionButton("تسجيل الخروج", "sign-out", "menu-row-danger") : '<p class="field-note">سجّل الدخول من الملف الشخصي لاستخدام حسابك.</p>'}`
       },
       browse: { title: "الغرف العامة", body: `<p class="modal-description">غرف الانتظار المفتوحة للانضمام.</p><div id="public-rooms-list"><p class="field-note">جارٍ تحميل الغرف…</p></div><button class="menu-row" type="button" data-modal-action="browse-rooms"><span>تحديث القائمة</span><span aria-hidden="true">↻</span></button>` },
       friends: {
@@ -350,6 +346,11 @@
   }
 
   function goToPlay(code = "", create = false) {
+    if (!authSession?.user || authSession.user.is_anonymous) {
+      announce("سجّل الدخول أو أنشئ حساباً أولاً.");
+      openModal("profile");
+      return;
+    }
     try { localStorage.setItem("lunaris_name", safeName()); } catch { /* storage may be unavailable */ }
     const destination = "/play" + (code ? "#" + encodeURIComponent(code) : create ? "?create=1" : "");
     window.location.href = destination;
