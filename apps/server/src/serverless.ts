@@ -154,7 +154,7 @@ export async function executeRoomCommand(
     }
   });
 
-  const previousRooms = new Map(loaded.map(item => [item.room.code, item.room]));
+  const previousRooms = new Map(loaded.map(item => [item.room.code, item.room] as const));
   manager.restore(loaded.map(item => item.room), [...onlineIds]);
   manager.expireDisconnected();
   manager.syncUser(userId);
