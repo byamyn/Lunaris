@@ -372,7 +372,7 @@
     if (!avatar) return;
     // Keep the profile image mounted when auth state changes; only update the fallback initial.
     if (!avatar.classList.contains("has-profile-image") || !avatar.querySelector("img")) {
-      avatar.innerHTML = '<img src="/player-default.jpg" alt="" aria-hidden="true">';
+      avatar.innerHTML = '<img class="profile-avatar-image" src="/player-default.jpg" alt="" aria-hidden="true" loading="eager" decoding="async" onerror="this.onerror=null;this.parentElement.textContent=\'؟\'">';
     }
   }
 
