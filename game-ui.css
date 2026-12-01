@@ -528,3 +528,29 @@ body::before {
 @media (max-width: 360px) {
   .start-button { width: min(220px, 74vw); min-height: 46px; font-size: 14px; }
 }
+
+
+/* Restore visible gold coloring on all SVG game icons */
+.game-icon {
+  color: #d8b77d !important;
+  stroke: #d8b77d !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
+.game-icon path,
+.game-icon circle,
+.game-icon line,
+.game-icon polyline,
+.game-icon polygon,
+.game-icon rect,
+.game-icon ellipse {
+  stroke: currentColor !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
+.side-icon,
+.start-icon,
+.menu-row-label .game-icon,
+.role-icon {
+  color: #f0d7a7 !important;
+}
