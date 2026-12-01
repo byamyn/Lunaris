@@ -554,3 +554,30 @@ body::before {
 .role-icon {
   color: #f0d7a7 !important;
 }
+
+
+/* Final phone-sized home play button override */
+#main.home-shell > .home-footer > button.start-button {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  width: min(220px, 72vw) !important;
+  max-width: 220px !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 0 30px !important;
+  flex: 0 0 48px !important;
+  font-size: 14px !important;
+  gap: 12px !important;
+}
+#main.home-shell > .home-footer > button.start-button .start-icon {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+}
+@media (min-width: 700px) {
+  #main.home-shell > .home-footer > button.start-button {
+    width: 220px !important;
+  }
+}
