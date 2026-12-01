@@ -18,12 +18,12 @@
   let authBusy = false;
 
   const roles = [
-    ["المستذئب", "فريق الذئاب", "يصطاد ليلاً ويحاول إخفاء هويته نهاراً."],
-    ["القروي", "أهل القرية", "يستخدم الملاحظة والنقاش لكشف الذئاب."],
-    ["العرّافة", "دور خاص", "تكشف حقيقة لاعب واحد في كل ليلة."],
-    ["الساحرة", "دور خاص", "تمتلك جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما."],
-    ["الصياد", "دور خاص", "يمكنه إطلاق رصاصة أخيرة عند خروجه من اللعبة."],
-    ["الحارس", "دور خاص", "يحمي لاعباً من هجوم الذئاب كل ليلة."]
+    ["المستذئب", "فريق الذئاب", "يصطاد ليلاً ويحاول إخفاء هويته نهاراً.", "paw-print"],
+    ["القروي", "أهل القرية", "يستخدم الملاحظة والنقاش لكشف الذئاب.", "users"],
+    ["العرّافة", "دور خاص", "تكشف حقيقة لاعب واحد في كل ليلة.", "eye"],
+    ["الساحرة", "دور خاص", "تمتلك جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما.", "flask-conical"],
+    ["الصياد", "دور خاص", "يمكنه إطلاق رصاصة أخيرة عند خروجه من اللعبة.", "crosshair"],
+    ["الحارس", "دور خاص", "يحمي لاعباً من هجوم الذئاب كل ليلة.", "shield"]
   ];
 
   function safeName() {
@@ -120,8 +120,29 @@
     if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
   }
 
+  const iconPaths = {
+    "user-round": '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>',
+    settings: '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/>',
+    "users-round": '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    ellipsis: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    swords: '<path d="m14.5 17.5 3 3L22 16l-3-3"/><path d="m3 3 7.5 7.5"/><path d="m13 5 6-2 2 2-2 6"/><path d="m3 21 6-6"/><path d="m5 13 6-6"/><path d="m7 17 4 4"/>',
+    "scroll-text": '<path d="M8 21h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8"/><path d="M4 3h4v18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M12 8h6M12 12h6M12 16h4"/>',
+    history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    trophy: '<path d="M8 21h8m-4-4v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/>',
+    "paw-print": '<circle cx="7.5" cy="8" r="2"/><circle cx="16.5" cy="8" r="2"/><circle cx="5" cy="14" r="2"/><circle cx="19" cy="14" r="2"/><path d="M8 19c0-2.2 1.8-4 4-4s4 1.8 4 4c0 1.1-.9 2-2 2h-4c-1.1 0-2-.9-2-2Z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    "flask-conical": '<path d="M9 3h6m-5 0v7l-5.5 8.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 10V3"/><path d="M8 15h8"/>',
+    crosshair: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/>',
+    shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>'
+  };
+  function iconSvg(name, extra = "") {
+    return `<svg class="game-icon ${extra}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${iconPaths[name] || iconPaths.ellipsis}</svg>`;
+  }
   function actionButton(label, action, extra = "") {
-    return `<button class="menu-row ${extra}" type="button" data-modal-action="${action}"><span>${label}</span><span aria-hidden="true">←</span></button>`;
+    const icons = { history: "history", leaderboard: "trophy", rules: "scroll-text", roles: "users", help: "eye", about: "user-round" };
+    const glyph = icons[action] ? iconSvg(icons[action]) : "";
+    return `<button class="menu-row ${extra}" type="button" data-modal-action="${action}"><span class="menu-row-label">${glyph}<span>${label}</span></span><span aria-hidden="true">←</span></button>`;
   }
 
   async function loadMatchData(view) {
@@ -207,7 +228,7 @@
       },
       roles: {
         title: "الأدوار",
-        body: `<div class="role-list">${roles.map(([name, team, description]) => `<article class="role-item"><div><strong>${name}</strong><small>${team}</small></div><p>${description}</p></article>`).join("")}</div>`
+        body: `<div class="role-list">${roles.map(([name, team, description, icon]) => `<article class="role-item"><div class="role-heading">${iconSvg(icon, "role-icon")}<span><strong>${name}</strong><small>${team}</small></span></div><p>${description}</p></article>`).join("")}</div>`
       },
       history: {
         title: "سجل المباريات",
