@@ -166,6 +166,7 @@
       : `<div class="card small muted">النقاش ${s.discussionSec} ثانية · التصويت ${s.voteSec} ثانية · ${s.publicVotes ? "تصويت علني" : "تصويت سري"}</div>`;
     return `<div class="card"><p class="muted" style="margin:0">رمز الغرفة</p><div class="code">${esc(room.code)}</div>
       <div class="row" style="margin-top:8px"><button class="btn" data-act="copy" data-link="${esc(link)}">نسخ رابط الدعوة</button>
+      ${isHost && room.status === "LOBBY" && n < room.maxPlayers ? '<button class="btn" data-act="invite">دعوة صديق</button>' : ""}
       <button class="btn btn-danger" data-act="leave">مغادرة</button></div></div>
       <div class="card"><h3>اللاعبون (${n}/${room.maxPlayers})</h3><ul class="members">${room.members.map(m =>
         `<li><span class="dot${m.connected ? "" : " off"}" title="${m.connected ? "متصل" : "غير متصل"}"></span><span>${esc(m.name)}</span>${m.isHost ? '<span class="tag gold">المضيف</span>' : ""}${m.id === myId() ? '<span class="tag">أنت</span>' : ""}</li>`).join("")}</ul></div>
