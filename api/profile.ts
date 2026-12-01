@@ -17,8 +17,8 @@ export default async function handler(req: Request, res: Response): Promise<void
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Vary", "Authorization");
-  if (req.method !== "GET" && req.method !== "PATCH") {
-    res.setHeader("Allow", "GET, PATCH");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
     return void fail(res, 405, "method_not_allowed");
   }
 
@@ -40,31 +40,6 @@ export default async function handler(req: Request, res: Response): Promise<void
     });
     if (limitError) throw limitError;
     if (allowed !== true) return void fail(res, 429, "rate_limited");
-
-    if (req.method === "PATCH") {
-      const body = readBody(req.body);
-      const raw = body.avatarUrl;
-      if (raw !== null && (typeof raw !== "string" || raw.length > 500)) {
-        return void fail(res, 400, "invalid_avatar_url");
-      }
-      let avatarUrl: string | null = null;
-      if (typeof raw === "string" && raw.trim()) {
-        try {
-          const parsed = new URL(raw.trim());
-          if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
-            return void fail(res, 400, "invalid_avatar_url");
-          }
-          avatarUrl = parsed.toString();
-        } catch {
-          return void fail(res, 400, "invalid_avatar_url");
-        }
-      }
-      const { error } = await client.from("profiles")
-        .update({ avatar_url: avatarUrl, updated_at: new Date().toISOString() })
-        .eq("id", userId);
-      if (error) throw error;
-      return void res.status(200).json({ ok: true, avatarUrl });
-    }
 
     const [{ data: profile, error: profileError }, { data: stats, error: statsError }, { data: playerRows, error: historyError }] = await Promise.all([
       client.from("profiles").select("display_name,avatar_url,created_at").eq("id", userId).maybeSingle(),
