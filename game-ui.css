@@ -224,3 +224,32 @@ body::before {
   .modal-content { padding: 16px 18px 20px; }
   .entry-card { padding: 28px 8px; }
 }
+
+
+/* Unified fantasy line icons */
+.game-icon {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  display: inline-block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.side-icon { width: 27px; height: 27px; font-size: initial; }
+.settings-trigger .game-icon { width: 21px; height: 21px; }
+.start-icon { width: 21px; height: 21px; color: var(--game-gold); }
+.start-arrow { display: none; }
+.menu-row-label { display: inline-flex; align-items: center; gap: 12px; }
+.menu-row-label .game-icon { color: var(--game-gold); }
+.role-heading { display: flex; align-items: center; justify-content: flex-start !important; gap: 13px; }
+.role-heading > span { display: grid; gap: 1px; }
+.role-icon { width: 30px; height: 30px; padding: 4px; color: var(--game-gold); border: 1px solid rgba(216,183,125,.3); background: rgba(216,183,125,.07); }
+.role-item p { margin-right: 43px; }
+@media (max-width: 620px) {
+  .side-icon { width: 24px; height: 24px; }
+  .role-icon { width: 28px; height: 28px; }
+}
