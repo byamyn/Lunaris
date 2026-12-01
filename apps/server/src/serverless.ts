@@ -154,6 +154,7 @@ export async function executeRoomCommand(
     }
   });
 
+  const previousRooms = new Map(loaded.map(item => [item.room.code, item.room]));
   manager.restore(loaded.map(item => item.room), [...onlineIds]);
   manager.expireDisconnected();
   manager.syncUser(userId);
@@ -206,6 +207,23 @@ export async function executeRoomCommand(
       break;
     default:
       result = { ok: false, error: "bad_request" };
+  }
+
+  const completedAt = new Date().toISOString();
+  for (const room of manager.snapshot()) {
+    const game = room.game;
+    const wasFinished = previousRooms.get(room.code)?.game?.phase === "GAME_OVER";
+    if (!game || game.phase !== "GAME_OVER" || wasFinished || !game.winner || room.startedAt === null) continue;
+    const { error: recordError } = await client.rpc("record_lunaris_match", {
+      p_room_code: room.code,
+      p_started_at: new Date(room.startedAt).toISOString(),
+      p_ended_at: completedAt,
+      p_winner: game.winner,
+      p_players: game.players.map(player => ({
+        id: player.id, name: player.name, role: player.role, alive: player.alive
+      }))
+    });
+    if (recordError) throw new Error("Could not record Lunaris match: " + recordError.message);
   }
 
   await manager.flushPersistence();
