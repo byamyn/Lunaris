@@ -63,7 +63,7 @@ io.use(async (socket, next) => {
   }
   if (!supabase) return next(new Error("unauthorized"));
   const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) return next(new Error("unauthorized"));
+  if (error || !data.user || data.user.is_anonymous) return next(new Error("unauthorized"));
   socket.data.userId = data.user.id;
   next();
 });
