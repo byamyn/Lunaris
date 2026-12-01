@@ -100,6 +100,7 @@ describe("game over the network layer", () => {
   it("sends each player only their own projection", () => {
     const { h, ids } = lobby(8);
     expect(h.mgr.start("u1").ok).toBe(true);
+    expect(h.mgr.snapshot()[0]!.startedAt).toBe(h.now());
     for (const id of ids) {
       const view = h.last(id).view!;
       const known = view.players.filter(p => p.role !== null);
