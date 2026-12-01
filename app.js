@@ -591,7 +591,8 @@ function wire(){
     else{ROST=ROST.filter(r=>r.id!==p.peer);bl();render()}}})
 }
 async function connect(c,host){
-  const room=await claude.use("room");
+  if(!globalThis.claude||typeof globalThis.claude.use!=="function"){err="الاتصال بالغرف يحتاج إلى ربط خادم Lunaris؛ هذه النسخة تعمل حالياً دون خدمة الغرف.";render();return}
+  const room=await globalThis.claude.use("room");
   LB=room;if(!room){err="الغرف غير متاحة: افتح اللعبة من حساب claude.ai مسجّلاً الدخول";render();return}
   try{RM=await room.join("lg-"+c)}catch(e){err="تعذّر الدخول إلى الغرفة";render();return}
   HOST=host;code=c;ROST=[];joined=false;if(host)scr="wait";wire();render();await RM.emit("hello",{n:myName,a:myAv});
