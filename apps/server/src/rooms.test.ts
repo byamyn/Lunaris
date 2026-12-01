@@ -149,7 +149,7 @@ describe("game over the network layer", () => {
   it("does not stall when a disconnected hunter's grace expires", () => {
     const { h, ids } = lobby(8);
     h.mgr.start("u1");
-    const hunter = ids.find(id => h.last("u1").view!.players.find(p => p.id === id)!.role === "hunter")!;
+    const hunter = ids.find(id => h.last(id).view!.me!.role === "hunter")!;
     h.mgr.connectionChanged(hunter, false);
     h.advance(60_001);
     expect(h.last("u1").view!.phase).toBe("HUNTER_SHOT");
