@@ -515,3 +515,20 @@ input[type=text], select {
   .seat-name { font-size:10px; }
   .lobby-table { width:92px; }
 }
+
+
+/* Lobby and match: shared dark-fantasy game presentation */
+#app { position:relative; }
+#top .brand { display:none; }
+#top { justify-content:flex-end; }
+.lobby-room { max-width:760px; margin:0 auto; }
+.lobby-board { border-radius:2px; }
+.lobby-seat { border-radius:2px; }
+.lobby-table { border-radius:50%; }
+#screen .card { border-radius:2px; }
+#screen .card h1,#screen .card h2,#screen .card h3 { letter-spacing:.1px; }
+@media(max-width:600px) {
+ #screen { margin-top:8px; }
+ .lobby-board { min-height:360px; }
+ .lobby-room-head { border-radius:2px; }
+}
