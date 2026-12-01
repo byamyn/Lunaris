@@ -361,6 +361,26 @@
         break;
       }
       case "copy": navigator.clipboard?.writeText(el.dataset.link).then(() => toast("تم نسخ الرابط"), () => toast(el.dataset.link)); break;
+      case "invite":
+        S.inviteFriends = []; renderOverlay();
+        socket.getFriends().then(friends => { S.inviteFriends = friends.filter(friend => friend.id !== myId()); renderOverlay(); })
+          .catch(() => { S.inviteFriends = []; toast("تعذّر تحميل قائمة الأصدقاء."); renderOverlay(); });
+        break;
+      case "invite-send":
+        send("room:invite", { userId: el.dataset.user }).then(result => {
+          if (result?.ok) { toast("تم إرسال الدعوة."); S.inviteFriends = null; renderOverlay(); }
+        });
+        break;
+      case "invite-close": S.inviteFriends = null; renderOverlay(); break;
+      case "invite-accept": {
+        const invite = S.pendingInvite; if (!invite) break;
+        const nm = store.get("lunaris_player_name") || store.get("lunaris_name") || "لاعب جديد";
+        send("room:join", { name: nm, code: invite.roomCode }).then(result => {
+          if (result?.ok) { S.pendingInvite = null; history.replaceState(null, "", "/play"); renderOverlay(); }
+        });
+        break;
+      }
+      case "invite-decline": S.pendingInvite = null; renderOverlay(); break;
       case "leave": send("room:leave", {}); history.replaceState(null, "", "/play"); break;
       case "start": send("room:start", {}); break;
       case "lobby": S.showLobby = true; render(); break;
