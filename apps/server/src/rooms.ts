@@ -151,6 +151,23 @@ export class RoomManager {
     return { ok: true, code };
   }
 
+  invite(userId: string, targetId: string): Ack {
+    const room = this.roomOf(userId);
+    if (!room) return fail("not_in_room");
+    if (room.hostId !== userId) return fail("not_host");
+    if (room.status !== "LOBBY") return fail("game_in_progress");
+    if (!targetId || targetId === userId) return fail("invalid_target");
+    if (room.members.some(member => member.id === targetId && !member.left)) return fail("already_in_room");
+    if (this.byUser.has(targetId)) return fail("already_in_room");
+    if (room.members.filter(member => !member.left).length >= MAX_PLAYERS) return fail("room_full");
+    const inviter = room.members.find(member => member.id === userId);
+    if (!inviter) return fail("not_in_room");
+    this.deps.emit(targetId, "room:invite:received", {
+      roomCode: room.code, inviterId: userId, inviterName: inviter.name
+    });
+    return { ok: true };
+  }
+
   leave(userId: string): Ack {
     const room = this.roomOf(userId);
     if (!room) return fail("not_in_room");
