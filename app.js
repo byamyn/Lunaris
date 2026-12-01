@@ -292,7 +292,10 @@
       } else {
         buttons = `<button class="compact-button subtle-button" type="button" data-modal-action="friend-remove" data-user-id="${escapeHtml(item.id)}">إزالة</button>`;
       }
-      return `<article class="friend-row"><span class="friend-avatar" aria-hidden="true">${escapeHtml((item.name || "؟").trim().charAt(0) || "؟")}</span><strong>${escapeHtml(item.name || "لاعب")}</strong><div class="friend-actions">${buttons}</div></article>`;
+      const presence = type === "friends"
+        ? `<span class="friend-presence ${item.online ? "is-online" : ""}">${item.online ? "متصل" : "غير متصل"}</span>`
+        : "";
+      return `<article class="friend-row"><span class="friend-avatar" aria-hidden="true">${escapeHtml((item.name || "؟").trim().charAt(0) || "؟")}</span><strong>${escapeHtml(item.name || "لاعب")}</strong>${presence}<div class="friend-actions">${buttons}</div></article>`;
     }).join("");
   }
 
