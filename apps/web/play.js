@@ -341,7 +341,7 @@
   }
   setInterval(tickTimer, 250);
 
-  function myId() { return S.userId; }
+  function myId() { return S.userId || S.msg?.view?.me?.id; }
   socket.on("server:ready", p => { S.userId = p.userId; if (S.msg) render(); });
 
   /* ───── interaction (event delegation) ───── */
