@@ -724,3 +724,113 @@ button svg.game-icon {
   #main.home-shell .empty-stage::after { bottom: 17%; }
   #main.home-shell > .home-footer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }
+
+
+/* Cache-busted final home screen override */
+#main.home-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100dvh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) !important;
+}
+#main.home-shell > .home-header {
+  flex: 0 0 66px !important;
+  min-height: 66px !important;
+  grid-template-columns: minmax(0, 1fr) 48px !important;
+}
+#main.home-shell .profile-trigger .avatar {
+  width: 48px !important;
+  height: 48px !important;
+  flex: 0 0 48px !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+  background: #211b28 !important;
+}
+#main.home-shell .profile-trigger .avatar img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+#main.home-shell > .side-actions { display: flex !important; }
+#main.home-shell .settings-trigger svg.game-icon,
+#main.home-shell .side-action svg.game-icon {
+  display: inline-block !important;
+  width: 22px !important;
+  height: 22px !important;
+  color: #e8c98f !important;
+  stroke: #e8c98f !important;
+}
+#main.home-shell > .empty-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+}
+#main.home-shell > .empty-stage::before {
+  width: min(66vw, 270px) !important;
+  top: 48% !important;
+}
+#main.home-shell > .empty-stage::after {
+  bottom: 13% !important;
+  height: clamp(90px, 18vh, 145px) !important;
+  opacity: .92 !important;
+}
+#main.home-shell .stage-mark {
+  display: block !important;
+  font-size: 48px !important;
+  color: #e8cea0 !important;
+  text-shadow: 0 0 28px rgba(216,183,125,.55) !important;
+}
+#main.home-shell > .home-footer {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 10px 0 max(12px, env(safe-area-inset-bottom)) !important;
+  gap: 0 !important;
+}
+#main.home-shell > .home-footer > .start-button {
+  position: relative !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(220px, 72vw) !important;
+  min-width: 0 !important;
+  max-width: 220px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  flex: 0 0 50px !important;
+  padding: 0 22px !important;
+  border: 1px solid #d8b77d !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, #30252b, #17131d) !important;
+  color: #f0dfbf !important;
+  font: 700 14px/1 Cairo, sans-serif !important;
+  letter-spacing: 0 !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.38), inset 0 0 0 1px rgba(216,183,125,.12) !important;
+  text-shadow: none !important;
+  transform: none !important;
+}
+#main.home-shell > .home-footer > .start-button svg { display: none !important; }
+#main.home-shell > .home-footer > .start-button::before,
+#main.home-shell > .home-footer > .start-button::after {
+  content: "✦" !important;
+  position: absolute !important;
+  top: 50% !important;
+  color: #e8c98f !important;
+  font-size: 9px !important;
+  transform: translateY(-50%) !important;
+}
+#main.home-shell > .home-footer > .start-button::before { right: 12px !important; }
+#main.home-shell > .home-footer > .start-button::after { left: 12px !important; }
+@media (max-height: 720px) {
+  #main.home-shell > .empty-stage::before { width: min(56vw, 220px) !important; }
+}
