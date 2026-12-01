@@ -313,6 +313,16 @@
         <div class="face front">اضغط لكشف دورك<br>🌙</div>
         <div class="face back ${v.me.role === "wolf" ? "is-wolf" : ""}"><div class="big">${ROLE[v.me.role]}</div><p>${ROLE_DESC[v.me.role]}</p>${v.me.role === "wolf" ? `<p class="small">زملاؤك: ${v.players.filter(p => p.role === "wolf" && p.id !== v.me.id).map(p => esc(p.name)).join("، ") || "لا أحد"}</p>` : ""}</div></div></button>
         <button class="btn btn-primary btn-block" data-act="reveal-ok" id="reveal-ok" hidden>ابدأ</button></div>`;
+    } else if (S.pendingInvite) {
+      o.hidden = false;
+      o.innerHTML = `<div class="modal card"><h2>دعوة للعب</h2><p class="muted">${esc(S.pendingInvite.inviterName || "صديق")} يدعوك إلى غرفة ${esc(S.pendingInvite.roomCode)}.</p>
+        <button class="btn btn-primary btn-block" data-act="invite-accept">انضمام</button>
+        <button class="btn btn-block" data-act="invite-decline" style="margin-top:8px">رفض</button></div>`;
+    } else if (Array.isArray(S.inviteFriends)) {
+      o.hidden = false;
+      o.innerHTML = `<div class="modal card"><h2>دعوة صديق</h2>
+        ${S.inviteFriends.length ? `<ul class="members">${S.inviteFriends.map(friend => `<li><span>${esc(friend.name || "لاعب")}</span><button class="btn" data-act="invite-send" data-user="${esc(friend.id)}">دعوة</button></li>`).join("")}</ul>` : '<p class="muted">لا يوجد أصدقاء لإضافتهم بعد.</p>'}
+        <button class="btn btn-block" data-act="invite-close" style="margin-top:10px">إغلاق</button></div>`;
     } else if (S.tutorial) {
       o.hidden = false;
       o.innerHTML = `<div class="modal card"><h2>أدوار القرية</h2>${Object.keys(ROLE).map(r => `<details><summary>${ROLE[r]}</summary><p class="muted">${ROLE_DESC[r]}</p></details>`).join("")}
