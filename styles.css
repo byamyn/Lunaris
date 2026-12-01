@@ -110,6 +110,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .public-room strong { color: var(--gold-bright); font-size: 13px; direction: ltr; text-align: right; }
 .public-room small { color: var(--muted); font-size: 10px; }
 .public-room button:disabled { opacity: .55; cursor: not-allowed; }
+
+.match-card, .leader-row { margin-top: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.025); }
+.match-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.match-card-top strong { color: var(--gold-bright); font-size: 12px; }
+.match-card-top span, .match-card small, .leader-row small { color: var(--subtle); font-size: 10px; }
+.match-card p { margin: 8px 0 5px; color: var(--muted); font-size: 11px; }
+.match-card small { display: block; line-height: 1.7; }
+.leader-row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 6px 9px; }
+.leader-rank { color: var(--gold-bright); font-weight: 800; direction: ltr; }
+.leader-row strong { min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.leader-row > span:nth-of-type(2) { color: var(--gold-bright); font-size: 11px; }
+.leader-row small { grid-column: 2 / -1; }
+
 .empty-state { display: grid; justify-items: center; gap: 8px; padding: 28px 12px; text-align: center; }
 .empty-state > span { color: var(--gold); font: 34px Georgia, serif; }
 .empty-state strong { font-size: 13px; }
