@@ -1,0 +1,101 @@
+/* Shared Lunaris artwork and entry screens */
+body {
+  background: #090910 url("./1db799b03e6b1b52908c63431441cb13.jpg") center center / cover fixed no-repeat;
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,8,15,.62), rgba(8,8,15,.48) 48%, rgba(8,8,15,.76));
+}
+.home-shell {
+  background: transparent;
+}
+.entry-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(7,7,13,.28);
+  backdrop-filter: blur(2px);
+  transition: opacity .35s ease, visibility .35s ease;
+}
+.entry-screen[hidden] {
+  display: none;
+}
+.entry-card {
+  width: min(390px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 30px 24px;
+  border: 1px solid rgba(225,195,145,.32);
+  border-radius: 18px;
+  background: rgba(15,14,23,.78);
+  box-shadow: 0 24px 80px rgba(0,0,0,.38);
+  text-align: center;
+  backdrop-filter: blur(14px);
+}
+.entry-brand {
+  color: #eadcc7;
+  font: 700 22px Georgia, serif;
+  letter-spacing: 6px;
+  direction: ltr;
+}
+.entry-subtitle {
+  margin: 0;
+  color: #c4b8c9;
+  font-size: 12px;
+}
+.entry-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(225,195,145,.2);
+  border-top-color: #e1c391;
+  border-radius: 50%;
+  animation: lunaris-spin .8s linear infinite;
+}
+@keyframes lunaris-spin { to { transform: rotate(360deg); } }
+.entry-actions {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.entry-action {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  border: 1px solid rgba(225,195,145,.65);
+  border-radius: 9px;
+  background: linear-gradient(110deg,#d5b781,#b99460);
+  color: #17131a;
+  font: 800 13px "Cairo", Tahoma, sans-serif;
+}
+.entry-action-secondary {
+  border-color: rgba(230,221,238,.24);
+  background: rgba(255,255,255,.055);
+  color: #f5f1eb;
+}
+.entry-action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.entry-note {
+  margin: 0;
+  color: #a99eaf;
+  font-size: 10px;
+  line-height: 1.8;
+}
+body.entry-active { overflow: hidden; }
+@media (max-width: 520px) {
+  .entry-card { padding: 26px 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-spinner { animation-duration: 2s; }
+  .entry-screen { transition: none; }
+}
