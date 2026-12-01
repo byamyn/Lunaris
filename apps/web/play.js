@@ -46,13 +46,19 @@
   });
 
   let autoJoinAttempted = false;
+  let autoCreateAttempted = false;
   socket.on("connect", () => {
     $("#conn").hidden = true;
+    const savedName = store.get("lunaris_player_name") || store.get("lunaris_name") || "لاعب جديد";
+    store.set("lunaris_name", savedName);
     const sharedCode = decodeURIComponent(location.hash.slice(1)).toUpperCase();
-    if (!autoJoinAttempted && /^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(sharedCode)) {
+    if (new URLSearchParams(location.search).get("create") === "1" && !autoCreateAttempted) {
+      autoCreateAttempted = true;
+      send("room:create", { name: savedName }).then(result => {
+        if (result?.ok) history.replaceState(null, "", "/play");
+      });
+    } else if (!autoJoinAttempted && /^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(sharedCode)) {
       autoJoinAttempted = true;
-      const savedName = store.get("lunaris_player_name") || store.get("lunaris_name") || "لاعب جديد";
-      store.set("lunaris_name", savedName);
       send("room:join", { name: savedName, code: sharedCode }).then(result => {
         if (result?.ok) history.replaceState(null, "", "/play");
       });
