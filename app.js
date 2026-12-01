@@ -67,6 +67,9 @@
         void syncPublicProfile();
         updateName();
         if (!backdrop.hidden && activeView === "profile") renderModal();
+        if (!backdrop.hidden && (activeView === "history" || activeView === "leaderboard")) {
+          renderModal(); void loadMatchData(activeView);
+        }
       });
     } catch (error) {
       console.error("Lunaris auth initialization failed", error);
@@ -115,6 +118,43 @@
 
   function actionButton(label, action, extra = "") {
     return `<button class="menu-row ${extra}" type="button" data-modal-action="${action}"><span>${label}</span><span aria-hidden="true">←</span></button>`;
+  }
+
+  async function loadMatchData(view) {
+    const target = $("#match-data");
+    if (!target) return;
+    const token = authSession?.access_token;
+    if (!token) {
+      target.innerHTML = '<div class="empty-state"><strong>تعذر الاتصال بالحساب</strong><p>أعد المحاولة بعد تسجيل الدخول.</p></div>';
+      return;
+    }
+    target.innerHTML = '<p class="field-note">جارٍ تحميل البيانات…</p>';
+    try {
+      const response = await fetch("/api/matches?view=" + encodeURIComponent(view), {
+        headers: { authorization: "Bearer " + token }, cache: "no-store"
+      });
+      if (!response.ok) throw new Error("matches_unavailable");
+      const data = await response.json();
+      if (activeView !== view || backdrop.hidden) return;
+      if (view === "history") {
+        const items = Array.isArray(data.history) ? data.history : [];
+        target.innerHTML = items.length ? items.map(item => {
+          const date = new Date(item.endedAt).toLocaleString("ar-DZ", { dateStyle: "medium", timeStyle: "short" });
+          const roleNames = { wolf: "المستذئب", villager: "القروي", seer: "العرّافة", witch: "الساحرة", hunter: "الصياد", guard: "الحارس" };
+          const duration = Math.max(0, Number(item.durationSeconds) || 0);
+          const time = duration >= 3600 ? Math.floor(duration / 3600) + " س " + Math.floor(duration % 3600 / 60) + " د" : Math.floor(duration / 60) + " د";
+          return '<article class="match-card"><div class="match-card-top"><strong>' + (item.won ? "فوز" : "خسارة") + '</strong><span>' + escapeHtml(date) + '</span></div><p>الغرفة: <b dir="ltr">' + escapeHtml(item.roomCode) + '</b> · ' + (item.winner === "wolves" ? "فريق الذئاب" : "أهل القرية") + '</p><small>دورك: ' + escapeHtml(roleNames[item.role] || "غير معروف") + ' · ' + item.playerCount + ' لاعبين · المدة: ' + time + '</small></article>';
+        }).join("") : '<div class="empty-state"><span aria-hidden="true">◷</span><strong>لا توجد مباريات مسجلة</strong><p>ستظهر هنا نتائج الجولات التي تنتهي بعد تفعيل السجل.</p></div>';
+      } else {
+        const items = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+        target.innerHTML = items.length ? items.map(item =>
+          '<article class="leader-row"><span class="leader-rank">#' + item.rank + '</span><strong>' + escapeHtml(item.name) + '</strong><span>' + item.wins + ' فوز</span><small>' + item.gamesPlayed + ' مباراة · ' + item.winRate + '%</small></article>'
+        ).join("") : '<div class="empty-state"><span aria-hidden="true">♛</span><strong>لا توجد نتائج بعد</strong><p>سيظهر الترتيب بعد انتهاء أولى المباريات.</p></div>';
+      }
+    } catch (error) {
+      console.error("Lunaris match data load failed", error);
+      if (activeView === view && !backdrop.hidden) target.innerHTML = '<div class="empty-state"><strong>تعذر تحميل البيانات</strong><p>تحقق من اتصالك ثم أعد فتح الصفحة.</p><button class="compact-button" type="button" data-modal-action="reload-match-data">إعادة المحاولة</button></div>';
+    }
   }
 
   function renderModal() {
@@ -167,11 +207,11 @@
       },
       history: {
         title: "سجل المباريات",
-        body: `<div class="empty-state"><span aria-hidden="true">◷</span><strong>لا توجد مباريات مسجلة بعد</strong><p>سيظهر سجل مبارياتك هنا بعد ربطه بحساب اللاعب.</p></div>`
+        body: `<div id="match-data"><p class="field-note">جارٍ تحميل سجل المباريات…</p></div>`
       },
       leaderboard: {
         title: "لوحة المتصدرين",
-        body: `<div class="empty-state"><span aria-hidden="true">♛</span><strong>لوحة المتصدرين غير متاحة بعد</strong><p>ستظهر النتائج والترتيبات عند تفعيل نظام الحسابات والإحصائيات.</p></div>`
+        body: `<div id="match-data"><p class="field-note">جارٍ تحميل الترتيب…</p></div>`
       },
       help: {
         title: "المساعدة",
@@ -398,7 +438,10 @@
       } else if (key === "history" || key === "leaderboard" || key === "rules" || key === "roles" || key === "help" || key === "about") {
         activeView = key;
         renderModal();
+        if (key === "history" || key === "leaderboard") void loadMatchData(key);
         modal.focus();
+      } else if (key === "reload-match-data") {
+        if (activeView === "history" || activeView === "leaderboard") void loadMatchData(activeView);
       }
     }
   });
