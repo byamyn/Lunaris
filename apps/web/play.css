@@ -532,3 +532,9 @@ input[type=text], select {
  .lobby-board { min-height:360px; }
  .lobby-room-head { border-radius:2px; }
 }
+
+
+/* Default portrait inside lobby seats */
+.seat-avatar { overflow:hidden; }
+.seat-avatar > img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.seat-avatar > .seat-presence { position:absolute; z-index:2; }
