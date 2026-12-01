@@ -31,7 +31,7 @@
     const safeUrl = typeof url === "string" && /^https:\/\//i.test(url) ? url : "";
     return safeUrl
       ? '<img class="profile-avatar-image" src="' + safeText(safeUrl) + '" alt="" referrerpolicy="no-referrer">'
-      : '<img class="profile-avatar-image" src="/1796087511002.jpg" alt="" aria-hidden="true">';
+      : '<img class="profile-avatar-image" src="/player-default.jpg" alt="" aria-hidden="true">';
   }
 
   function statsMarkup(stats) {
@@ -116,7 +116,6 @@
     panel.innerHTML = '<div class="profile-extra-head"><div class="profile-avatar-preview" data-profile-avatar><span class="profile-avatar-fallback">؟</span></div><div><strong>إحصائيات اللاعب</strong><small>ملخص أدائك في القرية</small></div></div>' +
       '<div data-profile-stats><p class="field-note">جارٍ تحميل الإحصائيات…</p></div>' +
       '<div class="profile-achievements-wrap"><strong>الإنجازات</strong><div data-profile-achievements><p class="field-note">جارٍ احتساب الإنجازات…</p></div></div>' +
-      '<div class="profile-avatar-editor"><label class="field-label" for="profile-avatar-url">رابط الصورة الرمزية (HTTPS)</label><input id="profile-avatar-url" type="url" inputmode="url" maxlength="500" placeholder="https://example.com/avatar.png"><button class="compact-button" type="button" data-profile-save>حفظ الصورة</button><p class="field-note" data-profile-feedback>استخدم رابط صورة مباشر يبدأ بـ https://</p></div>' +
       '<div class="profile-recent-wrap"><strong>آخر المباريات</strong><div data-profile-history><p class="field-note">جارٍ التحميل…</p></div></div>';
     const summary = content.querySelector(".profile-summary");
     if (summary) summary.insertAdjacentElement("afterend", panel);
@@ -124,46 +123,6 @@
     const version = ++requestVersion;
     void loadProfile(panel, version);
   }
-
-  content.addEventListener("click", async event => {
-    const button = event.target.closest("[data-profile-save]");
-    if (!button) return;
-    const panel = content.querySelector("#profile-enhancements");
-    const input = panel?.querySelector("#profile-avatar-url");
-    const feedback = panel?.querySelector("[data-profile-feedback]");
-    if (!panel || !input || !feedback) return;
-    const value = input.value.trim();
-    if (value && (!/^https:\/\//i.test(value) || value.length > 500)) {
-      feedback.textContent = "أدخل رابط صورة صحيحاً يبدأ بـ https://";
-      return;
-    }
-    button.disabled = true;
-    feedback.textContent = "جارٍ حفظ الصورة…";
-    try {
-      const client = await getClient();
-      const { data } = await client.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) throw new Error("unauthorized");
-      const response = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-        body: JSON.stringify({ avatarUrl: value || null }), cache: "no-store"
-      });
-      if (!response.ok) throw new Error("save_failed");
-      feedback.textContent = "تم حفظ الصورة الرمزية.";
-      const currentName = content.querySelector(".profile-summary strong")?.textContent || "؟";
-      panel.querySelector("[data-profile-avatar]").innerHTML = avatarMarkup(value, currentName);
-      const homeAvatar = document.querySelector(".profile-trigger .avatar");
-      if (homeAvatar) {
-        homeAvatar.innerHTML = avatarMarkup(value, currentName);
-        homeAvatar.classList.toggle("has-profile-image", !!value);
-      }
-    } catch {
-      feedback.textContent = "تعذر حفظ الصورة. تحقق من اتصالك والرابط.";
-    } finally {
-      button.disabled = false;
-    }
-  });
 
   const observer = new MutationObserver(mount);
   observer.observe(content, { childList: true, subtree: true });
