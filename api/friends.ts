@@ -57,9 +57,16 @@ export default async function handler(req: Request, res: Response): Promise<void
         profiles = data ?? [];
       }
       const names = new Map(profiles.map(profile => [profile.id, profile.display_name]));
+      const onlineIds = new Set<string>();
+      if (ids.size) {
+        const { data: presence, error: presenceError } = await client.from("player_presence")
+          .select("user_id").in("user_id", [...ids]).gt("expires_at", new Date().toISOString());
+        if (presenceError) throw presenceError;
+        for (const row of presence ?? []) onlineIds.add(row.user_id);
+      }
       const friends = (relations ?? []).filter(row => row.status === "accepted").map(row => {
         const id = row.user_low === userId ? row.user_high : row.user_low;
-        return { id, name: names.get(id) || "لاعب" };
+        return { id, name: names.get(id) || "لاعب", online: onlineIds.has(id) };
       });
       const incoming = (relations ?? []).filter(row => row.status === "pending" && row.requested_by !== userId).map(row => {
         const id = row.requested_by;
