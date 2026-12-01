@@ -321,3 +321,91 @@ body::before {
   .modal-content { padding-inline: 12px; }
   .menu-row { gap: 8px; padding-inline: 11px; }
 }
+
+
+/* Mobile-first fantasy menu refinement */
+@media (max-width: 620px) {
+  .home-shell {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+  }
+  .home-header {
+    min-height: 64px;
+    grid-template-columns: minmax(0, 1fr) 46px;
+    column-gap: 10px;
+  }
+  .profile-trigger {
+    justify-self: start;
+    max-width: calc(100vw - 92px);
+    min-height: 48px;
+    padding: 4px 8px;
+    background: rgba(5, 7, 14, .64);
+    border: 1px solid rgba(216,183,125,.36);
+    border-radius: 4px;
+  }
+  .profile-trigger .avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .profile-label strong { max-width: 145px; font-size: 12px; }
+  .profile-label small { font-size: 10px; }
+  .settings-trigger {
+    justify-self: end;
+    width: 46px;
+    height: 46px;
+    background: rgba(5,7,14,.72);
+  }
+  .side-actions {
+    top: clamp(104px, 17vh, 156px);
+    right: 12px;
+    gap: 10px;
+  }
+  .side-action {
+    min-width: 62px;
+    min-height: 66px;
+    padding: 8px 5px;
+    gap: 3px;
+    border: 1px solid rgba(216,183,125,.4);
+    background: rgba(5,7,14,.72);
+    color: #f0e6d3;
+    font-size: 10px;
+    text-shadow: 0 1px 5px #000;
+  }
+  .side-icon { width: 25px; height: 25px; font-size: 25px; }
+  .empty-stage { min-height: 0; flex: 1; }
+  .stage-mark { display: none; }
+  .home-footer {
+    padding: 0 0 max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .start-button {
+    width: min(100%, 350px);
+    min-height: 62px;
+    padding: 0 48px;
+    border-width: 1px;
+    font-size: 17px;
+    letter-spacing: .2px;
+  }
+  .start-button::before { right: 14px; }
+  .start-button::after { left: 14px; }
+  .modal-backdrop {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  }
+  .modal-panel {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 20px);
+  }
+  .modal-header { padding: 14px 16px 12px; }
+  .modal-content { padding: 14px 16px max(18px, env(safe-area-inset-bottom)); }
+  .menu-row, .entry-action, .compact-button { min-height: 48px; }
+}
+@media (max-width: 360px) {
+  .home-shell { padding-inline: 10px; }
+  .profile-trigger { gap: 6px; }
+  .profile-label strong { max-width: 112px; }
+  .side-actions { right: 8px; }
+  .side-action { min-width: 56px; }
+  .start-button { min-height: 58px; }
+}
