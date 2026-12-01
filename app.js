@@ -57,9 +57,16 @@
       if (error) throw error;
       authSession = data.session;
       // Registered accounts only: never create anonymous sessions.
+      if (authSession?.user?.is_anonymous) {
+        await authClient.auth.signOut();
+        authSession = null;
+      }
       if (authSession) await syncPublicProfile();
+      window.LunarisEntry?.resolve(authSession);
       authClient.auth.onAuthStateChange((_event, session) => {
-        authSession = session;
+        authSession = session?.user?.is_anonymous ? null : session;
+        if (session?.user?.is_anonymous) void authClient.auth.signOut();
+        window.LunarisEntry?.resolve(authSession);
         void syncPublicProfile();
         updateName();
         if (!backdrop.hidden && activeView === "profile") renderModal();
@@ -69,6 +76,7 @@
       });
     } catch (error) {
       console.error("Lunaris auth initialization failed", error);
+      window.LunarisEntry?.resolve(null);
       announce("تعذر الاتصال بخدمة الحسابات حالياً.");
     } finally {
       authReady = true;
@@ -412,6 +420,7 @@
           authSession = null;
           updateName();
           closeModal();
+          window.LunarisEntry?.resolve(null);
           announce("تم تسجيل الخروج.");
         })();
       }
