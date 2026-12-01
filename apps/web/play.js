@@ -168,7 +168,7 @@
       const initials = esc((m.name || "؟").trim().slice(0, 1));
       const flags = [m.isHost ? '<span class="seat-badge host">المضيف</span>' : "", m.id === myId() ? '<span class="seat-badge you">أنت</span>' : ""].filter(Boolean).join("");
       return `<div class="lobby-seat${m.id === myId() ? " is-me" : ""}${m.connected ? "" : " is-offline"}">
-        <span class="seat-avatar">${initials}<i class="seat-presence"></i></span>
+        <span class="seat-avatar"><img src="/1796087511002.jpg" alt="" aria-hidden="true"><i class="seat-presence"></i></span>
         <span class="seat-name">${esc(m.name)}</span>
         ${flags}
       </div>`;
