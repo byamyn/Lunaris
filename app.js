@@ -17,15 +17,6 @@
   let authReady = false;
   let authBusy = false;
 
-  const roles = [
-    ["المستذئب", "فريق الذئاب", "يصطاد ليلاً ويحاول إخفاء هويته نهاراً.", "paw-print"],
-    ["القروي", "أهل القرية", "يستخدم الملاحظة والنقاش لكشف الذئاب.", "users"],
-    ["العرّافة", "دور خاص", "تكشف حقيقة لاعب واحد في كل ليلة.", "eye"],
-    ["الساحرة", "دور خاص", "تمتلك جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما.", "flask-conical"],
-    ["الصياد", "دور خاص", "يمكنه إطلاق رصاصة أخيرة عند خروجه من اللعبة.", "crosshair"],
-    ["الحارس", "دور خاص", "يحمي لاعباً من هجوم الذئاب كل ليلة.", "shield"]
-  ];
-
   function safeName() {
     const user = authSession?.user;
     const accountName = user?.user_metadata?.display_name || user?.email?.split("@")[0];
@@ -187,7 +178,7 @@
     const views = window.LunarisScreenViews({
       name, authSession,
       muted: localStorage.getItem(STORAGE.muted) === "1",
-      actionButton, escapeHtml, roles, iconSvg
+      actionButton, escapeHtml, roles: window.LunarisRoles, iconSvg
     });
     const view = views[activeView] || views.play;
     title.textContent = view.title;
