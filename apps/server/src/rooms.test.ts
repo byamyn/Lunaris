@@ -146,6 +146,18 @@ describe("game over the network layer", () => {
     expect(ids).toHaveLength(8);
   });
 
+  it("does not stall when a disconnected hunter's grace expires", () => {
+    const { h, ids } = lobby(8);
+    h.mgr.start("u1");
+    const hunter = ids.find(id => h.last("u1").view!.players.find(p => p.id === id)!.role === "hunter")!;
+    h.mgr.connectionChanged(hunter, false);
+    h.advance(60_001);
+    expect(h.last("u1").view!.phase).toBe("HUNTER_SHOT");
+    expect(h.last("u1").view!.players.find(p => p.id === hunter)!.alive).toBe(false);
+    h.advance(120_000);
+    expect(h.last("u1").view!.phase).not.toBe("HUNTER_SHOT");
+  });
+
   it("destroys an abandoned room", () => {
     const { h, code } = lobby(2);
     h.mgr.connectionChanged("u1", false);
