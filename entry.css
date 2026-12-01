@@ -33,13 +33,13 @@ body::before {
   display: grid;
   justify-items: center;
   gap: 18px;
-  padding: 30px 24px;
-  border: 1px solid rgba(225,195,145,.32);
-  border-radius: 18px;
-  background: rgba(15,14,23,.78);
-  box-shadow: 0 24px 80px rgba(0,0,0,.38);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   text-align: center;
-  backdrop-filter: blur(14px);
+  backdrop-filter: none;
 }
 .entry-brand {
   color: #eadcc7;
@@ -93,7 +93,7 @@ body::before {
 }
 body.entry-active { overflow: hidden; }
 @media (max-width: 520px) {
-  .entry-card { padding: 26px 19px; }
+  .entry-card { padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .entry-spinner { animation-duration: 2s; }
