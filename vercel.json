@@ -7,6 +7,14 @@
   },
   "rewrites": [
     {
+      "source": "/play/play.css",
+      "destination": "/apps/web/screens/match.css"
+    },
+    {
+      "source": "/play/play.js",
+      "destination": "/apps/web/screens/match.js"
+    },
+    {
       "source": "/play",
       "destination": "/apps/web/play.html"
     },
