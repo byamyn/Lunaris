@@ -211,9 +211,9 @@
     if (avatar) avatar.textContent = name.trim().charAt(0) || "؟";
   }
 
-  function goToPlay(code = "") {
+  function goToPlay(code = "", create = false) {
     try { localStorage.setItem("lunaris_name", safeName()); } catch { /* storage may be unavailable */ }
-    const destination = "/play" + (code ? "#" + encodeURIComponent(code) : "");
+    const destination = "/play" + (code ? "#" + encodeURIComponent(code) : create ? "?create=1" : "");
     window.location.href = destination;
   }
 
@@ -225,7 +225,7 @@
     if (close) closeModal();
     if (action) {
       const key = action.dataset.modalAction;
-      if (key === "create-room" || key === "open-play") goToPlay();
+      if (key === "create-room" || key === "open-play") goToPlay("", true);
       else if (key === "browse-rooms") { activeView = "browse"; renderModal(); void loadPublicRooms(); }
       else if (key === "join-public-room") { const code = action.dataset.code; if (code) goToPlay(code); }
       else if (key === "sign-in" || key === "sign-up") {
