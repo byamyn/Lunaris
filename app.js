@@ -133,7 +133,10 @@
       browse: { title: "الغرف العامة", body: `<p class="modal-description">غرف الانتظار المفتوحة للانضمام.</p><div id="public-rooms-list"><p class="field-note">جارٍ تحميل الغرف…</p></div><button class="menu-row" type="button" data-modal-action="browse-rooms"><span>تحديث القائمة</span><span aria-hidden="true">↻</span></button>` },
       friends: {
         title: "الأصدقاء",
-        body: `<div class="empty-state"><span aria-hidden="true">♧</span><strong>قائمة الأصدقاء فارغة</strong><p>يمكنك دعوة أصدقائك إلى غرفة بعد إنشائها ومشاركة رمزها معهم.</p><button class="compact-button" type="button" data-modal-action="open-play">إنشاء غرفة</button></div>`
+        body: `<p class="modal-description">ابحث عن اللاعبين وأرسل طلبات الصداقة لإضافتهم إلى قائمتك.</p>
+          <div class="join-controls"><input id="friend-search" type="search" maxlength="32" placeholder="ابحث باسم اللاعب"><button class="compact-button" type="button" data-modal-action="search-friends">بحث</button></div>
+          <div id="friends-data"><p class="field-note">جارٍ تحميل الأصدقاء…</p></div>
+          <button class="menu-row" type="button" data-modal-action="refresh-friends"><span>تحديث القائمة</span><span aria-hidden="true">↻</span></button>`
       },
       more: {
         title: "المزيد",
@@ -205,6 +208,79 @@
     }
   }
 
+
+  async function friendsRequest(method, body = null, query = "") {
+    if (!authClient) throw new Error("auth_unavailable");
+    const { data } = await authClient.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("unauthorized");
+    const response = await fetch("/api/friends" + (query ? "?q=" + encodeURIComponent(query) : ""), {
+      method,
+      headers: { authorization: "Bearer " + token, ...(body ? { "content-type": "application/json" } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+      cache: "no-store"
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "friends_error");
+    return result;
+  }
+
+  function friendRows(items, type) {
+    if (!items?.length) return '<p class="field-note">لا يوجد لاعبون هنا حالياً.</p>';
+    return items.map(item => {
+      let buttons = "";
+      if (type === "search") {
+        const action = item.relation === "friend" ? "صديق" : item.relation === "outgoing" ? "تم الإرسال" : item.relation === "incoming" ? "راجع الطلبات" : "إضافة";
+        const key = item.relation === "none" ? "friend-send" : "";
+        buttons = key ? `<button class="compact-button" type="button" data-modal-action="${key}" data-user-id="${escapeHtml(item.id)}">${action}</button>` : `<span class="field-note">${action}</span>`;
+      } else if (type === "incoming") {
+        buttons = `<button class="compact-button" type="button" data-modal-action="friend-accept" data-user-id="${escapeHtml(item.id)}">قبول</button><button class="compact-button subtle-button" type="button" data-modal-action="friend-decline" data-user-id="${escapeHtml(item.id)}">رفض</button>`;
+      } else if (type === "outgoing") {
+        buttons = `<button class="compact-button subtle-button" type="button" data-modal-action="friend-cancel" data-user-id="${escapeHtml(item.id)}">إلغاء</button>`;
+      } else {
+        buttons = `<button class="compact-button subtle-button" type="button" data-modal-action="friend-remove" data-user-id="${escapeHtml(item.id)}">إزالة</button>`;
+      }
+      return `<article class="friend-row"><span class="friend-avatar" aria-hidden="true">${escapeHtml((item.name || "؟").trim().charAt(0) || "؟")}</span><strong>${escapeHtml(item.name || "لاعب")}</strong><div class="friend-actions">${buttons}</div></article>`;
+    }).join("");
+  }
+
+  async function loadFriends(query = "") {
+    const target = $("#friends-data");
+    if (!target) return;
+    target.innerHTML = '<p class="field-note">جارٍ تحميل القائمة…</p>';
+    try {
+      const data = await friendsRequest("GET", null, query);
+      if (activeView !== "friends") return;
+      const section = (heading, rows) => `<section class="friend-section"><h3>${heading}</h3>${rows}</section>`;
+      const searchBlock = query.length >= 2
+        ? section("نتائج البحث", friendRows(data.search, "search")) : "";
+      target.innerHTML = searchBlock +
+        section("طلبات واردة", friendRows(data.incoming, "incoming")) +
+        section("طلبات مرسلة", friendRows(data.outgoing, "outgoing")) +
+        section("الأصدقاء", friendRows(data.friends, "friends"));
+    } catch (error) {
+      target.innerHTML = '<p class="field-note">تعذر تحميل قائمة الأصدقاء. تحقق من اتصالك وحاول مجدداً.</p>';
+    }
+  }
+
+  async function runFriendAction(action, userId) {
+    const target = $("#friends-data");
+    if (target) target.innerHTML = '<p class="field-note">جارٍ تحديث قائمة الأصدقاء…</p>';
+    try {
+      await friendsRequest("POST", { action, userId, requestId: userId });
+      await loadFriends($("#friend-search")?.value.trim() || "");
+      announce(action === "send" ? "تم إرسال طلب الصداقة." : "تم تحديث قائمة الأصدقاء.");
+    } catch (error) {
+      const messages = {
+        request_already_sent: "أرسلت طلباً لهذا اللاعب من قبل.",
+        request_received: "لديك طلب وارد من هذا اللاعب؛ راجع الطلبات الواردة.",
+        invalid_user: "تعذر تحديد اللاعب المطلوب."
+      };
+      announce(messages[error.message] || "تعذر تنفيذ العملية. حاول مجدداً.");
+      void loadFriends($("#friend-search")?.value.trim() || "");
+    }
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   }
@@ -226,12 +302,19 @@
     const open = event.target.closest("[data-open]");
     const close = event.target.closest("[data-close]");
     const action = event.target.closest("[data-modal-action]");
-    if (open) openModal(open.dataset.open);
+    if (open) { openModal(open.dataset.open); if (open.dataset.open === "friends") void loadFriends(); }
     if (close) closeModal();
     if (action) {
       const key = action.dataset.modalAction;
       if (key === "create-room" || key === "open-play") goToPlay("", true);
       else if (key === "browse-rooms") { activeView = "browse"; renderModal(); void loadPublicRooms(); }
+      else if (key === "search-friends") { void loadFriends($("#friend-search")?.value.trim() || ""); }
+      else if (key === "refresh-friends") { void loadFriends($("#friend-search")?.value.trim() || ""); }
+      else if (key === "friend-send") { void runFriendAction("send", action.dataset.userId); }
+      else if (key === "friend-accept") { void runFriendAction("accept", action.dataset.userId); }
+      else if (key === "friend-decline") { void runFriendAction("decline", action.dataset.userId); }
+      else if (key === "friend-cancel") { void runFriendAction("cancel", action.dataset.userId); }
+      else if (key === "friend-remove") { void runFriendAction("remove", action.dataset.userId); }
       else if (key === "join-public-room") { const code = action.dataset.code; if (code) goToPlay(code); }
       else if (key === "sign-in" || key === "sign-up") {
         void (async () => {
