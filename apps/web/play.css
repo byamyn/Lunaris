@@ -91,3 +91,179 @@ details > summary { cursor: pointer; font-weight: 700; min-height: 44px; display
 #toast { position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 140%); background: #2a2433; border: 1px solid var(--gold); padding: 10px 18px; border-radius: 12px; z-index: 40; transition: transform .3s; max-width: 90vw; }
 #toast.show { transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+
+/* Lunaris game presentation: shared world backdrop and framed game HUD */
+:root {
+  --gold: #d8b77d;
+  --gold-hi: #f0d7a7;
+  --line: rgba(216,183,125,.28);
+  --raised: rgba(8,7,13,.78);
+}
+html, body { min-height: 100%; }
+body {
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(4,4,10,.66), rgba(5,4,10,.48) 42%, rgba(4,4,9,.82)),
+    url("/1db799b03e6b1b52908c63431441cb13.jpg") center center / cover fixed no-repeat !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 9px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(216,183,125,.2);
+}
+body.night {
+  background:
+    linear-gradient(180deg, rgba(4,5,18,.78), rgba(9,7,22,.64) 48%, rgba(4,4,12,.86)),
+    url("/1db799b03e6b1b52908c63431441cb13.jpg") center center / cover fixed no-repeat !important;
+}
+#app {
+  width: min(100%, 1180px);
+  max-width: none;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 18px clamp(14px, 3vw, 42px) max(28px, env(safe-area-inset-bottom));
+}
+#top {
+  min-height: 62px;
+  padding: 6px 0 16px;
+  border-bottom: 1px solid rgba(216,183,125,.18);
+  margin-bottom: 18px;
+}
+#top .brand {
+  color: #f0dfbf;
+  font: 700 16px Georgia, serif;
+  letter-spacing: .34em;
+  text-shadow: 0 2px 12px #000;
+}
+#top .brand span { color: var(--gold); font-size: 28px; vertical-align: middle; }
+.icon-btn {
+  border-radius: 2px;
+  border-color: rgba(216,183,125,.42);
+  background: rgba(5,5,11,.68);
+  color: var(--gold-hi);
+}
+#screen {
+  width: min(100%, 900px);
+  margin: clamp(16px, 5vh, 54px) auto 20px;
+}
+.card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(216,183,125,.34);
+  border-radius: 2px;
+  padding: clamp(16px, 3vw, 26px);
+  margin-bottom: 14px;
+  background:
+    linear-gradient(145deg, rgba(30,23,31,.94), rgba(7,7,13,.94));
+  box-shadow: inset 0 0 0 3px rgba(216,183,125,.045), 0 18px 48px rgba(0,0,0,.38);
+  backdrop-filter: blur(5px);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240,215,167,.58), transparent);
+  pointer-events: none;
+}
+h1, h2, h3 { color: #f0e4d1; text-shadow: 0 2px 9px rgba(0,0,0,.45); }
+h3 { color: var(--gold-hi); }
+.muted { color: #c2b7a8; }
+input[type=text], select {
+  border-radius: 2px;
+  border-color: rgba(216,183,125,.34);
+  background: rgba(3,3,9,.78);
+}
+.btn {
+  min-height: 50px;
+  border-radius: 2px;
+  border: 1px solid rgba(216,183,125,.42);
+  background: linear-gradient(180deg, rgba(48,38,42,.96), rgba(13,12,19,.98));
+  color: #eee1cc;
+  box-shadow: inset 0 0 0 2px rgba(216,183,125,.045);
+}
+.btn-primary {
+  border-color: #e4c58e;
+  background: linear-gradient(180deg, #d8b77d, #9d7d50);
+  color: #17121a;
+  text-shadow: none;
+}
+.btn-danger { border-color: var(--red); }
+.members li, .plist li {
+  border: 1px solid rgba(216,183,125,.16);
+  border-radius: 2px;
+  background: rgba(3,3,8,.48);
+}
+.code {
+  color: var(--gold-hi);
+  text-shadow: 0 0 22px rgba(216,183,125,.25);
+}
+.tag { border-radius: 2px; }
+.tag.wolf { color: #f09aa0; border-color: rgba(217,128,138,.65); }
+.tag.gold { color: var(--gold-hi); border-color: var(--gold); }
+.timer { border-radius: 0; background: rgba(255,255,255,.12); }
+.timer > i { background: linear-gradient(90deg, #9d7d50, #f0d7a7); }
+.target {
+  border-radius: 2px;
+  border: 1px solid rgba(216,183,125,.28);
+  background: linear-gradient(180deg, rgba(38,31,41,.96), rgba(9,9,15,.96));
+}
+.target[aria-pressed=true] {
+  border-color: var(--gold-hi);
+  background: linear-gradient(180deg, rgba(100,75,48,.65), rgba(35,26,30,.98));
+  box-shadow: 0 0 0 1px rgba(240,215,167,.22), 0 0 24px rgba(216,183,125,.12);
+}
+#chat { width: min(100%, 900px); margin: 18px auto 0; }
+#chat .card { background: linear-gradient(145deg, rgba(20,17,26,.96), rgba(6,6,12,.96)); }
+.tabs { border-bottom: 1px solid rgba(216,183,125,.2); padding-bottom: 8px; }
+.tab {
+  border-radius: 2px;
+  border-color: rgba(216,183,125,.2);
+  background: rgba(3,3,8,.55);
+}
+.tab[aria-selected=true] { border-color: var(--gold-hi); color: var(--gold-hi); background: rgba(216,183,125,.1); }
+.msgs { border: 1px solid rgba(216,183,125,.15); border-radius: 2px; background: rgba(2,2,7,.72); }
+.chat-form input { min-width: 0; }
+#overlay {
+  background: rgba(2,2,8,.88);
+  backdrop-filter: blur(7px) saturate(.75);
+}
+#overlay .modal {
+  width: min(520px, 100%);
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid rgba(216,183,125,.52);
+  border-radius: 2px;
+  background: linear-gradient(145deg, rgba(35,27,34,.98), rgba(8,8,14,.99));
+  box-shadow: inset 0 0 0 4px rgba(216,183,125,.05), 0 28px 90px rgba(0,0,0,.72);
+}
+#overlay .card { margin: 0; }
+.flip { max-width: 300px; }
+.face { border-radius: 2px; border-color: var(--gold); }
+.face.front { background: radial-gradient(circle at 50% 30%, #49394e, #100e17 78%); }
+.face.back { background: linear-gradient(145deg, #34283a, #111019); }
+.face.back.is-wolf { border-color: var(--red); }
+#toast { border-radius: 2px; background: rgba(17,13,21,.97); border-color: var(--gold); }
+.conn { border-radius: 2px; background: rgba(55,25,30,.92); }
+@media (max-width: 620px) {
+  #app { padding: 10px 12px max(22px, env(safe-area-inset-bottom)); }
+  #top { min-height: 54px; margin-bottom: 12px; }
+  #screen { margin-top: 14px; }
+  .card { padding: 15px; }
+  .targets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .target { min-height: 54px; }
+  #chat { margin-top: 12px; }
+  .msgs { height: min(30vh, 220px); }
+  #overlay { padding: 12px; }
+  .flip { height: min(370px, 58svh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon { animation: none; }
+}
