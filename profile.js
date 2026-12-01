@@ -31,7 +31,7 @@
     const safeUrl = typeof url === "string" && /^https:\/\//i.test(url) ? url : "";
     return safeUrl
       ? '<img class="profile-avatar-image" src="' + safeText(safeUrl) + '" alt="" referrerpolicy="no-referrer">'
-      : '<span class="profile-avatar-fallback" aria-hidden="true">' + safeText((name || "؟").trim().charAt(0) || "؟") + '</span>';
+      : '<img class="profile-avatar-image" src="/1796087511002.jpg" alt="" aria-hidden="true">';
   }
 
   function statsMarkup(stats) {
