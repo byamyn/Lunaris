@@ -12,6 +12,10 @@
   let activeView = null;
   let previousFocus = null;
   let toastTimer = null;
+  let authClient = null;
+  let authSession = null;
+  let authReady = false;
+  let authBusy = false;
 
   const roles = [
     ["المستذئب", "فريق الذئاب", "يصطاد ليلاً ويحاول إخفاء هويته نهاراً."],
@@ -23,8 +27,47 @@
   ];
 
   function safeName() {
+    const user = authSession?.user;
+    const accountName = user?.user_metadata?.display_name || user?.email?.split("@")[0];
+    if (accountName) return accountName;
     try { return localStorage.getItem(STORAGE.name) || "لاعب جديد"; }
     catch { return "لاعب جديد"; }
+  }
+
+  async function initAuth() {
+    try {
+      const response = await fetch("/api/config", { cache: "force-cache" });
+      if (!response.ok) throw new Error("تعذر تحميل إعدادات الحسابات.");
+      const config = await response.json();
+      if (!window.supabase?.createClient) throw new Error("مكتبة الحسابات غير متاحة.");
+      authClient = window.supabase.createClient(config.url, config.publishableKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      const { data, error } = await authClient.auth.getSession();
+      if (error) throw error;
+      authSession = data.session;
+      authClient.auth.onAuthStateChange((_event, session) => {
+        authSession = session;
+        updateName();
+        if (!backdrop.hidden && activeView === "profile") renderModal();
+      });
+    } catch (error) {
+      console.error("Lunaris auth initialization failed", error);
+      announce("تعذر الاتصال بخدمة الحسابات حالياً.");
+    } finally {
+      authReady = true;
+      updateName();
+    }
+  }
+
+  function authMessage(error) {
+    const messages = {
+      "Invalid login credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "User already registered": "هذا البريد مسجل بالفعل. سجّل الدخول بدلاً من إنشاء حساب جديد.",
+      "Email not confirmed": "أكد بريدك الإلكتروني أولاً من رسالة التحقق.",
+      "Password should be at least 6 characters": "كلمة المرور يجب أن تتكون من 6 أحرف على الأقل."
+    };
+    return messages[error?.message] || "تعذر إكمال العملية. تحقق من البيانات وحاول مجدداً.";
   }
 
   function announce(message) {
@@ -69,10 +112,10 @@
       },
       profile: {
         title: "الملف الشخصي",
-        body: `<div class="profile-summary"><span class="avatar avatar-large" aria-hidden="true">؟</span><div><strong>${escapeHtml(name)}</strong><small>ملف لاعب محلي</small></div></div>
+        body: `<div class="profile-summary"><span class="avatar avatar-large" aria-hidden="true">؟</span><div><strong>${escapeHtml(name)}</strong><small>${authSession?.user?.email ? escapeHtml(authSession.user.email) : "ضيف — بياناتك محفوظة على هذا الجهاز فقط"}</small></div></div>
           <label class="field-label" for="profile-name">اسم اللاعب</label><div class="join-controls"><input id="profile-name" type="text" maxlength="20" value="${escapeHtml(name)}" placeholder="اكتب اسمك"><button class="compact-button" type="button" data-modal-action="save-name">حفظ</button></div>
-          ${actionButton("سجل المباريات", "history")} ${actionButton("لوحة المتصدرين", "leaderboard")}
-          <p class="field-note">ستظهر إحصائياتك بعد ربط الملف الشخصي بحساب اللعبة.</p>`
+          ${authSession?.user && !authSession.user.is_anonymous ? '<p class="field-note">حسابك مسجل ويمكنك استخدامه على أجهزة أخرى.</p>' : `<div class="auth-panel"><h2>حفظ حسابك</h2><p class="field-note">أنشئ حساباً بالبريد الإلكتروني لتتمكن من العودة إليه لاحقاً.</p><label class="field-label" for="auth-email">البريد الإلكتروني</label><input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com"><label class="field-label" for="auth-password">كلمة المرور</label><input id="auth-password" type="password" minlength="6" autocomplete="current-password" placeholder="6 أحرف على الأقل"><div class="join-controls"><button class="compact-button" type="button" data-modal-action="sign-in">تسجيل الدخول</button><button class="compact-button" type="button" data-modal-action="sign-up">إنشاء حساب</button></div><p class="field-note" id="auth-feedback" aria-live="polite"></p></div>`}
+          ${actionButton("سجل المباريات", "history")} ${actionButton("لوحة المتصدرين", "leaderboard")}`
       },
       settings: {
         title: "الإعدادات",
@@ -80,7 +123,7 @@
           <div class="setting-row"><div><strong>اللغة</strong><small>لغة واجهة اللعبة</small></div><select id="language-select"><option value="ar" selected>العربية</option><option value="en" disabled>English — قريباً</option></select></div>
           <div class="setting-row"><div><strong>المظهر</strong><small>المظهر الليلي</small></div><span class="setting-value">داكن</span></div>
           ${actionButton("المساعدة", "help")} ${actionButton("حول Lunaris", "about")}
-          <p class="field-note">تسجيل الخروج سيتاح عند تفعيل نظام الحسابات.</p>`
+          ${authSession?.user && !authSession.user.is_anonymous ? actionButton("تسجيل الخروج", "sign-out", "menu-row-danger") : '<p class="field-note">أنت تلعب كضيف. أنشئ حساباً من الملف الشخصي لحفظ إمكانية العودة إليه.</p>'}`
       },
       friends: {
         title: "الأصدقاء",
@@ -148,6 +191,47 @@
     if (action) {
       const key = action.dataset.modalAction;
       if (key === "create-room" || key === "open-play") goToPlay();
+      else if (key === "sign-in" || key === "sign-up") {
+        void (async () => {
+          if (!authClient) { announce("خدمة الحسابات غير متاحة حالياً."); return; }
+          const email = $("#auth-email")?.value.trim();
+          const password = $("#auth-password")?.value || "";
+          const feedback = $("#auth-feedback");
+          if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6) {
+            if (feedback) feedback.textContent = "أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.";
+            return;
+          }
+          if (authBusy) return;
+          authBusy = true;
+          if (feedback) feedback.textContent = "جارٍ الاتصال…";
+          try {
+            const result = key === "sign-in"
+              ? await authClient.auth.signInWithPassword({ email, password })
+              : await authClient.auth.signUp({ email, password, options: { data: { display_name: safeName() } } });
+            if (result.error) throw result.error;
+            authSession = result.data.session || null;
+            if (key === "sign-up" && !authSession) {
+              if (feedback) feedback.textContent = "أرسلنا رسالة تأكيد إلى بريدك. افتحها ثم ارجع لتسجيل الدخول.";
+              return;
+            }
+            updateName();
+            renderModal();
+            announce(key === "sign-in" ? "تم تسجيل الدخول." : "تم إنشاء الحساب.");
+          } catch (error) {
+            if (feedback) feedback.textContent = authMessage(error);
+          } finally { authBusy = false; }
+        })();
+      } else if (key === "sign-out") {
+        void (async () => {
+          if (!authClient) return;
+          const { error } = await authClient.auth.signOut();
+          if (error) { announce("تعذر تسجيل الخروج."); return; }
+          authSession = null;
+          updateName();
+          closeModal();
+          announce("تم تسجيل الخروج.");
+        })();
+      }
       else if (key === "join-room") {
         const input = $("#room-code");
         const feedback = $("#join-feedback");
@@ -163,9 +247,13 @@
         const name = input?.value.trim().replace(/\s+/g, " ") || "";
         if (!name || name.length > 20) { announce("اكتب اسماً من 1 إلى 20 حرفاً."); return; }
         try { localStorage.setItem(STORAGE.name, name); } catch { /* storage may be unavailable */ }
+        if (authSession?.user && !authSession.user.is_anonymous) {
+          const { error } = await authClient.auth.updateUser({ data: { display_name: name } });
+          if (error) { announce("تعذر تحديث اسم الحساب."); return; }
+        }
         updateName();
         renderModal();
-        announce("تم حفظ الاسم على هذا الجهاز.");
+        announce(authSession?.user && !authSession.user.is_anonymous ? "تم تحديث اسم الحساب." : "تم حفظ الاسم على هذا الجهاز.");
       } else if (key === "history" || key === "leaderboard" || key === "rules" || key === "roles" || key === "help" || key === "about") {
         activeView = key;
         renderModal();
@@ -200,4 +288,5 @@
   });
 
   updateName();
+  void initAuth();
 })();
