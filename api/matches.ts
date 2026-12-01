@@ -49,7 +49,7 @@ export default async function handler(req: Request, res: Response): Promise<void
         .select("id,room_code,winner,player_count,started_at,ended_at,duration_seconds")
         .in("id", ids).order("ended_at", { ascending: false });
       if (matchError) throw matchError;
-      const byId = new Map(rows.map(row => [row.match_id, row]));
+      const byId = new Map(rows.map(row => [row.match_id, row] as const));
       return void res.status(200).json({
         history: (matches ?? []).map(match => {
           const player = byId.get(match.id);
@@ -78,7 +78,7 @@ export default async function handler(req: Request, res: Response): Promise<void
       const { data: profiles, error: profilesError } = await client.from("profiles")
         .select("id,display_name").in("id", ids);
       if (profilesError) throw profilesError;
-      const names = new Map((profiles ?? []).map(profile => [profile.id, profile.display_name]));
+      const names = new Map((profiles ?? []).map(profile => [profile.id, profile.display_name] as const));
       return void res.status(200).json({
         leaderboard: rows.map((row, index) => ({
           rank: index + 1, id: row.user_id,
