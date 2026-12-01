@@ -27,11 +27,8 @@
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   }
 
-  function avatarMarkup(url, name) {
-    const safeUrl = typeof url === "string" && /^https:\/\//i.test(url) ? url : "";
-    return safeUrl
-      ? '<img class="profile-avatar-image" src="' + safeText(safeUrl) + '" alt="" referrerpolicy="no-referrer">'
-      : '<img class="profile-avatar-image" src="/player-default.jpg" alt="" aria-hidden="true">';
+  function avatarMarkup() {
+    return '<img class="profile-avatar-image" src="/player-default.jpg" alt="" aria-hidden="true" loading="eager" decoding="async" onerror="this.onerror=null;this.parentElement.textContent=\'؟\'">';
   }
 
   function statsMarkup(stats) {
@@ -88,14 +85,12 @@
       if (version !== requestVersion || !panel.isConnected) return;
       const profile = dataJson.profile || {};
       const avatar = panel.querySelector("[data-profile-avatar]");
-      const input = panel.querySelector("#profile-avatar-url");
-      if (avatar) avatar.innerHTML = avatarMarkup(profile.avatar_url, profile.display_name);
+      if (avatar) avatar.innerHTML = avatarMarkup();
       const homeAvatar = document.querySelector(".profile-trigger .avatar");
       if (homeAvatar) {
-        homeAvatar.innerHTML = avatarMarkup(profile.avatar_url, profile.display_name);
-        homeAvatar.classList.toggle("has-profile-image", !!profile.avatar_url);
+        homeAvatar.innerHTML = avatarMarkup();
+        homeAvatar.classList.remove("has-profile-image");
       }
-      if (input) input.value = profile.avatar_url || "";
       const stats = dataJson.stats || { gamesPlayed: 0, wins: 0, losses: 0, winRate: 0 };
       panel.querySelector("[data-profile-stats]").innerHTML = statsMarkup(stats);
       panel.querySelector("[data-profile-achievements]").innerHTML = achievementsMarkup(stats);
