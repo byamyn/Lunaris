@@ -77,7 +77,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const runtime = await import("../apps/server/dist/serverless.js");
     const supabase = runtime.createRoomServerClient(supabaseUrl, serviceRoleKey);
     const { data, error } = await supabase.auth.getUser(token);
-    if (error || !data.user) {
+    if (error || !data.user || data.user.is_anonymous) {
       res.status(401).json({ ok: false, error: "unauthorized" });
       return;
     }
