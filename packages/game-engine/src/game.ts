@@ -50,6 +50,8 @@ export interface GameState {
   tied: string[];
   hunterQueue: string[];
   resume: "DAWN" | "NIGHT" | null;
+  /** Temporarily suspended phase while a hunter shot triggered by LEAVE is resolved. */
+  hunterReturn?: { phase: Phase; deadline: number | null; done: string[] } | null;
   winner: Winner;
   log: LogEvent[];
 }
@@ -127,6 +129,15 @@ function settle(s: GameState, now: number): void {
   if (s.hunterQueue.length > 0) { enter(s, "HUNTER_SHOT", now); return; }
   const w = winnerNow(s);
   if (w) { gameOver(s, w); return; }
+  if (s.hunterReturn) {
+    const saved = s.hunterReturn;
+    s.hunterReturn = null;
+    s.phase = saved.phase;
+    s.deadline = saved.deadline;
+    s.done = saved.done;
+    if ((s.phase === "VOTE" || s.phase === "REVOTE") && allVoted(s)) tally(s, now);
+    return;
+  }
   const next = s.resume;
   s.resume = null;
   if (next === "DAWN") enter(s, "DAWN", now);
@@ -280,7 +291,12 @@ function handle(s: GameState, a: Action, now: number): ErrorCode | null {
     case "LEAVE": {
       const p = living(s, a.actor);
       if (!p) return "not_allowed";
+      const startsHunterShot = p.role === "hunter" && s.phase !== "HUNTER_SHOT" && s.hunterQueue.length === 0;
+      if (startsHunterShot) {
+        s.hunterReturn = { phase: s.phase, deadline: s.deadline, done: [...s.done] };
+      }
       kill(s, p.id, "left");
+      if (startsHunterShot && s.hunterQueue.length > 0) enter(s, "HUNTER_SHOT", now);
       if (s.phase === "VOTE" || s.phase === "REVOTE") {
         if (allVoted(s)) tally(s, now);
       }
