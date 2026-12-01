@@ -371,7 +371,11 @@
     const name = safeName();
     playerName.textContent = name;
     const avatar = $(".profile-trigger .avatar");
-    if (avatar) avatar.textContent = name.trim().charAt(0) || "؟";
+    if (!avatar) return;
+    // Keep the profile image mounted when auth state changes; only update the fallback initial.
+    if (!avatar.classList.contains("has-profile-image") || !avatar.querySelector("img")) {
+      avatar.textContent = name.trim().charAt(0) || "؟";
+    }
   }
 
   function goToPlay(code = "", create = false) {
