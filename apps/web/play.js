@@ -164,15 +164,37 @@
       <label for="s-v">مدة التصويت</label><select id="s-v" data-set="voteSec">${opts([30, 45, 60, 90], s.voteSec, "ثانية")}</select>
       <label for="s-p">نوع التصويت</label><select id="s-p" data-set="publicVotes"><option value="false"${s.publicVotes ? "" : " selected"}>سري</option><option value="true"${s.publicVotes ? " selected" : ""}>علني</option></select></div>`
       : `<div class="card small muted">النقاش ${s.discussionSec} ثانية · التصويت ${s.voteSec} ثانية · ${s.publicVotes ? "تصويت علني" : "تصويت سري"}</div>`;
-    return `<div class="card"><p class="muted" style="margin:0">رمز الغرفة</p><div class="code">${esc(room.code)}</div>
-      <div class="row" style="margin-top:8px"><button class="btn" data-act="copy" data-link="${esc(link)}">نسخ رابط الدعوة</button>
-      ${isHost && room.status === "LOBBY" && n < room.maxPlayers ? '<button class="btn" data-act="invite">دعوة صديق</button>' : ""}
-      <button class="btn btn-danger" data-act="leave">مغادرة</button></div></div>
-      <div class="card"><h3>اللاعبون (${n}/${room.maxPlayers})</h3><ul class="members">${room.members.map(m =>
-        `<li><span class="dot${m.connected ? "" : " off"}" title="${m.connected ? "متصل" : "غير متصل"}"></span><span>${esc(m.name)}</span>${m.isHost ? '<span class="tag gold">المضيف</span>' : ""}${m.id === myId() ? '<span class="tag">أنت</span>' : ""}</li>`).join("")}</ul></div>
+    const seats = room.members.map((m, i) => {
+      const initials = esc((m.name || "؟").trim().slice(0, 1));
+      const flags = [m.isHost ? '<span class="seat-badge host">المضيف</span>' : "", m.id === myId() ? '<span class="seat-badge you">أنت</span>' : ""].filter(Boolean).join("");
+      return `<div class="lobby-seat${m.id === myId() ? " is-me" : ""}${m.connected ? "" : " is-offline"}">
+        <span class="seat-avatar">${initials}<i class="seat-presence"></i></span>
+        <span class="seat-name">${esc(m.name)}</span>
+        ${flags}
+      </div>`;
+    }).join("");
+    const emptySeats = Array.from({length: Math.max(0, Math.min(6, room.maxPlayers - n))}, () =>
+      '<div class="lobby-seat seat-empty"><span class="seat-avatar">+</span><span class="seat-name">مقعد فارغ</span></div>'
+    ).join("");
+    return `<section class="lobby-room">
+      <div class="lobby-room-head">
+        <span class="lobby-kicker">الاستعداد للمواجهة</span>
+        <div class="lobby-room-code"><small>رمز الغرفة</small><strong>${esc(room.code)}</strong></div>
+        <div class="lobby-actions">
+          <button class="btn" data-act="copy" data-link="${esc(link)}">نسخ رابط الدعوة</button>
+          ${isHost && room.status === "LOBBY" && n < room.maxPlayers ? '<button class="btn" data-act="invite">دعوة صديق</button>' : ""}
+          <button class="btn btn-danger" data-act="leave">مغادرة</button>
+        </div>
+      </div>
+      <section class="lobby-board" aria-label="طاولة القرية واللاعبون">
+        <div class="lobby-table"><span class="table-rune">✦</span><strong>طاولة القرية</strong><small>${n} / ${room.maxPlayers} لاعب</small></div>
+        <div class="lobby-seats">${seats}${emptySeats}</div>
+      </section>
+      <div class="lobby-legend"><span><i class="legend-dot online"></i> متصل</span><span><i class="legend-dot offline"></i> غير متصل</span></div>
       ${settings}
-      ${isHost ? `<button class="btn btn-primary btn-block" data-act="start" ${n < room.minPlayers ? "disabled" : ""}>${n < room.minPlayers ? `نحتاج ${room.minPlayers - n} لاعبين إضافيين` : room.status === "FINISHED" ? "جولة جديدة" : "ابدأ اللعبة"}</button>`
-        : '<p class="muted" style="text-align:center">بانتظار المضيف ليبدأ اللعبة…</p>'}`;
+      ${isHost ? `<button class="btn btn-primary btn-block lobby-start" data-act="start" ${n < room.minPlayers ? "disabled" : ""}>${n < room.minPlayers ? `نحتاج ${room.minPlayers - n} لاعبين إضافيين` : room.status === "FINISHED" ? "جولة جديدة" : "ابدأ اللعبة"}</button>`
+        : '<p class="muted lobby-wait">بانتظار المضيف ليبدأ اللعبة…</p>'}
+    </section>`;
   }
 
   function gameHtml(msg) {
