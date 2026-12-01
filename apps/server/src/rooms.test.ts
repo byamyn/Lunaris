@@ -33,7 +33,8 @@ function harness(graceMs = 60_000) {
     [...(inbox.get(u) ?? [])].reverse().find(e => e.event === "state")!.payload as StateMessage;
   const chats = (u: string): ChatMessage[] =>
     (inbox.get(u) ?? []).filter(e => e.event === "chat:msg").map(e => e.payload as ChatMessage);
-  return { mgr, advance, last, chats, now: () => t };
+  const events = (u: string) => inbox.get(u) ?? [];
+  return { mgr, advance, last, chats, events, now: () => t };
 }
 
 function lobby(n: number, h = harness()) {
@@ -68,6 +69,23 @@ describe("lobby", () => {
     expect(h.mgr.start("u2")).toEqual({ ok: false, error: "not_host" });
   });
 
+  it("sends a room invite only when the host invites an eligible player", () => {
+    const { h, code } = lobby(2);
+    expect(h.mgr.invite("u2", "u3")).toEqual({ ok: false, error: "not_host" });
+    expect(h.mgr.invite("u1", "u1")).toEqual({ ok: false, error: "invalid_target" });
+    expect(h.mgr.invite("u1", "u2")).toEqual({ ok: false, error: "already_in_room" });
+    expect(h.mgr.invite("u1", "u3")).toEqual({ ok: true });
+    const invite = h.events("u3").find(event => event.event === "room:invite:received");
+    expect(invite?.payload).toEqual({ roomCode: code, inviterId: "u1", inviterName: "Host" });
+  });
+
+  it("does not invite players after the room starts", () => {
+    const { h, ids } = lobby(6);
+    expect(h.mgr.start("u1").ok).toBe(true);
+    expect(h.mgr.invite("u1", "new-player")).toEqual({ ok: false, error: "game_in_progress" });
+    expect(h.events("new-player").some(event => event.event === "room:invite:received")).toBe(false);
+    expect(ids).toHaveLength(6);
+  });
   it("clamps host settings and reassigns host when the host leaves", () => {
     const { h } = lobby(3);
     h.mgr.setSettings("u1", { discussionSec: 9999, voteSec: 1, publicVotes: true });
