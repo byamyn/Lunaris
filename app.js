@@ -8,7 +8,7 @@
   const title = $("#modal-title");
   const toast = $("#toast");
   const playerName = $("#player-name");
-  const STORAGE = { name: "lunaris_player_name", muted: "lunaris_muted", language: "lunaris_language" };
+  const STORAGE = { name: "lunaris_player_name", muted: "lunaris_muted" };
   let activeView = null;
   let previousFocus = null;
   let toastTimer = null;
@@ -202,8 +202,6 @@
       settings: {
         title: "الإعدادات",
         body: `<div class="setting-row"><div><strong>المؤثرات الصوتية</strong><small>أصوات مراحل اللعبة</small></div><label class="switch"><input id="sound-toggle" type="checkbox" ${localStorage.getItem(STORAGE.muted) === "1" ? "" : "checked"}><span></span></label></div>
-          <div class="setting-row"><div><strong>اللغة</strong><small>لغة واجهة اللعبة</small></div><select id="language-select"><option value="ar" selected>العربية</option><option value="en" disabled>English — قريباً</option></select></div>
-          <div class="setting-row"><div><strong>المظهر</strong><small>المظهر الليلي</small></div><span class="setting-value">داكن</span></div>
           ${actionButton("المساعدة", "help")} ${actionButton("حول Lunaris", "about")}
           ${authSession?.user && !authSession.user.is_anonymous ? actionButton("تسجيل الخروج", "sign-out", "menu-row-danger") : '<p class="field-note">سجّل الدخول من الملف الشخصي لاستخدام حسابك.</p>'}`
       },
@@ -492,9 +490,6 @@
     if (event.target.id === "sound-toggle") {
       try { localStorage.setItem(STORAGE.muted, event.target.checked ? "0" : "1"); } catch { /* storage may be unavailable */ }
       announce(event.target.checked ? "تم تشغيل المؤثرات الصوتية." : "تم كتم المؤثرات الصوتية.");
-    }
-    if (event.target.id === "language-select") {
-      try { localStorage.setItem(STORAGE.language, event.target.value); } catch { /* storage may be unavailable */ }
     }
   });
 
