@@ -31,6 +31,11 @@ export default async function handler(req: Request, res: Response): Promise<void
     const { data: auth, error: authError } = await client.auth.getUser(token);
     if (authError || !auth.user) return void fail(res, 401, "unauthorized");
     const userId = auth.user.id;
+    const { data: withinLimit, error: limitError } = await client.rpc("consume_room_command_limit", {
+      p_user_id: userId, p_limit: 60, p_window_ms: 60000, p_bucket: "friends"
+    });
+    if (limitError) throw limitError;
+    if (withinLimit !== true) return void fail(res, 429, "rate_limited");
 
     if (req.method === "GET") {
       const params = new URL(req.url || "/", "http://localhost").searchParams;
@@ -95,6 +100,10 @@ export default async function handler(req: Request, res: Response): Promise<void
       const low = userId < target ? userId : target;
       const high = userId < target ? target : userId;
       if (action === "send") {
+        const { data: targetProfile, error: profileError } = await client.from("profiles")
+          .select("id").eq("id", target).maybeSingle();
+        if (profileError) throw profileError;
+        if (!targetProfile) return void fail(res, 404, "user_not_found");
         const { data: existing, error } = await client.from("friendships")
           .select("requested_by,status").eq("user_low", low).eq("user_high", high).maybeSingle();
         if (error) throw error;
