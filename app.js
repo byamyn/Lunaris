@@ -197,7 +197,7 @@
           const email = $("#auth-email")?.value.trim();
           const password = $("#auth-password")?.value || "";
           const feedback = $("#auth-feedback");
-          if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6) {
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
             if (feedback) feedback.textContent = "أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.";
             return;
           }
