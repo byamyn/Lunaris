@@ -52,18 +52,32 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
 
     const cutoff = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-    const { data, error } = await client.from("room_snapshots")
-      .select("payload,updated_at")
-      .gte("updated_at", cutoff)
-      .order("updated_at", { ascending: false })
-      .limit(100);
-    if (error) throw error;
+    const [snapshotResult, presenceResult] = await Promise.all([
+      client.from("room_snapshots")
+        .select("payload,updated_at")
+        .gte("updated_at", cutoff)
+        .order("updated_at", { ascending: false })
+        .limit(100),
+      client.from("room_presence")
+        .select("user_id,room_code")
+        .gt("expires_at", new Date().toISOString())
+    ]);
+    if (snapshotResult.error) throw snapshotResult.error;
+    if (presenceResult.error) throw presenceResult.error;
+    const onlineByRoom = new Map<string, Set<string>>();
+    for (const presence of presenceResult.data ?? []) {
+      const ids = onlineByRoom.get(presence.room_code) ?? new Set<string>();
+      ids.add(presence.user_id);
+      onlineByRoom.set(presence.room_code, ids);
+    }
 
-    const rooms = (data ?? []).flatMap(row => {
+    const rooms = (snapshotResult.data ?? []).flatMap(row => {
       const room = row.payload as RoomSnapshot;
       if (!room || room.status !== "LOBBY" || typeof room.code !== "string" ||
           !/^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(room.code) || !Array.isArray(room.members)) return [];
-      const members = room.members.filter(member => !member.left);
+      const onlineIds = onlineByRoom.get(room.code) ?? new Set<string>();
+      const members = room.members.filter(member => !member.left && !!member.id && onlineIds.has(member.id));
+      if (members.length === 0) return [];
       const host = members.find(member => member.id === room.hostId);
       return [{
         code: room.code,
