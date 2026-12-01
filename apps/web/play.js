@@ -19,7 +19,7 @@
   const TEAM = { village: "القرويون", wolves: "الذئاب" };
   const ERRORS = {
     invalid_name: "اكتب اسماً صحيحاً.", already_in_room: "أنت في غرفة بالفعل.", room_not_found: "لا توجد غرفة بهذا الرمز.",
-    game_in_progress: "اللعبة بدأت بالفعل.", room_full: "الغرفة ممتلئة.", not_host: "هذا للمضيف فقط.",
+    game_in_progress: "اللعبة بدأت بالفعل.", not_friends: "يمكنك دعوة أصدقائك المقبولين فقط.", invalid_target: "لا يمكن دعوة هذا اللاعب.", already_in_room: "هذا اللاعب في غرفة بالفعل.", not_in_room: "أنت لست داخل غرفة.", room_full: "الغرفة ممتلئة.", not_host: "هذا للمضيف فقط.",
     not_enough_players: "تحتاج 6 لاعبين على الأقل.", rate_limited: "أبطئ قليلاً.", chat_forbidden: "لا يمكنك الكتابة هنا الآن.",
     wrong_phase: "ليس وقت هذا الفعل.", not_allowed: "هذا الفعل غير متاح لك.", already_acted: "فعلتَ هذا بالفعل.",
     invalid_target: "هدف غير صالح.", potion_unavailable: "الجرعة غير متاحة.", empty: "اكتب رسالة أولاً.",
@@ -35,7 +35,7 @@
 
   const S = {
     msg: null, offset: 0, total: 1, chat: [], tab: "day", pick: null, witchSave: false,
-    reveal: false, showLobby: false, muted: store.get("lunaris_muted") === "1", lastPhase: null, lastDeadline: null, lastStatus: null
+    reveal: false, showLobby: false, pendingInvite: null, inviteFriends: null, muted: store.get("lunaris_muted") === "1", lastPhase: null, lastDeadline: null, lastStatus: null
   };
 
   const send = (event, payload) => new Promise(resolve => {
@@ -85,6 +85,7 @@
   });
   socket.on("chat:msg", m => { S.chat.push(m); if (S.chat.length > 200) S.chat.shift(); renderChat(); });
   socket.on("chat:history", list => { S.chat = Array.isArray(list) ? list : []; renderChat(); });
+  socket.on("room:invite:received", invite => { if (!invite || !/^[A-Z0-9]{4}-[0-9]{3}$/.test(invite.roomCode || "")) return; S.pendingInvite = invite; S.inviteFriends = null; renderOverlay(); tone(660, .2); tone(880, .25, .22); });
 
   /* ───── helpers ───── */
   let toastTimer;
