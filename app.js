@@ -286,6 +286,8 @@
       const messages = {
         request_already_sent: "أرسلت طلباً لهذا اللاعب من قبل.",
         request_received: "لديك طلب وارد من هذا اللاعب؛ راجع الطلبات الواردة.",
+        user_not_found: "لم نعثر على هذا اللاعب.",
+        rate_limited: "تجاوزت عدد المحاولات المسموح. انتظر قليلاً ثم حاول مجدداً.",
         invalid_user: "تعذر تحديد اللاعب المطلوب."
       };
       announce(messages[error.message] || "تعذر تنفيذ العملية. حاول مجدداً.");
