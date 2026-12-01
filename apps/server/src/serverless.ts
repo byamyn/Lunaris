@@ -92,15 +92,19 @@ export async function executeRoomCommand(
   const { error: expiredPresenceError } = await client.from("room_presence")
     .delete()
     .lt("expires_at", new Date(now).toISOString());
-  if (expiredPresenceError) throw new Error(`Could not clean expired Lunaris presence: ${expiredPresenceError.message}`);
+  if (expiredPresenceError) throw new Error(`Could not clean expired Lunaris room presence: ${expiredPresenceError.message}`);
+  const { error: expiredPlayersError } = await client.from("player_presence")
+    .delete()
+    .lt("expires_at", new Date(now).toISOString());
+  if (expiredPlayersError) throw new Error(`Could not clean expired player presence: ${expiredPlayersError.message}`);
 
   const [loaded, presenceResult] = await Promise.all([
     loadVersionedRoomSnapshots(client),
-    client.from("room_presence")
-      .select("user_id,room_code")
+    client.from("player_presence")
+      .select("user_id")
       .gt("expires_at", new Date(now).toISOString())
   ]);
-  if (presenceResult.error) throw new Error(`Could not load Lunaris presence: ${presenceResult.error.message}`);
+  if (presenceResult.error) throw new Error(`Could not load player presence: ${presenceResult.error.message}`);
 
   const versions = new Map<string, number>();
   const savedPayloads = new Map<string, string>();
@@ -199,7 +203,11 @@ export async function executeRoomCommand(
         result = { ok: false, error: "not_friends" };
         break;
       }
-      result = manager.invite(userId, targetId);
+      if (!onlineIds.has(targetId)) {
+        result = { ok: false, error: "user_offline" };
+        break;
+      }
+      result = manager.invite(userId, targetId, true);
       break;
     }
     case "presence:heartbeat":
@@ -243,6 +251,13 @@ export async function executeRoomCommand(
     const { error } = await client.from("room_presence").delete().eq("user_id", userId);
     if (error) throw new Error(`Could not clear Lunaris presence: ${error.message}`);
   }
+
+  const { error: playerPresenceError } = await client.from("player_presence").upsert({
+    user_id: userId,
+    expires_at: new Date(Date.now() + 45_000).toISOString(),
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" });
+  if (playerPresenceError) throw new Error(`Could not refresh player presence: ${playerPresenceError.message}`);
 
   await publishPrivateEvents(client, outgoing);
   return result;
