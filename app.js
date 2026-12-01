@@ -1,98 +1,203 @@
 (() => {
-  const menuButton = document.querySelector(".menu-toggle");
-  const nav = document.querySelector("#primary-nav");
-  const toast = document.querySelector("#toast");
-  const roomInput = document.querySelector("#room-code");
-  const joinForm = document.querySelector("#join-form");
-  const joinFeedback = document.querySelector("#join-feedback");
-  let toastTimer;
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const backdrop = $("#modal-backdrop");
+  const modal = $("#main-modal");
+  const content = $("#modal-content");
+  const title = $("#modal-title");
+  const toast = $("#toast");
+  const playerName = $("#player-name");
+  const STORAGE = { name: "lunaris_player_name", muted: "lunaris_muted", language: "lunaris_language" };
+  let activeView = null;
+  let previousFocus = null;
+  let toastTimer = null;
+
+  const roles = [
+    ["المستذئب", "فريق الذئاب", "يصطاد ليلاً ويحاول إخفاء هويته نهاراً."],
+    ["القروي", "أهل القرية", "يستخدم الملاحظة والنقاش لكشف الذئاب."],
+    ["العرّافة", "دور خاص", "تكشف حقيقة لاعب واحد في كل ليلة."],
+    ["الساحرة", "دور خاص", "تمتلك جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما."],
+    ["الصياد", "دور خاص", "يمكنه إطلاق رصاصة أخيرة عند خروجه من اللعبة."],
+    ["الحارس", "دور خاص", "يحمي لاعباً من هجوم الذئاب كل ليلة."]
+  ];
+
+  function safeName() {
+    try { return localStorage.getItem(STORAGE.name) || "لاعب جديد"; }
+    catch { return "لاعب جديد"; }
+  }
 
   function announce(message) {
-    if (!toast) return;
     toast.textContent = message;
     toast.classList.add("is-visible");
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3400);
+    toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2800);
   }
 
-  function closeMenu() {
-    if (!menuButton || !nav) return;
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", "فتح القائمة");
-    nav.classList.remove("is-open");
+  function openModal(view) {
+    previousFocus = document.activeElement;
+    activeView = view;
+    renderModal();
+    backdrop.hidden = false;
+    document.body.classList.add("modal-open");
+    modal.focus();
+    const firstControl = content.querySelector("button, input, select");
+    if (firstControl) firstControl.focus({ preventScroll: true });
   }
 
-  if (menuButton && nav) {
-    menuButton.addEventListener("click", () => {
-      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-      menuButton.setAttribute("aria-expanded", String(!isOpen));
-      menuButton.setAttribute("aria-label", isOpen ? "فتح القائمة" : "إغلاق القائمة");
-      nav.classList.toggle("is-open", !isOpen);
-    });
-    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeMenu();
-    });
-    document.addEventListener("click", event => {
-      if (!nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
-    });
+  function closeModal() {
+    if (backdrop.hidden) return;
+    backdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+    activeView = null;
+    if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
   }
 
-  if (roomInput) {
-    roomInput.addEventListener("input", () => {
-      const clean = roomInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 10);
-      if (roomInput.value !== clean) roomInput.value = clean;
-      roomInput.setAttribute("aria-invalid", "false");
-      if (joinFeedback) joinFeedback.textContent = "";
-    });
+  function actionButton(label, action, extra = "") {
+    return `<button class="menu-row" type="button" data-modal-action="${action}" ${extra}><span>${label}</span><span aria-hidden="true">←</span></button>`;
   }
 
-  if (joinForm && roomInput && joinFeedback) {
-    joinForm.addEventListener("submit", event => {
-      event.preventDefault();
-      const code = roomInput.value.trim();
-      if (!code) {
-        joinFeedback.textContent = "أدخل رمز الغرفة أولاً.";
-        roomInput.setAttribute("aria-invalid", "true");
-        roomInput.focus();
-        return;
+  function renderModal() {
+    const name = safeName();
+    const views = {
+      play: {
+        title: "ابدأ اللعب",
+        body: `<p class="modal-description">اختر كيف تريد دخول القرية.</p>
+          ${actionButton("إنشاء غرفة جديدة", "create-room", 'class="menu-row menu-row-primary"')}
+          <div class="join-box"><label for="room-code">الانضمام باستخدام رمز</label><div class="join-controls"><input id="room-code" type="text" maxlength="10" placeholder="LUNA-284" dir="ltr" autocomplete="off" autocapitalize="characters"><button class="compact-button" type="button" data-modal-action="join-room">انضمام</button></div><p class="field-note" id="join-feedback" aria-live="polite">أدخل رمز الغرفة الذي شاركه المضيف.</p></div>
+          <button class="menu-row is-disabled" type="button" disabled><span>استعراض الغرف العامة</span><span class="coming-soon">قريباً</span></button>`
+      },
+      profile: {
+        title: "الملف الشخصي",
+        body: `<div class="profile-summary"><span class="avatar avatar-large" aria-hidden="true">؟</span><div><strong>${escapeHtml(name)}</strong><small>ملف لاعب محلي</small></div></div>
+          <label class="field-label" for="profile-name">اسم اللاعب</label><div class="join-controls"><input id="profile-name" type="text" maxlength="20" value="${escapeHtml(name)}" placeholder="اكتب اسمك"><button class="compact-button" type="button" data-modal-action="save-name">حفظ</button></div>
+          ${actionButton("سجل المباريات", "history")} ${actionButton("لوحة المتصدرين", "leaderboard")}
+          <p class="field-note">ستظهر إحصائياتك بعد ربط الملف الشخصي بحساب اللعبة.</p>`
+      },
+      settings: {
+        title: "الإعدادات",
+        body: `<div class="setting-row"><div><strong>المؤثرات الصوتية</strong><small>أصوات مراحل اللعبة</small></div><label class="switch"><input id="sound-toggle" type="checkbox" ${localStorage.getItem(STORAGE.muted) === "1" ? "" : "checked"}><span></span></label></div>
+          <div class="setting-row"><div><strong>اللغة</strong><small>لغة واجهة اللعبة</small></div><select id="language-select"><option value="ar" selected>العربية</option><option value="en" disabled>English — قريباً</option></select></div>
+          <div class="setting-row"><div><strong>المظهر</strong><small>المظهر الليلي</small></div><span class="setting-value">داكن</span></div>
+          ${actionButton("المساعدة", "help")} ${actionButton("حول Lunaris", "about")}
+          <p class="field-note">تسجيل الخروج سيتاح عند تفعيل نظام الحسابات.</p>`
+      },
+      friends: {
+        title: "الأصدقاء",
+        body: `<div class="empty-state"><span aria-hidden="true">♧</span><strong>قائمة الأصدقاء فارغة</strong><p>يمكنك دعوة أصدقائك إلى غرفة بعد إنشائها ومشاركة رمزها معهم.</p><button class="compact-button" type="button" data-modal-action="open-play">إنشاء غرفة</button></div>`
+      },
+      more: {
+        title: "المزيد",
+        body: `<p class="modal-description">اكتشف قواعد القرية والشخصيات التي قد تواجهها.</p>
+          ${actionButton("قوانين اللعبة", "rules")} ${actionButton("الأدوار والشخصيات", "roles")}`
+      },
+      rules: {
+        title: "قوانين اللعبة",
+        body: `<div class="info-block"><h2>هدف اللعبة</h2><p>يحاول أهل القرية اكتشاف الذئاب وإخراجها بالتصويت، بينما تحاول الذئاب تقليل عدد أهل القرية دون كشف هويتها.</p></div>
+          <div class="info-block"><h2>مراحل الجولة</h2><p><strong>الليل:</strong> تستخدم الأدوار قدراتها السرية.</p><p><strong>النهار:</strong> يناقش اللاعبون ما حدث ويتبادلون الشكوك.</p><p><strong>التصويت:</strong> تختار القرية اللاعب الذي تشتبه فيه.</p></div>
+          <p class="field-note">قد تختلف الأدوار والتوقيتات حسب إعدادات الغرفة.</p>`
+      },
+      roles: {
+        title: "الأدوار",
+        body: `<div class="role-list">${roles.map(([name, team, description]) => `<article class="role-item"><div><strong>${name}</strong><small>${team}</small></div><p>${description}</p></article>`).join("")}</div>`
+      },
+      history: {
+        title: "سجل المباريات",
+        body: `<div class="empty-state"><span aria-hidden="true">◷</span><strong>لا توجد مباريات مسجلة بعد</strong><p>سيظهر سجل مبارياتك هنا بعد ربطه بحساب اللاعب.</p></div>`
+      },
+      leaderboard: {
+        title: "لوحة المتصدرين",
+        body: `<div class="empty-state"><span aria-hidden="true">♛</span><strong>لوحة المتصدرين غير متاحة بعد</strong><p>ستظهر النتائج والترتيبات عند تفعيل نظام الحسابات والإحصائيات.</p></div>`
+      },
+      help: {
+        title: "المساعدة",
+        body: `<div class="info-block"><h2>كيف أبدأ؟</h2><p>اضغط «ابدأ اللعب»، ثم أنشئ غرفة وشارك رمزها مع أصدقائك، أو أدخل رمز غرفة موجودة.</p></div><div class="info-block"><h2>هل أحتاج إلى أصدقاء؟</h2><p>يمكنك اللعب مع مجموعة عبر مشاركة رمز الغرفة. تحتاج الجولة إلى الحد الأدنى من اللاعبين المحدد في اللعبة.</p></div>`
+      },
+      about: {
+        title: "حول Lunaris",
+        body: `<div class="about-mark">☾</div><p class="about-copy">Lunaris لعبة جماعية للاستنتاج والخداع. لكل لاعب دور سري، ولكل ليلة قرار قد يغيّر مصير القرية.</p><p class="field-note">نسخة قيد التطوير.</p>`
       }
-      if (!/^[A-Z0-9]{4,6}-[A-Z0-9]{2,4}$/.test(code)) {
-        joinFeedback.textContent = "تحقّق من صيغة الرمز. مثال: LUNA-284";
-        roomInput.setAttribute("aria-invalid", "true");
-        roomInput.focus();
-        return;
-      }
-      roomInput.setAttribute("aria-invalid", "false");
-      window.location.href = "/play#" + encodeURIComponent(code);
-    });
+    };
+    const view = views[activeView] || views.play;
+    title.textContent = view.title;
+    content.innerHTML = view.body;
   }
 
-  document.querySelectorAll("[data-action]").forEach(button => {
-    button.addEventListener("click", () => {
-      const action = button.dataset.action;
-      if (action === "create-room") {
-        window.location.href = "/play";
-      } else if (action === "quick-play") {
-        window.location.href = "/play";
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  }
+
+  function updateName() {
+    const name = safeName();
+    playerName.textContent = name;
+    const avatar = $(".profile-trigger .avatar");
+    if (avatar) avatar.textContent = name.trim().charAt(0) || "؟";
+  }
+
+  function goToPlay(code = "") {
+    const destination = "/play" + (code ? "#" + encodeURIComponent(code) : "");
+    window.location.href = destination;
+  }
+
+  document.addEventListener("click", event => {
+    const open = event.target.closest("[data-open]");
+    const close = event.target.closest("[data-close]");
+    const action = event.target.closest("[data-modal-action]");
+    if (open) openModal(open.dataset.open);
+    if (close) closeModal();
+    if (action) {
+      const key = action.dataset.modalAction;
+      if (key === "create-room" || key === "open-play") goToPlay();
+      else if (key === "join-room") {
+        const input = $("#room-code");
+        const feedback = $("#join-feedback");
+        const code = (input?.value || "").trim().toUpperCase();
+        if (!/^[A-Z0-9]{4,6}-[A-Z0-9]{2,4}$/.test(code)) {
+          if (feedback) feedback.textContent = "تحقّق من الرمز. مثال: LUNA-284";
+          input?.focus();
+          return;
+        }
+        goToPlay(code);
+      } else if (key === "save-name") {
+        const input = $("#profile-name");
+        const name = input?.value.trim().replace(/\s+/g, " ") || "";
+        if (!name || name.length > 20) { announce("اكتب اسماً من 1 إلى 20 حرفاً."); return; }
+        try { localStorage.setItem(STORAGE.name, name); } catch { /* storage may be unavailable */ }
+        updateName();
+        renderModal();
+        announce("تم حفظ الاسم على هذا الجهاز.");
+      } else if (key === "history" || key === "leaderboard" || key === "rules" || key === "roles" || key === "help" || key === "about") {
+        activeView = key;
+        renderModal();
+        modal.focus();
       }
-    });
+    }
   });
 
-  const sections = [...document.querySelectorAll("main section[id]")];
-  const navLinks = [...document.querySelectorAll(".nav-link")];
-  if ("IntersectionObserver" in window && sections.length && navLinks.length) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach(link => {
-          const active = link.getAttribute("href") === "#" + entry.target.id;
-          link.classList.toggle("active", active);
-          if (active) link.setAttribute("aria-current", "location");
-          else link.removeAttribute("aria-current");
-        });
-      });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    sections.forEach(section => observer.observe(section));
-  }
+  backdrop.addEventListener("click", event => {
+    if (event.target === backdrop) closeModal();
+  });
+
+  content.addEventListener("change", event => {
+    if (event.target.id === "sound-toggle") {
+      try { localStorage.setItem(STORAGE.muted, event.target.checked ? "0" : "1"); } catch { /* storage may be unavailable */ }
+      announce(event.target.checked ? "تم تشغيل المؤثرات الصوتية." : "تم كتم المؤثرات الصوتية.");
+    }
+    if (event.target.id === "language-select") {
+      try { localStorage.setItem(STORAGE.language, event.target.value); } catch { /* storage may be unavailable */ }
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+    if (event.key === "Tab" && !backdrop.hidden) {
+      const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]')];
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+
+  updateName();
 })();
