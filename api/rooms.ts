@@ -46,7 +46,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       auth: { persistSession: false, autoRefreshToken: false }
     });
     const { data: auth, error: authError } = await client.auth.getUser(token);
-    if (authError || !auth.user) {
+    if (authError || !auth.user || auth.user.is_anonymous) {
       res.status(401).json({ error: "unauthorized" });
       return;
     }
