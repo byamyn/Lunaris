@@ -78,6 +78,19 @@ io.on("connection", socket => {
   socket.emit("server:ready", { userId });
   rooms.connectionChanged(userId, true); // restores state + chat if this user is already seated
 
+  const refreshPresence = (): void => {
+    if (!supabase) return;
+    void supabase.from("player_presence").upsert({
+      user_id: userId,
+      expires_at: new Date(Date.now() + 45_000).toISOString(),
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" }).then(({ error }) => {
+      if (error) console.error("Lunaris player presence refresh failed", error);
+    });
+  };
+  refreshPresence();
+  const presenceTimer = supabase ? setInterval(refreshPresence, 15_000) : null;
+
   // Simple flood guard: at most 40 events per 10 seconds per socket.
   let windowStart = Date.now(), count = 0;
   const on = (event: string, handler: (payload: Record<string, unknown>) => unknown | Promise<unknown>): void => {
@@ -123,8 +136,16 @@ io.on("connection", socket => {
   });
 
   socket.on("disconnect", () => {
+    if (presenceTimer) clearInterval(presenceTimer);
     void io.in(`user:${userId}`).fetchSockets().then(remaining => {
-      if (remaining.length === 0) rooms.connectionChanged(userId, false);
+      if (remaining.length === 0) {
+        rooms.connectionChanged(userId, false);
+        if (supabase) {
+          void supabase.from("player_presence").delete().eq("user_id", userId).then(({ error }) => {
+            if (error) console.error("Lunaris player presence cleanup failed", error);
+          });
+        }
+      }
     });
   });
 });
