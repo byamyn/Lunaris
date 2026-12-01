@@ -253,3 +253,34 @@ body::before {
   .side-icon { width: 24px; height: 24px; }
   .role-icon { width: 28px; height: 28px; }
 }
+
+/* Prevent SVG icon strokes from being clipped or squeezed by inherited layout rules */
+.game-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  box-sizing: content-box;
+  vector-effect: non-scaling-stroke;
+}
+.game-icon path,
+.game-icon circle,
+.game-icon line,
+.game-icon polyline,
+.game-icon polygon,
+.game-icon rect {
+  vector-effect: non-scaling-stroke;
+}
+.side-icon { width: 27px; height: 27px; min-width: 27px; min-height: 27px; }
+.settings-trigger .game-icon { width: 21px; height: 21px; min-width: 21px; min-height: 21px; }
+.start-icon { width: 21px; height: 21px; min-width: 21px; min-height: 21px; }
+.role-icon { width: 30px; height: 30px; min-width: 30px; min-height: 30px; }
+@media (max-width: 620px) {
+  .side-icon { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+  .role-icon { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+}
