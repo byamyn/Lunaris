@@ -1,25 +1,27 @@
-# Architecture
+# Lunaris architecture
 
-Lunaris is being evolved from a static Arabic RTL prototype into a server-authoritative multiplayer game.
+Lunaris is a mobile-first Arabic RTL Werewolf game.
 
-## Workspace
-- `apps/web`: existing Arabic RTL UI (preserved during the backend foundation work).
-- `apps/server`: Node.js + TypeScript + Socket.IO server.
-- `packages/game-engine`: deterministic, side-effect-free game rules.
-- `packages/shared`: shared event and DTO contracts (next milestone).
-- `supabase/migrations`: versioned PostgreSQL schema.
+## Active application
 
-## Trust boundaries
-- The browser is an untrusted client and never decides game outcomes.
-- Socket.IO authenticates Supabase access tokens with `auth.getUser`.
-- The service-role key is server-only and must never be included in browser bundles.
-- Private role information is sent only to the owning player; the wolf roster is sent only to living wolves.
-- Persist game snapshots and append-only events in PostgreSQL. Reconnect tokens are stored as hashes, not plaintext.
+- `index.html`, `styles.css`: the single web interface.
+- `js/engine.js`: game rules and player-safe projections.
+- `js/app.js`: screens, rendering, local practice mode and interaction.
+- `js/rooms.js`: Supabase Auth, private Realtime state subscription and room requests.
+- `api/config.ts`: exposes only the public Supabase URL and publishable key.
+- `supabase/functions/lunaris-game`: authoritative room and game commands, timers, bots and player-specific state.
+- `supabase/migrations`: database schema and security policies.
 
-## Phase ordering
-LOBBY → NIGHT/GUARD → NIGHT/SEER → NIGHT/WOLVES → NIGHT/WITCH → DAWN → DISCUSSION → VOTE → REVOTE (when tied) → EXECUTION → WIN_CHECK.
+## Security boundaries
 
-Hunter deaths are resolved as an immediate cascade. Evaluate victory after each death, but defer closing the game until all mandatory hunter shots caused by that cascade have resolved.
+- The browser never receives the full authoritative game state.
+- Role-specific information is projected for each authenticated player.
+- Room commands are validated by the Supabase Edge Function.
+- Realtime subscriptions use private per-user channels.
+- The Supabase service-role key must never be exposed to browser code or committed to this repository.
 
-## Persistence and concurrency
-Every accepted action must be validated against the current phase, actor role, alive state, and deadline. Persist the state transition and event in one database transaction (implemented with narrowly scoped Postgres functions or a server transaction layer) before broadcasting the resulting public/private projections.
+## Deployment
+
+Vercel serves the static frontend and the small public configuration endpoint. Supabase provides authentication, the authoritative game function, persistence and Realtime broadcasts.
+
+Anonymous sign-ins must be enabled in Supabase Auth for guest play.
