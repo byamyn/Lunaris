@@ -27,8 +27,10 @@ await rewrite("index.html", [
   ['href="/styles.css"', 'href="styles.css"'],
   ['href="/premium.css?v=lobby-menu-centered-mobile-1"', 'href="premium.css?v=lobby-menu-centered-mobile-1"'],
   ['src="/js/engine.js"', 'src="js/engine.js"'],
+  ['src="/js/core/config.js?v=refactor-core-1"', 'src="js/core/config.js?v=refactor-core-1"'],
+  ['src="/js/core/audio.js?v=refactor-core-1"', 'src="js/core/audio.js?v=refactor-core-1"'],
   ['src="/js/rooms.js?v=default-avatar-1"', 'src="js/rooms.js?v=default-avatar-1"'],
-  ['src="/js/app.js?v=lobby-menu-layout-1"', 'src="js/app.js?v=lobby-menu-layout-1"'],
+  ['src="/js/app.js?v=refactor-core-1"', 'src="js/app.js?v=refactor-core-1"'],
 ]);
 await rewrite("styles.css", [
   ['url("/assets/lunaris-background.jpg")', 'url("assets/lunaris-background.jpg")'],
