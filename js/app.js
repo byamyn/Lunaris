@@ -165,7 +165,7 @@ function home(){
 </section>`}
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob">
 <header class="lobby-top">
-  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${myAv}</span><span class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></span><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></button>
+  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${myAv}</span><span class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></span></button>
   <button class="lobby-settings" type="button" data-a="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
 </header>
 <div class="lobby-feedback">${e}</div>
@@ -371,7 +371,7 @@ if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("i
 function syncSnd(){const b=$("#snd");if(b){b.textContent=mute?"🔇":"🔊";b.setAttribute("aria-label",mute?"تشغيل الصوت":"كتم الصوت")}}
 /* ===== Lunaris UI layer (engine untouched) ===== */
 const sv=()=>{try{return JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{return{}}};
-function plate(){const s=sv();return`<div class="plate"><span class="pav">${myAv}</span><div><b>${esc(myName)}</b><small>🎮 ${s.p||0} مباراة · 🏆 ${s.w||0} انتصار</small></div></div>`}
+function plate(){return`<div class="plate"><span class="pav">${myAv}</span><div><b>${esc(myName)}</b></div></div>`}
 function avOf(id){const r=ROST.find(x=>x.id===id);if(r&&r.a)return r.a;if(id===ME)return myAv;let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return AV[h%AV.length]}
 const RI={wolf:"🐺",villager:"🧑‍🌾",seer:"🔮",witch:"🧪",hunter:"🏹",guard:"🛡"};
 function ring(v){const n=v.players.length,mode=seatMode(v),mi=v.players.findIndex(p=>p.id===ME),R=37,sp=2*Math.PI*R/n,d=Math.min(16,sp*.8),nw=Math.min(26,sp*1.1),fs=n>12?.56:n>9?.64:.74;
