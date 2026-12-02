@@ -108,7 +108,7 @@ function render(){
 }
 const clickContext={
  $,
- clean,render,refreshPlayRooms,authController,roomSession,vaultController,createGame,NAMES,rs,gameLoop,pr,act,sfx,
+ clean,get render(){return render},refreshPlayRooms,authController,roomSession,vaultController,createGame,NAMES,rs,gameLoop,pr,act,sfx,
  get authMode(){return authMode},set authMode(v){authMode=v},get authMessage(){return authMessage},set authMessage(v){authMessage=v},
  get scr(){return scr},set scr(v){scr=v},get err(){return err},set err(v){err=v},get roomsLoading(){return roomsLoading},set roomsLoading(v){roomsLoading=v},
  get myName(){return myName},set myName(v){myName=v},get code(){return code},set code(v){code=v},get vaultTab(){return vaultTab},set vaultTab(v){vaultTab=v},
