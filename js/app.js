@@ -168,11 +168,7 @@ function home(){
   <div class="hud"><span class="pav">${myAv}</span><div class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></div><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></div>
   <button class="lobby-settings" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
 </header>
-<div class="lobby-center">
-  <div class="logo"><i class="mn"></i><h1>Lunaris</h1><p>اجلسوا حول النار… أحدكم ذئب</p></div>
-  <div class="row join"><input id="k" maxlength="4" autocomplete="off" placeholder="رمز الغرفة" style="direction:ltr;text-transform:uppercase;text-align:center"><button class="btn" data-a="join">انضم</button></div>
-  ${e}
-</div>
+<div class="lobby-feedback">${e}</div>
 <button class="btn go play lobby-play" data-a="rooms">⚔ العب الآن</button>
 <nav class="dock" aria-label="التنقل الرئيسي">
   <button data-a="mk"><i>🏕</i><span>غرفة</span></button><button data-a="prof"><i>🛡</i><span>ملفي</span></button><button data-a="hist"><i>📖</i><span>السجل</span></button><button data-a="solo"><i>🐺</i><span>تدرّب</span></button><button data-a="help"><i>❓</i><span>القواعد</span></button>
