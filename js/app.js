@@ -9,7 +9,7 @@ let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false;
-let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars";try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
+let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
 const isH=id=>!String(id).startsWith("bot_");
@@ -159,6 +159,20 @@ const line=(v,e)=>{switch(e.kind){
   case"game_over":return`انتهت اللعبة: فاز ${e.winner==="wolves"?"الذئاب":"القرويون"}.`;default:return""}};
 const grid=(ids,sel,a)=>`<div class="grid">${ids.map(id=>`<button class="t" data-a="${a}" data-t="${id}" aria-pressed="${sel===id}">${nm(id)}</button>`).join("")}</div>`;
 const ok=(l,x="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"} ${x}>${l}</button>`;
+async function loadVaultAssets(){
+ const token=++vaultLoadToken,category=vaultTab==="avatars"?"avatar":"cover";
+ vaultLoading=true;vaultError="";vaultAssets=[];render();
+ try{
+  const items=await window.LunarisRooms.listAssets(category);
+  if(token!==vaultLoadToken)return;
+  vaultAssets=items;
+ }catch(error){
+  if(token!==vaultLoadToken)return;
+  vaultError=error.message||"تعذر تحميل الصور.";
+ }finally{
+  if(token===vaultLoadToken){vaultLoading=false;render()}
+ }
+}
 function home(){
   const e=err?`<p class="mute sm" style="color:var(--blood)">${esc(err)}</p>`:"";
   if(scr==="login"){const signup=authMode==="signup";return`<section class="auth-screen">
@@ -202,18 +216,18 @@ function home(){
     return`<section class="hero"><div><h1>${esc(myName)}</h1></div><div class="card">${e}<label for="pn">الاسم</label><input id="pn" maxlength="14" value="${esc(myName)}" autocomplete="off"><button class="btn go" data-a="psave">حفظ</button>
 <h3 style="margin-top:14px">إحصائياتك (على هذا الجهاز)</h3><ul class="pl"><li><b>المباريات</b><span class="tag">${p}</span></li><li><b>الانتصارات</b><span class="tag g">${w}</span></li><li><b>نسبة الفوز</b><span class="tag">${p?Math.round(w*100/p)+"٪":"—"}</span></li></ul>
 <h3 style="margin-top:12px">آخر المباريات</h3>${h.length?`<ul class="pl">${h.slice(0,8).map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute sm">لا مباريات بعد.</p>'}<button class="btn" type="button" data-a="hist">سجل المباريات الكامل</button><button class="link" data-a="back">رجوع</button></div></section>`}
-  if(scr==="vault"){const isAvatar=vaultTab==="avatars";return`<section class="hero vault-screen">
+  if(scr==="vault"){const isAvatar=vaultTab==="avatars";const label=isAvatar?"الافتارات":"الأغلفة";const content=vaultLoading?`<div class="vault-state" role="status">جارٍ تحميل ${label}…</div>`:vaultError?`<div class="vault-state vault-error" role="alert">${esc(vaultError)}</div>`:vaultAssets.length?`<div class="vault-assets" role="tabpanel" aria-label="${label}">${vaultAssets.map(item=>`<article class="vault-asset"><img src="${esc(item.imageUrl)}" alt="${esc(item.title||item.asset_key)}" loading="lazy"><strong>${esc(item.title||item.asset_key)}</strong></article>`).join("")}</div>`:`<section class="vault-empty" role="tabpanel" aria-label="${label}">
+        <div class="vault-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4-4 3 3 3-4 6 6M8 9h.01"/></svg></div>
+        <h2>${isAvatar?"لا توجد افتارات متاحة حالياً":"لا توجد أغلفة متاحة حالياً"}</h2>
+        <p>${isAvatar?"ستظهر هنا صور الافتارات التي يمكن للاعب اختيارها.":"ستظهر هنا صور الأغلفة التي يمكن للاعب اختيارها."}</p>
+      </section>`;return`<section class="hero vault-screen">
     <div class="vault-heading"><h1>الخزنة</h1></div>
     <div class="card vault-card">
       <div class="vault-tabs" role="tablist" aria-label="محتويات الخزنة">
         <button type="button" role="tab" data-a="vault-tab" data-t="avatars" aria-selected="${isAvatar}">الافتارات</button>
         <button type="button" role="tab" data-a="vault-tab" data-t="covers" aria-selected="${!isAvatar}">الأغلفة</button>
       </div>
-      <section class="vault-empty" role="tabpanel" aria-label="${isAvatar?"الافتارات":"الأغلفة"}">
-        <div class="vault-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4-4 3 3 3-4 6 6M8 9h.01"/></svg></div>
-        <h2>${isAvatar?"لا توجد افتارات متاحة حالياً":"لا توجد أغلفة متاحة حالياً"}</h2>
-        <p>${isAvatar?"ستظهر هنا صور الافتارات التي يمكن للاعب اختيارها.":"ستظهر هنا صور الأغلفة التي يمكن للاعب اختيارها."}</p>
-      </section>
+      ${content}
       <button class="link vault-back" type="button" data-a="back">رجوع</button>
     </div>
   </section>`}
@@ -371,8 +385,8 @@ document.addEventListener("click",e=>{
     case"copy":try{navigator.clipboard.writeText(code.toUpperCase());err="تم نسخ الرمز"}catch{err="الرمز: "+code.toUpperCase()}render();break;
     case"share":{const tx="انضم إلى غرفتي في Lunaris برمز "+code.toUpperCase();try{navigator.share?navigator.share({title:"Lunaris",text:tx}):navigator.clipboard.writeText(tx)}catch{}break}
     case"hist":scr="hist";render();break;
-    case"vault":vaultTab="avatars";scr="vault";render();break;
-    case"vault-tab":if(t==="avatars"||t==="covers"){vaultTab=t;render()}break;
+    case"vault":vaultTab="avatars";scr="vault";render();loadVaultAssets();break;
+    case"vault-tab":if(t==="avatars"||t==="covers"){vaultTab=t;loadVaultAssets()}break;
     case"back":scr="lobby";err="";render();break;
     case"mk":err="";scr="create";render();break;
     case"mk2":{cfg={n:+$("#cn").value,d:+$("#cd").value,v:+$("#cv").value,pv:+$("#cp").value,rr:1,fill:+$("#cf").value,pub:+$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];err="";connect(c,true);break}
