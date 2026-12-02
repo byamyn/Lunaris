@@ -141,7 +141,7 @@ document.addEventListener("click",e=>{
     case"go":{if(remote){if(!HOST)break;window.LunarisRooms.request("start").catch(e=>{err=e.message==="need_6_to_18_players"?"تحتاج الغرفة إلى 6 لاعبين على الأقل.":"تعذر بدء المباراة";render()});break}if(!HOST)break;const hs=ROST.map(r=>({id:r.id,name:r.name})),tot=cfg.fill?Math.max(cfg.n,hs.length):hs.length;if(tot<6||tot>18)break;
       const used=new Set(hs.map(p=>p.name)),bn=NAMES.filter(x=>!used.has(x)).sort(()=>Math.random()-.5),ps=[...hs];for(let i=0;ps.length<tot;i++)ps.push({id:"bot_"+i,name:bn[i]});
       G=createGame({players:ps,now:Date.now()+7000,rng:Math.random,settings:{discussionMs:cfg.d*1000,voteMs:cfg.v*1000,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr}});
-      rs();scr="game";reveal=true;render();setTimeout(loop,500);break}
+      rs();scr="game";reveal=true;render();setTimeout(()=>gameLoop.loop(),500);break}
     case"sh":sheet=sheet===t?"":t;render();break;case"shx":sheet="";render();break;
     case"flip":el.classList.add("open");$("#rok").hidden=false;break;
     case"rok":reveal=false;render();gameLoop.loop();break;
