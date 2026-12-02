@@ -106,52 +106,25 @@ function render(){
   const m=$("#m");if(m)m.scrollTop=m.scrollHeight;
   window.LunarisOverlay.render({ov,reveal,G,pr,ROLE,DESC,ME,esc,settings,help,mute});
 }
-window.LunarisClickEvents.bind(({action:a,target:t,element:el})=>{
-  if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))sfx.tap();
-  switch(a){
-    case"auth-mode":authMode=authMode==="signin"?"signup":"signin";authMessage="";render();break;
-    case"auth-forgot":authController.forgot();break;
-    case"rename":scr="login";err="";render();break;
-    case"play":err="";scr="play";roomsLoading=false;render();refreshPlayRooms();break;
-    case"refresh-rooms":refreshPlayRooms();break;
-    
-    case"jr":if(t)roomSession.connect(t,false);break;
-    case"prof":err="";scr="prof";render();break;
-    case"psave":{const x=clean($("#pn").value);if(x){myName=x;try{localStorage.setItem("lg_name",x)}catch{}err="تم الحفظ"}else err="اكتب اسماً";render();break}
-    case"copy":try{navigator.clipboard.writeText(code.toUpperCase());err="تم نسخ الرمز"}catch{err="الرمز: "+code.toUpperCase()}render();break;
-    case"share":{const tx="انضم إلى غرفتي في Lunaris برمز "+code.toUpperCase();try{navigator.share?navigator.share({title:"Lunaris",text:tx}):navigator.clipboard.writeText(tx)}catch{}break}
-    case"hist":scr="hist";render();break;
-    case"vault":vaultTab="avatars";scr="vault";render();vaultController.loadVaultAssets();break;
-    case"vault-tab":if(t==="avatars"||t==="covers"){vaultTab=t;vaultController.loadVaultAssets()}break;
-    case"back":scr="lobby";err="";render();break;
-    case"mk":err="";scr="create";render();break;
-    case"mk2":{cfg={n:+$("#cn").value,d:+$("#cd").value,v:+$("#cv").value,pv:+$("#cp").value,rr:1,fill:+$("#cf").value,pub:+$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];err="";roomSession.connect(c,true);break}
-    case"join":{const field=$("#join-code");const c=(field?.value||"").trim().toLowerCase();if(!/^[a-z0-9]{4}$/i.test(c)){err="الرمز من ٤ أحرف أو أرقام";render();break}err="";roomSession.connect(c,false);break}
-    case"solo":HOST=true;ME="me";ROST=[{id:ME,name:myName}];cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1};scr="wait";err="";render();break;
-    case"exit":roomSession.leave();G=null;scr="lobby";err="";render();break;
-    case"go":{if(remote){if(!HOST)break;window.LunarisRooms.request("start").catch(e=>{err=e.message==="need_6_to_18_players"?"تحتاج الغرفة إلى 6 لاعبين على الأقل.":"تعذر بدء المباراة";render()});break}if(!HOST)break;const hs=ROST.map(r=>({id:r.id,name:r.name})),tot=cfg.fill?Math.max(cfg.n,hs.length):hs.length;if(tot<6||tot>18)break;
-      const used=new Set(hs.map(p=>p.name)),bn=NAMES.filter(x=>!used.has(x)).sort(()=>Math.random()-.5),ps=[...hs];for(let i=0;ps.length<tot;i++)ps.push({id:"bot_"+i,name:bn[i]});
-      G=createGame({players:ps,now:Date.now()+7000,rng:Math.random,settings:{discussionMs:cfg.d*1000,voteMs:cfg.v*1000,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr}});
-      rs();scr="game";reveal=true;render();setTimeout(()=>gameLoop.loop(),500);break}
-    case"sh":sheet=sheet===t?"":t;render();break;case"shx":sheet="";render();break;
-    case"flip":el.classList.add("open");$("#rok").hidden=false;break;
-    case"rok":reveal=false;render();gameLoop.loop();break;
-    case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}render();break;
-    case"help":help=true;render();break;case"hclose":help=false;render();break;
-    case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":authController.logout();break;
-    case"again":if(remote){roomSession.leave();G=null;scr="lobby";err="";render();break}G=null;scr="lobby";render();break;
-    case"pick":pick=pick===t?null:t;render();break;
-    case"confirm":{const k=pr().prompt.kind,ty={guard:"GUARD",seer:"SEER",hunter:"HUNTER_SHOOT"}[k];if(pick&&ty)act({type:ty,actor:ME,target:pick});break}
-    case"pass":act({type:pr().prompt.kind==="guard"?"GUARD":"SEER",actor:ME,target:null});break;
-    case"wolf":act({type:"WOLF_VOTE",actor:ME,target:t});break;
-    case"wsave":wsave=!wsave;render();break;
-    case"witch":act({type:"WITCH",actor:ME,save:wsave,poison:pick});break;
-    case"vote":act({type:"VOTE",actor:ME,target:pr().myVote===t?null:t});break;
-    case"abstain":act({type:"VOTE",actor:ME,target:null});break;
-    case"tovote":say=null;if(remote){window.LunarisRooms.request("skip").catch(e=>{err="تعذر تقديم التصويت";render()});break}if(HOST)skip.add(ME);break;
-  }
+const clickContext={
+ $,
+ clean,render,refreshPlayRooms,authController,roomSession,vaultController,createGame,NAMES,rs,gameLoop,pr,act,sfx,
+ get authMode(){return authMode},set authMode(v){authMode=v},
+ get authMessage(){return authMessage},set authMessage(v){authMessage=v},
+ get scr(){return scr},set scr(v){scr=v},get err(){return err},set err(v){err=v},
+ get roomsLoading(){return roomsLoading},set roomsLoading(v){roomsLoading=v},
+ get myName(){return myName},set myName(v){myName=v},get code(){return code},set code(v){code=v},
+ get vaultTab(){return vaultTab},set vaultTab(v){vaultTab=v},get cfg(){return cfg},set cfg(v){cfg=v},
+ get HOST(){return HOST},set HOST(v){HOST=v},get ME(){return ME},set ME(v){ME=v},
+ get ROST(){return ROST},set ROST(v){ROST=v},get G(){return G},set G(v){G=v},
+ get reveal(){return reveal},set reveal(v){reveal=v},get sheet(){return sheet},set sheet(v){sheet=v},
+ get mute(){return mute},set mute(v){mute=v},get help(){return help},set help(v){help=v},
+ get settings(){return settings},set settings(v){settings=v},get pick(){return pick},set pick(v){pick=v},
+ get wsave(){return wsave},set wsave(v){wsave=v},get say(){return say},set say(v){say=v},
+ get remote(){return remote},set remote(v){remote=v},skip
+};
+window.LunarisClickEvents.bind(clickContext);
 
-});
 window.LunarisFormEvents.bind({
  getAuthBusy:()=>authBusy,authController,getRemote:()=>remote,getGame:()=>G,
  getName:()=>myName,getHost:()=>HOST,post,hear,render
