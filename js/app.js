@@ -350,7 +350,8 @@ document.addEventListener("click",e=>{
     case"flip":el.classList.add("open");$("#rok").hidden=false;break;
     case"rok":reveal=false;render();loop();break;
     case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}syncSnd();render();break;
-    case"help":help=true;render();break;case"hclose":help=false;render();break;\n    case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":logoutAccount();break;
+    case"help":help=true;render();break;case"hclose":help=false;render();break;
+    case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":logoutAccount();break;
     case"again":if(remote){leave();G=null;scr="lobby";err="";render();break}G=null;scr="lobby";render();break;
     case"pick":pick=pick===t?null:t;render();break;
     case"confirm":{const k=pr().prompt.kind,ty={guard:"GUARD",seer:"SEER",hunter:"HUNTER_SHOOT"}[k];if(pick&&ty)act({type:ty,actor:ME,target:pick});break}
