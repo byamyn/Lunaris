@@ -13,7 +13,8 @@
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`
 3. تأكد من نشر Edge Function باسم `lunaris-game` ومن وجود ملفاتها في `supabase/functions/lunaris-game`.
-4. لا تضع مفتاح `service_role` في ملفات الواجهة أو في المستودع.\n5. مصدر محرك اللعبة الوحيد هو `supabase/functions/_shared/engine.js`؛ يُنسخ تلقائياً إلى ملفات الواجهة أثناء إعداد بناء Vercel.
+4. لا تضع مفتاح `service_role` في ملفات الواجهة أو في المستودع. 
+5. مصدر محرك اللعبة الوحيد هو `supabase/functions/_shared/engine.js`؛ يُنسخ تلقائياً إلى ملفات الواجهة أثناء إعداد بناء Vercel.
 
 ## الفحص محلياً
 
