@@ -6,13 +6,14 @@ const ROLE={wolf:"ذئب",villager:"قروي",seer:"عرّافة",witch:"ساح�
 const DESC={wolf:"اخطف ضحية كل ليلة مع زميلك، واخدع القرية نهاراً. تفوز بتساوي العدد.",villager:"لا قوة لك إلا عقلك. ناقش وصوّت لإعدام الذئاب.",seer:"تكشف فريق لاعب كل ليلة: قروي أم ذئب.",witch:"جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما. تعرفين الضحية قبل الفجر.",hunter:"إذا متّ بأي طريقة تطلق رصاصة أخيرة.",guard:"تحمي لاعباً كل ليلة (حتى نفسك) من الذئاب فقط، وليس نفس الشخص ليلتين متتاليتين."};
 const NAMES=["ليلى","عمر","سلمى","يوسف","نور","خالد","هدى","زياد","مريم","كريم","رنا","طارق","جود","ماجد","دانة","فارس","ريم","بدر","لينا","سامي"];
 let ME="me",app=$("#app"),ov=$("#ov");
+let remote=false,remoteView=null,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let HOST=true,RM=null,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,bct=0,net=false,nt=0,LB=null,myAv="🐺",rooms=[],lbOn=0,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[];try{myName=localStorage.getItem("lg_name")||"";myAv=localStorage.getItem("lg_av")||"🐺"}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const AV=["🐺","🦉","🦊","🐻","🦌","🐗","🦅","🌙"];
 const isH=id=>!String(id).startsWith("bot_");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.floor(Math.random()*a.length)];
-const pr=()=>viewFor(G,ME),nm=id=>esc(G.players.find(p=>p.id===id).name),rl=id=>G.players.find(p=>p.id===id).role;
+const pr=()=>remote?G:viewFor(G,ME),nm=id=>esc(G.players.find(p=>p.id===id).name),rl=id=>G.players.find(p=>p.id===id).role;
 const alive=()=>G.players.filter(p=>p.alive),aids=()=>alive().map(p=>p.id),bots=r=>alive().filter(p=>!isH(p.id)&&(!r||p.role===r));
 let ac=null;
 function tone(f,d=.25,w=0,ty="sine"){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+w;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.1,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d+.05)}catch{}}
@@ -81,7 +82,7 @@ async function botReply(x,who){
 const wait=async(ms,c)=>{const end=Date.now()+ms,ph=G.phase;while(G&&G.phase===ph&&Date.now()<end&&!c())await sleep(250)};
 const left=()=>Math.max(0,(G.deadline||0)-Date.now());
 async function loop(){
-  if(running||!G||!HOST)return;running=true;
+  if(remote||running||!G||!HOST)return;running=true;
   try{for(;;){
     const ph=G.phase;
     if(ph==="GAME_OVER"){bc();render();break}
@@ -96,20 +97,16 @@ async function loop(){
     break
   }}finally{running=false}
 }
-function bc(){if(!HOST||!RM||bct||!G)return;bct=setTimeout(()=>{bct=0;if(!G)return;const g={...G,log:G.log.slice(-12)},d={G:g,vn:voteNote,nt:notes.slice(-6)};while(JSON.stringify(d).length>3600&&g.log.length>3)g.log=g.log.slice(2);RM.emit("st",d)},60)}
-function bl(back){RM&&RM.emit("lobby",{r:ROST,c:cfg,back:!!back});adv()}
-function adv(){try{if(LB&&HOST&&RM&&cfg.pub)LB.presence({rm:{c:code,h:myName,n:ROST.length,cap:cfg.n,s:G?1:0}})}catch{}}
-async function initLB(){err="";rooms=[];scr="rooms";render();
-  if(!globalThis.claude||typeof globalThis.claude.use!=="function"){err="قائمة الغرف ستتاح بعد ربط خادم Lunaris؛ لا تعتمد هذه النسخة على Claude.";render();return}
-  try{if(!LB)LB=await globalThis.claude.use("room");if(!LB){err="خدمة الغرف غير متاحة حالياً";render();return}
-    if(!lbOn){lbOn=1;LB.onPeers(c=>{rooms=c.peers.filter(p=>!p.isMe&&p.presence&&p.presence.rm&&!p.presence.rm.s).map(p=>p.presence.rm);if(scr==="rooms")render()})}
-  }catch(e){console.error("Lunaris room discovery failed",e);err="تعذّر تحميل قائمة الغرف";render()}}
+function bc(){if(remote||!HOST||!RM||bct||!G)return;bct=setTimeout(()=>{bct=0;if(!G)return;const g={...G,log:G.log.slice(-12)},d={G:g,vn:voteNote,nt:notes.slice(-6)};while(JSON.stringify(d).length>3600&&g.log.length>3)g.log=g.log.slice(2);RM.emit("st",d)},60)}
+function bl(back){if(remote){void remoteSettings();return}RM&&RM.emit("lobby",{r:ROST,c:cfg,back:!!back});adv()}
+function adv(){if(remote)return;try{if(LB&&HOST&&RM&&cfg.pub)LB.presence({rm:{c:code,h:myName,n:ROST.length,cap:cfg.n,s:G?1:0}})}catch{}}
+async function initLB(){err="";rooms=[];scr="rooms";render();try{await ensureRemote();const r=await window.LunarisRooms.request("list");rooms=(r.rooms||[]).map(x=>({c:x.code,h:x.hostName,n:x.playerCount,cap:x.maxPlayers}));render()}catch(e){err=e.message==="anonymous_auth_disabled"?"فعّل تسجيل الدخول المجهول في Supabase حتى يتمكن اللاعبون من دخول الغرف.":"تعذّر تحميل الغرف العامة";render()}}
 const avRow=()=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">${AV.map((x,i)=>`<button class="avb${x===myAv?" on":""}" data-a="av" data-t="${i}" aria-label="صورة ${i+1}">${x}</button>`).join("")}</div>`;
 function post(n,x){chat.push({n,t:x});RM&&RM.emit("chat",{n,t:x})}
 function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botReply(x,n)}
 function rs(){sheet="";lastVN="";pph="";chat=[];wc=[];dc=[];heat={};talked=-1;pick=null;ballots={};voteNote=null;notes=[];suspects=new Set();seerSus=null;prevDead=new Set();lastPh=null;rec=false;fresh=[];skip=new Set()}
 const clean=s=>String(s||"").replace(/[<>&"']/g,"").trim().slice(0,14);
-function leave(){try{LB&&LB.presence({rm:null})}catch{}try{RM&&RM.leave()}catch{}RM=null;HOST=true;joined=false}
+function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;remoteStarted=false;HOST=true;joined=false;return}try{LB&&LB.presence({rm:null})}catch{}try{RM&&RM.leave()}catch{}RM=null;HOST=true;joined=false}
 function wire(){
   RM.on("hello",m=>{const d=m.data||{};if(m.sameTab)ME=m.peer;if(!HOST)return;const has=ROST.some(r=>r.id===m.peer);
     if(G){if(!has)RM.emit("lobby",{busy:m.peer});return}
@@ -133,14 +130,35 @@ function wire(){
     if(G){if(G.players.find(q=>q.id===p.peer&&q.alive)&&dispatch({type:"LEAVE",actor:p.peer})){render();loop()}}
     else{ROST=ROST.filter(r=>r.id!==p.peer);bl();render()}}})
 }
-async function connect(c,host){
-  if(!globalThis.claude||typeof globalThis.claude.use!=="function"){err="الاتصال بالغرف لم يُربط بعد بخادم Lunaris؛ لن تحتاج إلى Claude عند اكتمال الربط.";render();return}
-  try{const room=await globalThis.claude.use("room");LB=room;if(!room){err="خدمة الغرف غير متاحة حالياً";render();return}
-    RM=await room.join("lg-"+c);HOST=host;code=c;ROST=[];joined=false;if(host)scr="wait";wire();render();await RM.emit("hello",{n:myName,a:myAv});
-    if(!host)setTimeout(()=>{if(!joined&&RM&&!HOST){err="لا توجد غرفة بهذا الرمز";leave();scr="lobby";render()}},4000)
-  }catch(e){console.error("Lunaris room connection failed",e);RM=null;err="تعذّر الاتصال بالغرفة؛ تحقق من اتصالك وحاول مجدداً";render()}
+async function ensureRemote(){
+ if(remote&&window.LunarisRooms?.ready)return;
+ await window.LunarisRooms.init(data=>{applyRemoteState(data)},connected=>{net=!connected;render()});
+ ME=window.LunarisRooms.user.id;
 }
-function act(a){const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST){if(!dispatch(a))return;render();loop()}else if(RM)RM.emit("act",a)}
+async function connect(c,host){
+ try{await ensureRemote();remote=true;remoteStarted=false;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
+  const event=host?"create":"join";
+  const payload=host?{name:myName,avatar:myAv,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub}:{code:c,name:myName,avatar:myAv};
+  const result=await window.LunarisRooms.request(event,payload);code=result.code||c;
+ }catch(e){console.error("Lunaris room connection failed",e);remote=false;G=null;err=e.message==="room_not_found"?"لم يتم العثور على الغرفة بهذا الرمز":e.message==="anonymous_auth_disabled"?"يجب تفعيل الدخول المجهول في Supabase أولاً":"تعذّر الاتصال بالغرفة: "+e.message;scr="lobby";render()}
+}
+function applyRemoteState(data){
+ if(!remote)return;
+ const room=data.room||null;
+ if(!room){G=null;ROST=[];HOST=true;remoteStarted=false;scr="lobby";render();return}
+ code=room.code;HOST=room.hostId===ME;ROST=(room.members||[]).map(m=>({id:m.id,name:m.name,a:m.avatar||"🐺"}));
+ cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0};
+ const next=data.view||null;
+ if(next&&!G){rs();reveal=true;remoteStarted=true}
+ if(next){G=next;scr="game"}else{G=null;scr="wait"}
+ chat=(data.chat||[]).map(m=>({n:m.name,t:m.text}));
+ render();
+}
+async function remoteSettings(){
+ if(!remote||!HOST)return;
+ try{await window.LunarisRooms.request("settings",{discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv})}catch(e){err="تعذر حفظ إعدادات الغرفة";render()}
+}
+function act(a){if(remote){void window.LunarisRooms.request("action",{action:a}).catch(e=>{err="تعذر تنفيذ الحركة: "+e.message;render()});pick=null;wsave=false;return}const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST){if(!dispatch(a))return;render();loop()}else if(RM)RM.emit("act",a)}
 
 /* ───── views ───── */
 const line=(v,e)=>{switch(e.kind){
@@ -268,7 +286,7 @@ document.addEventListener("click",e=>{
     case"join":{const c=($("#k").value||"").trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){err="الرمز من ٤ أحرف أو أرقام";render();break}err="";connect(c,false);break}
     case"solo":HOST=true;RM=null;ME="me";ROST=[{id:ME,name:myName}];cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1};scr="wait";err="";render();break;
     case"exit":leave();G=null;scr="lobby";err="";render();break;
-    case"go":{if(!HOST)break;const hs=ROST.map(r=>({id:r.id,name:r.name})),tot=cfg.fill?Math.max(cfg.n,hs.length):hs.length;if(tot<6||tot>18)break;
+    case"go":{if(remote){if(!HOST)break;window.LunarisRooms.request("start").catch(e=>{err=e.message==="need_6_to_18_players"?"تحتاج الغرفة إلى 6 لاعبين على الأقل.":"تعذر بدء المباراة";render()});break}if(!HOST)break;const hs=ROST.map(r=>({id:r.id,name:r.name})),tot=cfg.fill?Math.max(cfg.n,hs.length):hs.length;if(tot<6||tot>18)break;
       const used=new Set(hs.map(p=>p.name)),bn=NAMES.filter(x=>!used.has(x)).sort(()=>Math.random()-.5),ps=[...hs];for(let i=0;ps.length<tot;i++)ps.push({id:"bot_"+i,name:bn[i]});
       G=createGame({players:ps,now:Date.now()+7000,rng:Math.random,settings:{discussionMs:cfg.d*1000,voteMs:cfg.v*1000,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr}});
       rs();scr="game";reveal=true;adv();bc();render();setTimeout(loop,500);break}
@@ -289,8 +307,9 @@ document.addEventListener("click",e=>{
     case"tovote":say=null;if(HOST)skip.add(ME);else if(RM)RM.emit("act",{type:"SKIP"});break;
   }
 });
-document.addEventListener("submit",e=>{const id=e.target.id;if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!RM)return;(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
+document.addEventListener("submit",e=>{const id=e.target.id;if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||(!RM&&!remote))return;if(remote){window.LunarisRooms.request("chat",{text:x}).catch(()=>{});i.value="";return}(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
 if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!G)return;
+  if(remote){window.LunarisRooms.request("chat",{text:x}).catch(()=>{});i.value="";return}
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
 function syncSnd(){const b=$("#snd");if(b){b.textContent=mute?"🔇":"🔊";b.setAttribute("aria-label",mute?"تشغيل الصوت":"كتم الصوت")}}
 /* ===== Lunaris UI layer (engine untouched) ===== */
