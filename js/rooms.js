@@ -90,13 +90,26 @@ async function signIn(email,password){
  user=data.user||null;
  return data;
 }
+async function getDefaultAvatarUrl(){
+ await setupClient();
+ const {data,error}=await client.from("asset_catalog")
+  .select("storage_path")
+  .eq("category","avatar").eq("asset_key","default-profile").eq("is_active",true)
+  .limit(1).maybeSingle();
+ if(error)throw error;
+ if(!data?.storage_path)throw new Error("default_avatar_not_found");
+ return client.storage.from("lunaris-assets").getPublicUrl(data.storage_path).data.publicUrl;
+}
 async function saveProfile(displayName){
  await setupClient();
  const {data:authData,error:authError}=await client.auth.getUser();
  if(authError)throw authError;
  if(!authData.user||authData.user.is_anonymous)throw new Error("authenticated_account_required");
  const safeName=String(displayName||"Player").replace(/[<>]/g,"").trim().slice(0,14)||"Player";
- const {data,error}=await client.from("profiles").upsert({id:authData.user.id,display_name:safeName},{onConflict:"id"}).select("display_name,avatar_url").single();
+ const {data:existing,error:readError}=await client.from("profiles").select("avatar_url").eq("id",authData.user.id).maybeSingle();
+ if(readError)throw readError;
+ const avatarUrl=existing?.avatar_url||await getDefaultAvatarUrl();
+ const {data,error}=await client.from("profiles").upsert({id:authData.user.id,display_name:safeName,avatar_url:avatarUrl},{onConflict:"id"}).select("display_name,avatar_url").single();
  if(error)throw error;
  return data;
 }
@@ -112,5 +125,5 @@ async function resetPassword(email){
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)throw error;
 }
-window.LunarisRooms={init,request,getCurrentProfile,listAssets,signUp,signIn,signOut,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
+window.LunarisRooms={init,request,getCurrentProfile,listAssets,getDefaultAvatarUrl,signUp,signIn,signOut,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
 })();
