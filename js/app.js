@@ -152,7 +152,7 @@ function applyRemoteState(data){
  const next=data.view||null;
  if(next&&!G){rs();reveal=true;remoteStarted=true}
  if(next){G=next;scr="game"}else{G=null;scr="wait"}
- chat=(data.chat||[]).map(m=>({n:m.name,t:m.text}));wc=(data.wolfChat||[]).map(m=>({n:m.name,t:m.text}));dc=(data.deadChat||[]).map(m=>({n:m.name,t:m.text}));
+ skip=new Set(data.skipVotes||[]);chat=(data.chat||[]).map(m=>({n:m.name,t:m.text}));wc=(data.wolfChat||[]).map(m=>({n:m.name,t:m.text}));dc=(data.deadChat||[]).map(m=>({n:m.name,t:m.text}));
  render();
 }
 async function remoteSettings(){
@@ -305,7 +305,7 @@ document.addEventListener("click",e=>{
     case"witch":act({type:"WITCH",actor:ME,save:wsave,poison:pick});break;
     case"vote":act({type:"VOTE",actor:ME,target:pr().myVote===t?null:t});break;
     case"abstain":act({type:"VOTE",actor:ME,target:null});break;
-    case"tovote":say=null;if(HOST)skip.add(ME);else if(RM)RM.emit("act",{type:"SKIP"});break;
+    case"tovote":say=null;if(remote){window.LunarisRooms.request("skip").catch(e=>{err="تعذر تقديم التصويت";render()});break}if(HOST)skip.add(ME);else if(RM)RM.emit("act",{type:"SKIP"});break;
   }
 });
 document.addEventListener("submit",e=>{const id=e.target.id;if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||(!RM&&!remote))return;if(remote){window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
