@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="262 244 412 80" width="412" height="80" role="img" aria-label="إطار زخرفي ذهبي للأزرار والحقول">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".25" stop-color="#e6bf5a"/><stop offset=".5" stop-color="#b8851f"/><stop offset=".72" stop-color="#f0cf7a"/><stop offset="1" stop-color="#8a5a12"/></linearGradient>
+<linearGradient id="orn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".4" stop-color="#d9a93e"/><stop offset=".7" stop-color="#9a6a18"/><stop offset="1" stop-color="#e6bf5a"/></linearGradient>
+<linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb69a"/><stop offset=".5" stop-color="#c2281c"/><stop offset="1" stop-color="#4a0808"/></linearGradient>
+<filter id="shadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".7"/></filter>
+<g id="top"><path d="M100 11C92 3 76 7 56 10C74 10 88 14 100 17C112 14 126 10 144 10C124 7 108 3 100 11Z"/><path d="M62 11C46 5 22 6 2 10C22 11 44 11 62 14Z"/><path d="M138 11C154 5 178 6 198 10C178 11 156 11 138 14Z"/><path d="M100 17C96 20 98 23 100 24C102 23 104 20 100 17Z"/></g>
+<g id="leaf"><path d="M0 5C22 4 34 9 52 15C40 20 18 21 0 15Z"/><path d="M40 13C54 8 70 6 88 8C72 11 60 15 50 19Z"/><path d="M28 15C30 19 34 21 38 22C37 19 34 16 28 15Z"/></g>
+</defs>
+<path d="M285 262H651L658 269V299L651 306H285L278 299V269Z" fill="none" stroke="url(#gold)" stroke-width="3" filter="url(#shadow)"/>
+<path d="M288 268H648L652 272V296L648 300H288L284 296V272Z" fill="none" stroke="#e6bf5a" stroke-opacity=".7" stroke-width="1"/>
+<path d="M289 271H647L649 273V295L647 297H289L287 295V273Z" fill="none" stroke="#8a5a12" stroke-opacity=".85" stroke-width=".8"/>
+<path d="M278 280L282 284L278 288L274 284Z" fill="url(#orn)" stroke="#5a3a08" stroke-width=".6"/>
+<path d="M658 280L662 284L658 288L654 284Z" fill="url(#orn)" stroke="#5a3a08" stroke-width=".6"/>
+<g fill="url(#orn)"><use href="#top" transform="translate(403 254.2) scale(.65)"/><use href="#leaf" transform="translate(273.2 297.6) scale(.667)"/><use href="#leaf" transform="translate(662.8 297.6) scale(-.667 .667)"/></g>
+<circle cx="468" cy="271.45" r="4.46" fill="url(#gold)"/><circle cx="468" cy="271.45" r="2.86" fill="url(#gem)"/><circle cx="467.1" cy="270.4" r=".8" fill="#fff" opacity=".7"/>
+</svg>
