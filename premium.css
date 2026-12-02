@@ -910,3 +910,19 @@ body[data-scr="lobby"] #shade{
     radial-gradient(ellipse at center,rgba(3,5,9,0) 42%,rgba(3,5,9,.38) 100%),
     linear-gradient(180deg,rgba(5,9,22,.06) 22%,rgba(5,9,22,.72) 100%);
 }
+
+/* Play entry: create or join a room */
+body[data-scr="play"] .play-options{
+  width:min(100%,420px);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-inline:auto;
+}
+body[data-scr="play"] .play-options>.btn{width:100%;margin:0}
+body[data-scr="play"] .play-options .row{align-items:stretch}
+body[data-scr="play"] .play-options .row input{min-width:0;text-align:center}
+body[data-scr="play"] .play-divider{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:.8rem}
+body[data-scr="play"] .play-divider::before,
+body[data-scr="play"] .play-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+body[data-scr="play"] .play-options .link{margin-top:2px}
