@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import "./engine.js";
+import "../_shared/engine.js";
 
 const { createGame, applyAction, viewFor } = (globalThis as any).LunarisEngine;
 const URL = Deno.env.get("SUPABASE_URL")!;
