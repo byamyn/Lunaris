@@ -91,6 +91,13 @@ function runBots(game: any, now: number) {
       act({type:"HUNTER_SHOOT",actor:bot.id,target:choose(alive.filter((p:any)=>p.id!==bot.id).map((p:any)=>p.id))});
     }
   }
+  if (game.phase==="HUNTER_SHOT") {
+    const hunterId=game.hunterQueue[0];
+    if (typeof hunterId==="string" && hunterId.startsWith("bot_")) {
+      const target=choose(game.players.filter((p:any)=>p.alive && p.id!==hunterId).map((p:any)=>p.id));
+      if(target) { const result=applyAction(game,{type:"HUNTER_SHOOT",actor:hunterId,target},now); if(result.ok)game=result.state; }
+    }
+  }
   return game;
 }
 function advance(room: any, now: number) {
