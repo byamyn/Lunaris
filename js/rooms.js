@@ -90,7 +90,14 @@ async function saveProfile(displayName){
  if(error)throw error;
  return data;
 }
-async function signOut(){\n await setupClient();\n const {error}=await client.auth.signOut();\n if(error)throw error;\n user=null;ready=false;\n if(channel){try{await client.removeChannel(channel)}catch{}channel=null}\n}\nasync function resetPassword(email){
+async function signOut(){
+ await setupClient();
+ const {error}=await client.auth.signOut();
+ if(error)throw error;
+ user=null;ready=false;
+ if(channel){try{await client.removeChannel(channel)}catch{}channel=null}
+}
+async function resetPassword(email){
  await setupClient();
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)throw error;
