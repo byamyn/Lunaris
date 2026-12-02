@@ -29,12 +29,12 @@ body { background-color: #08090d; }
   filter: saturate(.34) brightness(.35) contrast(1.08);
   transform: scale(1.025);
 }
-body:not(.game) #bg { filter: saturate(.3) brightness(.34) contrast(1.08); }
+body:not(.game) #bg { filter: saturate(.42) brightness(.52) contrast(1.06); }
 body.game #bg { filter: blur(9px) saturate(.28) brightness(.22); }
 #shade {
   background:
     radial-gradient(ellipse at 50% 22%, rgba(49, 40, 29, .16), transparent 52%),
-    linear-gradient(180deg, rgba(7, 8, 12, .24), rgba(7, 8, 12, .92) 76%, #08090d);
+    linear-gradient(180deg, rgba(7, 8, 12, .12), rgba(7, 8, 12, .72) 76%, rgba(8, 9, 13, .88));
 }
 body.game #shade { background: rgba(6, 7, 10, .76); }
 body.game.night #shade { background: rgba(4, 5, 9, .84); }
@@ -197,47 +197,6 @@ body[data-scr="wait"] .hero h1 + p b {
   color: #e0c9a2;
 }
 
-body[data-scr="lobby"] .hero.lob {
-  min-height: 100svh;
-  justify-content: space-between;
-  gap: 16px;
-  padding: calc(16px + env(safe-area-inset-top)) 0 calc(112px + env(safe-area-inset-bottom));
-}
-.hero.lob .hud {
-  margin-inline: 0;
-  width: 100%;
-  max-width: none;
-  padding: 9px 12px;
-}
-.hero.lob .logo { margin-top: auto; margin-bottom: auto; }
-.hero.lob .cta { margin-top: auto; width: 100%; }
-.hero.lob .cta .row { margin-top: 10px; gap: 9px; }
-.hero.lob .cta .row .btn { min-width: 94px; }
-.dock {
-  width: min(100%, 720px);
-  gap: 7px;
-  padding: 9px 12px calc(10px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(8, 9, 13, .68), rgba(8, 9, 13, .98));
-  border-top: 1px solid rgba(190, 164, 124, .18);
-  backdrop-filter: blur(18px);
-}
-.dock button {
-  min-height: 60px;
-  border: 1px solid rgba(190, 164, 124, .16);
-  border-radius: 6px;
-  background: rgba(25, 25, 29, .86);
-  color: #bcb4a8;
-  box-shadow: none;
-  font-size: .72rem;
-}
-.dock button i {
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-style: normal;
-  filter: grayscale(1);
-  opacity: .72;
-}
-.dock button:active { transform: translateY(1px); }
 
 .pl li, .pl li b { color: #ded8ce; }
 .pl li {
@@ -270,21 +229,6 @@ body[data-scr="lobby"] .hero.lob {
   box-shadow: inset 0 0 0 1px rgba(216, 189, 145, .2);
   filter: grayscale(.3);
 }
-.snd {
-  z-index: 8;
-  top: calc(12px + env(safe-area-inset-top));
-  right: 12px;
-  left: auto;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: rgba(12, 13, 17, .82);
-  color: #c9b99e;
-  backdrop-filter: blur(10px);
-  filter: grayscale(1);
-}
-
 body:not(.game) #shade::before {
   opacity: .42;
   height: 18%;
@@ -814,3 +758,109 @@ body[data-scr="lobby"] .lobby-top .hud{
   cursor:pointer;
 }
 body[data-scr="lobby"] .lobby-top .hud:active{transform:translateY(1px)}
+
+
+/* ===== Lobby layout correction ===== */
+body[data-scr="lobby"] .hero.lob{
+  padding:calc(64px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Header: compact player card on the left, settings on the right */
+body[data-scr="lobby"] .lobby-top{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:6;
+  direction:ltr;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0;
+  pointer-events:none;
+}
+body[data-scr="lobby"] .lobby-top > *{pointer-events:auto}
+body[data-scr="lobby"] .lobby-top .hud{
+  direction:rtl;
+  width:auto;
+  max-width:46%;
+  min-height:0;
+  margin:0;
+}
+body[data-scr="lobby"] .lobby-settings{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(12,13,17,.82);
+  border:1px solid rgba(190,164,124,.35);
+  color:#d9b97a;
+}
+body[data-scr="lobby"] .lobby-settings svg{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:#d9b97a;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+/* Sound control sits below settings, without covering the settings button */
+.snd{
+  top:calc(10px + 42px + 8px + env(safe-area-inset-top));
+  right:12px;
+  left:auto;
+  z-index:7;
+  width:42px;
+  height:42px;
+  border-radius:10px;
+}
+
+/* Vertical navigation dock on the right */
+body[data-scr="lobby"] .dock{
+  position:fixed;
+  top:50%;
+  right:10px;
+  left:auto;
+  bottom:auto;
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:auto;
+  padding:8px;
+  border:1px solid rgba(190,164,124,.28);
+  border-radius:14px;
+  background:rgba(8,9,13,.78);
+  backdrop-filter:blur(12px);
+}
+body[data-scr="lobby"] .dock button{
+  flex:none;
+  width:56px;
+  min-height:56px;
+  padding:6px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  border:1px solid rgba(190,164,124,.16);
+  border-radius:8px;
+  background:rgba(25,25,29,.86);
+  color:#bcb4a8;
+  font-size:.68rem;
+}
+body[data-scr="lobby"] .dock button i{
+  font-size:1.25rem;
+  line-height:1.2;
+}
+
+/* Compact primary play action */
+body[data-scr="lobby"] .lobby-play{
+  width:min(60%,230px);
+  margin:auto auto 0;
+  padding:12px 16px;
+  font-size:1rem;
+}
