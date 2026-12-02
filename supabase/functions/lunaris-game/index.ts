@@ -11,7 +11,7 @@ const obj = (v: unknown): Record<string, any> => v && typeof v === "object" && !
 const cleanName = (v: unknown) => String(v ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 14) || "لاعب";
 const shortCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
 const dbCode = (s: string) => s + "-LUN";
-const allowed = new Set(["create","join","leave","settings","start","action","chat","list","heartbeat"]);
+const allowed = new Set(["create","join","leave","settings","start","action","chat","list","heartbeat","resume"]);
 async function currentUser(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
@@ -123,6 +123,17 @@ Deno.serve(async req => {
       }
       return json({ok:true});
     }
+    if (event === "resume") {
+      if (!found) return json({ok:false,error:"not_in_room"},404);
+      await presence(user.id,found.code);
+      if (advance(found.room,Date.now())) {
+        const v=await save(found.room,found.version,"phase_timeout");
+        if(v===null)return json({ok:false,error:"conflict"},409);
+        await publish(found.room);
+      } else await sendState(user.id,found.room);
+      return json({ok:true,code:found.room.shortCode});
+    }
+
     if (event === "create") {
       if (found) return json({ok:false,error:"already_in_room"},409);
       const visible = shortCode(), code = dbCode(visible);
