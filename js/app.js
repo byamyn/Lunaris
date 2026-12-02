@@ -174,8 +174,18 @@ const ok=(l,x="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"
 function home(){
   const e=err?`<p class="mute sm" style="color:var(--blood)">${esc(err)}</p>`:"";
   if(scr==="login"){const signup=authMode==="signup";return`<section class="auth-screen">
+  <div class="auth-world" aria-label="عالم Lunaris">
+    <div class="auth-world-top"><span class="auth-mark">L</span><span class="auth-world-name">LUNARIS</span><span class="auth-world-line"></span></div>
+    <div class="auth-moon" aria-hidden="true"><span></span></div>
+    <div class="auth-world-copy">
+      <span class="auth-kicker">حين يحلّ الليل… تبدأ اللعبة</span>
+      <h1>من <em>القرية</em><br>تبدأ الحكاية</h1>
+      <p>وجوه مألوفة، أدوار خفية، وذئاب تختبئ بينكم. ثق بحدسك… ولا تمنح أحداً ثقتك كاملة.</p>
+    </div>
+    <div class="auth-world-footer"><span>6–18 لاعباً</span><i></i><span>أدوار سرية</span><i></i><span>ليالٍ لا تُنسى</span></div>
+  </div>
   <div class="auth-card">
-    <h2>${signup?"إنشاء حساب":"تسجيل الدخول"}</h2>
+    <div class="auth-card-head"><div><span class="auth-step">بوابة اللاعبين / 01</span><h2>${signup?"انضم إلى القرية":"عد إلى القرية"}</h2><p class="auth-sub">${signup?"أنشئ حسابك وابدأ أول ليلة.":"سجّل دخولك… مقعدك في القرية بانتظارك."}</p></div><span class="auth-status"><i></i> البوابة متاحة</span></div>
     <form id="auth-form" class="auth-form" novalidate>
       ${signup?`<label for="auth-name">اسم اللاعب</label><input id="auth-name" name="name" type="text" maxlength="14" autocomplete="nickname" placeholder="الاسم الذي سيظهر للاعبين" required>`: ""}
       <label for="auth-email">البريد الإلكتروني</label>
@@ -183,10 +193,11 @@ function home(){
       <label for="auth-password">كلمة المرور</label>
       <input id="auth-password" name="password" type="password" minlength="8" autocomplete="${signup?"new-password":"current-password"}" placeholder="8 أحرف على الأقل" dir="ltr" required>
       ${signup?`<label for="auth-confirm">تأكيد كلمة المرور</label><input id="auth-confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" dir="ltr" required>`: `<button class="auth-forgot" type="button" data-a="auth-forgot">نسيت كلمة المرور؟</button>`}
-      <button class="btn go auth-submit" type="submit" ${authBusy?"disabled":""}>${authBusy?"جارٍ التحقق…":signup?"إنشاء الحساب":"دخول إلى حسابي"}</button>
+      <button class="btn go auth-submit" type="submit" ${authBusy?"disabled":""}>${authBusy?"جارٍ التحقق…":signup?"إنشاء الحساب":"دخول إلى القرية"}<span aria-hidden="true">←</span></button>
       <p class="auth-feedback" role="status" aria-live="polite">${esc(authMessage)}</p>
     </form>
-    <div class="auth-switch"><span>${signup?"لديك حساب بالفعل؟":"ليس لديك حساب؟"}</span><button type="button" data-a="auth-mode">${signup?"تسجيل الدخول":"إنشاء حساب"}</button></div>
+    <div class="auth-switch"><span>${signup?"لديك حساب بالفعل؟":"جديد في القرية؟"}</span><button type="button" data-a="auth-mode">${signup?"تسجيل الدخول":"إنشاء حساب"}</button></div>
+    <div class="auth-foot">LUNARIS <span>✦</span> THE VILLAGE AWAITS</div>
   </div>
 </section>`}
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob"><div class="hud"><span class="pav">${myAv}</span><div class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></div><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></div>
