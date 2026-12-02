@@ -38,8 +38,11 @@ function create(d){
     try{const saved=await rooms.saveProfile(playerName);playerName=saved?.display_name||playerName;d.setAvatar(saved?.avatar_url||account.profile?.avatar_url||"")}
     catch(error){d.setAvatar(account.profile?.avatar_url||"");console.warn("Profile bootstrap failed",error)}
     d.setName(playerName);try{localStorage.setItem("lg_name",playerName)}catch{}d.setScreen("lobby");
-   }else if(location.hash.includes("error_description"))d.setAuthMessage("تعذّر تأكيد البريد الإلكتروني. افتح الرابط الأحدث في رسالة التأكيد.");
-  }catch(error){console.warn("Account restore failed",error)}
+   }else{
+    d.setScreen("login");
+    if(location.hash.includes("error_description"))d.setAuthMessage("تعذّر تأكيد البريد الإلكتروني. افتح الرابط الأحدث في رسالة التأكيد.");
+   }
+  }catch(error){console.warn("Account restore failed",error);d.setScreen("login")}
   d.render();
  }
  async function logout(){
