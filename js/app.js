@@ -334,6 +334,7 @@ async function restoreAccount(){
     const account=await window.LunarisRooms.getCurrentProfile();
     if(account?.user&&!account.user.is_anonymous){
       myName=account.profile?.display_name||account.user.user_metadata?.display_name||account.user.email?.split("@")[0]||"لاعب";
+      if(!account.profile){try{const saved=await window.LunarisRooms.saveProfile(myName);myName=saved?.display_name||myName}catch(error){console.warn("Profile bootstrap failed",error)}}
       try{localStorage.setItem("lg_name",myName)}catch{}
       scr="lobby";
     }else if(location.hash.includes("error_description")){
