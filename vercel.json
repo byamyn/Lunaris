@@ -5,27 +5,5 @@
       "maxDuration": 10
     }
   },
-  "rewrites": [
-    {
-      "source": "/play/play.css",
-      "destination": "/apps/web/screens/match.css"
-    },
-    {
-      "source": "/play/play.js",
-      "destination": "/apps/web/screens/match.js"
-    },
-    {
-      "source": "/play",
-      "destination": "/apps/web/play.html"
-    },
-    {
-      "source": "/play/",
-      "destination": "/apps/web/play.html"
-    },
-    {
-      "source": "/play/:path*",
-      "destination": "/apps/web/:path*"
-    }
-  ],
   "outputDirectory": "public"
 }
