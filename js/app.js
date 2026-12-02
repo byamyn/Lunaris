@@ -165,13 +165,13 @@ function home(){
 </section>`}
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob">
 <header class="lobby-top">
-  <div class="hud"><span class="pav">${myAv}</span><div class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></div><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></div>
+  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${myAv}</span><span class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></span><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></button>
   <button class="lobby-settings" type="button" data-a="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
 </header>
 <div class="lobby-feedback">${e}</div>
 <button class="btn go play lobby-play" data-a="rooms">⚔ العب الآن</button>
 <nav class="dock" aria-label="التنقل الرئيسي">
-  <button data-a="mk"><i>🏕</i><span>غرفة</span></button><button data-a="prof"><i>🛡</i><span>ملفي</span></button><button data-a="hist"><i>📖</i><span>السجل</span></button><button data-a="solo"><i>🐺</i><span>تدرّب</span></button>
+  <button data-a="mk"><i>🏕</i><span>غرفة</span></button><button data-a="hist"><i>📖</i><span>السجل</span></button><button data-a="solo"><i>🐺</i><span>تدرّب</span></button>
 </nav></section>`}
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
