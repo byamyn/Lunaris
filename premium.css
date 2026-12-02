@@ -77,8 +77,7 @@ body[data-ph="REVOTE"] #shade {
   line-height: 1.25;
 }
 .hero h1::before,
-.hero .card::before,
-.logo h1::before { content: none !important; display: none !important; }
+.hero .card::before { content: none !important; display: none !important; }
 .hero .card {
   width: 100%;
   border: 1px solid var(--line);
@@ -91,8 +90,6 @@ body[data-ph="REVOTE"] #shade {
 .hero p { color: #aaa398; font-size: .98rem; }
 .hero label { color: #cbc2b4; font-size: .9rem; margin-block: 14px 6px; }
 
-.logo { margin-top: 2vh; }
-.logo h1,
 body[data-scr="login"] .hero h1 {
   font-family: "Cinzel", Georgia, serif;
   font-weight: 600;
@@ -104,17 +101,6 @@ body[data-scr="login"] .hero h1 {
   filter: none;
   text-shadow: 0 8px 32px rgba(0, 0, 0, .65);
 }
-.logo h1 { font-size: clamp(3rem, 13vw, 4.6rem); }
-.logo p { color: #aaa398; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: .95rem; }
-.mn {
-  width: 54px;
-  height: 54px;
-  margin-bottom: 12px;
-  opacity: .78;
-  box-shadow: 0 0 34px 10px rgba(200, 185, 158, .14);
-  animation: none;
-}
-
 .btn, .link, .tb, .dock button, .avb, .t {
   font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif;
   font-weight: 600;
@@ -170,25 +156,19 @@ input:focus, select:focus {
 }
 :focus-visible { outline: 2px solid #d8bd91; outline-offset: 3px; }
 
-.plate, .hud {
+.hud {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(15, 15, 18, .88);
   box-shadow: none;
 }
-.plate .pav, .hud .pav {
+.hud .pav {
   border: 1px solid rgba(190, 164, 124, .48);
   border-radius: 7px;
   background: #242326;
   filter: grayscale(.88);
 }
-.plate small, .hn small { color: #b8a78e; }
-.chip {
-  border-radius: 4px;
-  border-color: var(--line);
-  background: rgba(5, 6, 9, .7);
-  color: #c9b99e;
-}
+.hn small { color: #b8a78e; }
 body[data-scr="wait"] .hero h1 + p b {
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -710,11 +690,6 @@ body[data-scr="lobby"] .lobby-top .hn small{
   margin-top:2px;
   font-size:.58rem;
   line-height:1;
-}
-body[data-scr="lobby"] .lobby-top .chip{
-  padding:2px 4px;
-  font-size:.59rem;
-  line-height:1.2;
 }
 body[data-scr="lobby"] .lobby-feedback{
   position:absolute;
