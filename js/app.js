@@ -174,7 +174,7 @@ function home(){
   <button type="button" data-a="mk"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10.5 9-7.5 9 7.5M5.5 9.5V20h13V9.5M9 20v-6h6v6"/></svg></i><span>غرفة</span></button>
   <button type="button" data-a="hist"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5zM5 4.5v13M8.5 6H16M8.5 10H16M8.5 14H14"/></svg></i><span>السجل</span></button>
   <button type="button" data-a="solo"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 4 6 3 2-2 2 2 6-3-1 9-4 7h-6l-4-7zM8.5 12h.01M15.5 12h.01M9 16q3 2 6 0"/></svg></i><span>تدرّب</span></button>
-</nav></section>`
+</nav></section>`}
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
     const p=s.p||0,w=s.w||0;
