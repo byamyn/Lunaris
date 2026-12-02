@@ -1714,3 +1714,21 @@ body[data-scr="lobby"] .lobby-top .hn small{
   body[data-scr="lobby"] .lobby-top .hud{max-width:60%;padding:4px 7px;gap:6px}
   body[data-scr="lobby"] .lobby-top .pav{width:32px;height:32px;flex-basis:32px}
 }
+
+
+/* Authentication bootstrap: keep the login form hidden until session restore completes. */
+.boot-screen{
+  min-height:70dvh;
+  display:grid;
+  place-items:center;
+}
+.boot-screen span{
+  width:34px;
+  height:34px;
+  border:2px solid rgba(217,185,122,.2);
+  border-top-color:#d9b97a;
+  border-radius:50%;
+  animation:lunarisBootSpin .8s linear infinite;
+}
+@keyframes lunarisBootSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.boot-screen span{animation:none;border-color:#d9b97a}}
