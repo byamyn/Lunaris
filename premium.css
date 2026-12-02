@@ -1,8 +1,6 @@
 /* Lunaris Premium Dark Fantasy UI
    Visual-only layer. Keep gameplay, networking and Supabase behavior untouched. */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
-
 :root {
   color-scheme: dark;
   --ink: #e9e4da;
