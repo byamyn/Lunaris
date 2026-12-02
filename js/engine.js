@@ -459,4 +459,4 @@ function viewFor(s, viewerId) {
 }
 
 // Public API for the Lunaris interface layer.
-globalThis.LunarisEngine = { createGame, applyAction, viewFor };
+globalThis.LunarisEngine = { createGame, applyAction, viewFor, canGuardTarget };
