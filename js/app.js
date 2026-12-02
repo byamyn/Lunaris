@@ -8,7 +8,7 @@ const NAMES=["ليلى","عمر","سلمى","يوسف","نور","خالد","هد
 let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
-let authMode="signin",authBusy=false,authMessage="",settings=false;
+let authMode="signin",authBusy=false,authMessage="",settings=false,profileAvatar="";
 let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
@@ -198,7 +198,7 @@ function home(){
 </section>`}
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1,xp=((st.p||0)%3)/3*100;return`<section class="hero lob">
 <header class="lobby-top">
-  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small style="--xp:${xp}%">المستوى ${lv}</small></span></button>
+  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${profileAvatar?`<img src="${esc(profileAvatar)}" alt="" loading="lazy">`:esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small style="--xp:${xp}%">المستوى ${lv}</small></span></button>
   <button class="lobby-settings" type="button" data-a="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
 </header>
 <div class="lobby-feedback">${e}</div>
@@ -213,7 +213,7 @@ function home(){
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
     const p=s.p||0,w=s.w||0;
-    return`<section class="hero"><div><h1>${esc(myName)}</h1></div><div class="card">${e}<label for="pn">الاسم</label><input id="pn" maxlength="14" value="${esc(myName)}" autocomplete="off"><button class="btn go" data-a="psave">حفظ</button>
+    return`<section class="hero"><div class="profile-heading">${profileAvatar?`<img class="profile-avatar" src="${esc(profileAvatar)}" alt="الصورة الشخصية">`:""}<h1>${esc(myName)}</h1></div><div class="card">${e}<label for="pn">الاسم</label><input id="pn" maxlength="14" value="${esc(myName)}" autocomplete="off"><button class="btn go" data-a="psave">حفظ</button>
 <h3 style="margin-top:14px">إحصائياتك (على هذا الجهاز)</h3><ul class="pl"><li><b>المباريات</b><span class="tag">${p}</span></li><li><b>الانتصارات</b><span class="tag g">${w}</span></li><li><b>نسبة الفوز</b><span class="tag">${p?Math.round(w*100/p)+"٪":"—"}</span></li></ul>
 <h3 style="margin-top:12px">آخر المباريات</h3>${h.length?`<ul class="pl">${h.slice(0,8).map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute sm">لا مباريات بعد.</p>'}<button class="btn" type="button" data-a="hist">سجل المباريات الكامل</button><button class="link" data-a="back">رجوع</button></div></section>`}
   if(scr==="vault"){const isAvatar=vaultTab==="avatars";const label=isAvatar?"الافتارات":"الأغلفة";const content=vaultLoading?`<div class="vault-state" role="status">جارٍ تحميل ${label}…</div>`:vaultError?`<div class="vault-state vault-error" role="alert">${esc(vaultError)}</div>`:vaultAssets.length?`<div class="vault-assets" role="tabpanel" aria-label="${label}">${vaultAssets.map(item=>`<article class="vault-asset"><img src="${esc(item.imageUrl)}" alt="${esc(item.title||item.asset_key)}" loading="lazy"><strong>${esc(item.title||item.asset_key)}</strong></article>`).join("")}</div>`:`<section class="vault-empty" role="tabpanel" aria-label="${label}">
@@ -330,7 +330,7 @@ async function submitAuth(){
       authBusy=false;render();return;
     }
     const profile=await window.LunarisRooms.saveProfile(name||result.user?.user_metadata?.display_name||email.split("@")[0]);
-    myName=profile?.display_name||name||email.split("@")[0];
+    myName=profile?.display_name||name||email.split("@")[0];profileAvatar=profile?.avatar_url||"";
     try{localStorage.setItem("lg_name",myName)}catch{}
     err="";authMessage="";authBusy=false;scr="lobby";render();
   }catch(error){
@@ -352,7 +352,7 @@ async function restoreAccount(){
     const account=await window.LunarisRooms.getCurrentProfile();
     if(account?.user&&!account.user.is_anonymous){
       myName=account.profile?.display_name||account.user.user_metadata?.display_name||account.user.email?.split("@")[0]||"لاعب";
-      if(!account.profile){try{const saved=await window.LunarisRooms.saveProfile(myName);myName=saved?.display_name||myName}catch(error){console.warn("Profile bootstrap failed",error)}}
+      try{const saved=await window.LunarisRooms.saveProfile(myName);myName=saved?.display_name||myName;profileAvatar=saved?.avatar_url||account.profile?.avatar_url||""}catch(error){profileAvatar=account.profile?.avatar_url||"";console.warn("Profile bootstrap failed",error)}
       try{localStorage.setItem("lg_name",myName)}catch{}
       scr="lobby";
     }else if(location.hash.includes("error_description")){
@@ -366,7 +366,7 @@ async function logoutAccount(){
     if(remote){try{await window.LunarisRooms.request("leave")}catch{}}
     await window.LunarisRooms.signOut();
     G=null;ROST=[];remote=false;remoteStarted=false;HOST=true;joined=false;settings=false;help=false;
-    myName="";try{localStorage.removeItem("lg_name")}catch{}
+    myName="";profileAvatar="";try{localStorage.removeItem("lg_name")}catch{}
     authMode="signin";authMessage="";authBusy=false;err="";scr="login";render();
   }catch(error){err="تعذّر تسجيل الخروج. حاول مرة أخرى.";settings=true;render()}
 }
