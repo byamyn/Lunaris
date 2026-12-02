@@ -421,7 +421,7 @@ function viewFor(s, viewerId) {
                     if (w !== me.id)
                         teammateVotes[w] = t;
                 prompt = {
-                    kind: "wolves", teammateVotes,
+                    kind: "wolves", teammateVotes, myVote: s.wolfVotes[me.id] ?? null,
                     targets: s.players.filter(p => p.alive && p.role !== "wolf").map(p => p.id)
                 };
             }
