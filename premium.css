@@ -1670,3 +1670,20 @@ button:disabled, .btn:disabled { filter:saturate(.45) brightness(.78); }
   }
   textarea { min-height:82px; }
 }
+
+
+/* Lobby navigation: remove decorative icons and center labels. */
+body[data-scr="lobby"] .dock button i,
+body[data-scr="lobby"] .dock .lobby-play::after {
+  display:none !important;
+  content:none !important;
+}
+body[data-scr="lobby"] .dock button {
+  justify-content:center;
+  gap:0;
+}
+body[data-scr="lobby"] .dock button span {
+  flex:1 1 100%;
+  width:100%;
+  text-align:center;
+}
