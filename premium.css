@@ -802,3 +802,15 @@ body[data-scr="lobby"] .lobby-feedback p{margin:0}
 .settings-panel .settings-action{width:100%;min-height:48px;text-align:center}
 .settings-panel .settings-logout{border-color:rgba(154,65,72,.45);color:#d69b9d;background:rgba(90,35,40,.18)}
 .settings-panel .link{min-height:40px}
+
+
+/* Profile card is the entry point to the player profile */
+body[data-scr="lobby"] .lobby-top .hud{
+  appearance:none;
+  -webkit-appearance:none;
+  color:inherit;
+  font:inherit;
+  text-align:right;
+  cursor:pointer;
+}
+body[data-scr="lobby"] .lobby-top .hud:active{transform:translateY(1px)}
