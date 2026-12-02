@@ -5,7 +5,8 @@ const { createGame, applyAction, viewFor } = (globalThis as any).LunarisEngine;
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const corsHeaders = { "access-control-allow-origin":"*", "access-control-allow-headers":"authorization, x-client-info, apikey, content-type", "access-control-allow-methods":"POST, OPTIONS", "content-type":"application/json", "cache-control":"no-store" };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: corsHeaders });
 const obj = (v: unknown): Record<string, any> => v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, any> : {};
 const cleanName = (v: unknown) => String(v ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 14) || "لاعب";
 const shortCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
@@ -79,6 +80,7 @@ async function sendState(userId: string, room: any | null) {
   }}); } finally { await admin.removeChannel(channel); }
 }
 Deno.serve(async req => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ok:false,error:"method_not_allowed"},405);
   const user = await currentUser(req);
   if (!user) return json({ok:false,error:"unauthorized"},401);
@@ -110,8 +112,8 @@ Deno.serve(async req => {
         if (advance(found.room,Date.now())) {
           const v=await save(found.room,found.version,"phase_timeout");
           if(v===null)return json({ok:false,error:"conflict"},409);
-          await publish(found.room);
         }
+        await publish(found.room);
       }
       return json({ok:true});
     }
