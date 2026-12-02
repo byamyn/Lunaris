@@ -787,3 +787,18 @@ body[data-scr="lobby"] .lobby-feedback{
 }
 body[data-scr="lobby"] .lobby-feedback:empty{display:none}
 body[data-scr="lobby"] .lobby-feedback p{margin:0}
+
+
+/* Homepage settings panel */
+.settings-panel{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:min( min(88vw, 360px), 100% );
+  padding:22px;
+  direction:rtl;
+}
+.settings-panel h2{margin:0 0 8px;color:#e5d4b8;font-size:1.15rem;text-align:center}
+.settings-panel .settings-action{width:100%;min-height:48px;text-align:center}
+.settings-panel .settings-logout{border-color:rgba(154,65,72,.45);color:#d69b9d;background:rgba(90,35,40,.18)}
+.settings-panel .link{min-height:40px}
