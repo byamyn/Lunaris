@@ -25,69 +25,32 @@ function dispatch(a){const before=G.phase;const nw=Date.now(),r=applyAction(G,a,
   else if((G.phase==="VOTE"||G.phase==="REVOTE")&&G.phase!==before)ballots={};
   return true}
 const accuse=(id,n=1)=>{heat[id]=(heat[id]||0)+n};
+const botAI=window.LunarisBots.create({
+ getGame:()=>G,getMe:()=>ME,getHeat:()=>heat,getSuspects:()=>suspects,
+ getSeerSus:()=>seerSus,setSeerSus:value=>{seerSus=value},
+ bots,aids,alive,dispatch,viewFor,canGuardTarget,isHuman:isH,
+ rnd,sleep,accuse,post,setSay:value=>{say=value},tap:()=>sfx.tap(),render
+});
 
-function botNight(){
-  const ph=G.phase;
-  if(ph==="NIGHT_GUARD")for(const b of bots("guard")){if(G.done.includes(b.id))continue;const ok=aids().filter(id=>canGuardTarget(id,G.guard.last,aids()));dispatch({type:"GUARD",actor:b.id,target:seerSus&&ok.includes(seerSus)&&Math.random()<.5?seerSus:rnd(ok)})}
-  if(ph==="NIGHT_SEER")for(const b of bots("seer")){if(G.done.includes(b.id))continue;const k=G.seerChecks.map(c=>c.target),c=aids().filter(id=>id!==b.id&&!k.includes(id));dispatch({type:"SEER",actor:b.id,target:c.length?rnd(c):null})}
-  if(ph==="NIGHT_WOLVES"){
-    const ws=bots("wolf"),hw=G.players.some(p=>isH(p.id)&&p.alive&&p.role==="wolf");
-    let t=Object.values(G.wolfVotes)[0];
-    if(!t){if(hw)return;const non=alive().filter(p=>p.role!=="wolf").map(p=>p.id),sus=non.filter(id=>suspects.has(id));t=sus.length&&Math.random()<.6?rnd(sus):rnd(non)}
-    for(const b of ws)if(!G.wolfVotes[b.id])dispatch({type:"WOLF_VOTE",actor:b.id,target:t})
-  }
-  if(ph==="NIGHT_WITCH")for(const b of bots("witch")){if(G.done.includes(b.id))continue;const v=G.wolfTarget,save=!!v&&!G.witch.saveUsed&&Math.random()<.6,po=!G.witch.poisonUsed&&G.night>=3&&Math.random()<.25?rnd(aids().filter(id=>id!==b.id)):null;dispatch({type:"WITCH",actor:b.id,save,poison:po})}
-}
 function pend(){return pendN()>0}
 function pendN(){const ph=G.phase;return G.players.filter(p=>{if(!isH(p.id))return false;const pm=viewFor(G,p.id).prompt;if(!pm)return false;
   if(ph==="NIGHT_WOLVES")return pm.kind==="wolves"&&!G.wolfVotes[p.id];
   if(ph.startsWith("NIGHT_"))return pm.kind!=="sleep"&&!pm.done;
   if(ph==="VOTE"||ph==="REVOTE")return pm.kind==="vote"&&!pm.done;
   return ph==="HUNTER_SHOT"&&pm.kind==="hunter"}).length}
-function botVote(b){
-  const p=viewFor(G,b.id).prompt;if(!p||p.kind!=="vote")return;
-  const pool=p.targets;let t;
-  if(b.role==="wolf"){const n=pool.filter(id=>rl(id)!=="wolf");t=rnd(n.length?n:pool);const h=n.slice().sort((x,y)=>(heat[y]||0)-(heat[x]||0))[0];if(h&&Math.random()<.4)t=h}
-  else{const known=(viewFor(G,b.id).seerChecks||[]).filter(c=>c.team==="wolves"&&pool.includes(c.target));
-    if(known.length)t=known[0].target;else{const h=pool.slice().sort((x,y)=>(heat[y]||0)-(heat[x]||0))[0];t=h&&(heat[h]||0)>0&&Math.random()<.6?h:rnd(pool)}}
-  dispatch({type:"VOTE",actor:b.id,target:t})
-}
-async function botTalk(){
-  const speakers=bots().sort(()=>Math.random()-.5).slice(0,Math.min(4,bots().length));
-  for(const b of speakers){
-    await sleep(750);if(!G)return;
-    const others=alive().filter(p=>p.id!==b.id),kn=(viewFor(G,b.id).seerChecks||[]).find(c=>c.team==="wolves"&&G.players.find(p=>p.id===c.target).alive);
-    let text;
-    if(kn){text=`أكاد أجزم أن ${G.players.find(p=>p.id===kn.target).name} ذئب.`;accuse(kn.target,2);seerSus=b.id;suspects.add(b.id)}
-    else if(b.role==="wolf"&&G.night>=2&&Math.random()<.15){const t=rnd(others.filter(p=>p.role!=="wolf"));text=`أنا العرّافة، وكشفتُ أن ${t.name} ذئب!`;accuse(t.id,2)}
-    else if(Math.random()<.68){const pool=b.role==="wolf"?others.filter(p=>p.role!=="wolf"):others,t=rnd(pool.length?pool:others);text=rnd([`أشعر أن ${t.name} يخفي شيئاً.`,`${t.name} هادئ أكثر من اللازم!`,`لا أثق بـ${t.name}، تصرفاته غريبة.`,`أصوّت ضد ${t.name} اليوم.`]);accuse(t.id)}
-    else text=rnd(["أنا قروي بريء، صدقوني.","لا تتسرّعوا، فكّروا جيداً قبل التصويت.","الذئاب تحب الفوضى، لنرتب أفكارنا."]);
-    post(b.name,text);say=b.id;sfx.tap();render()
-  }
-}
-async function botReply(x,who){
-  const named=G.players.filter(p=>!isH(p.id)&&p.alive&&x.includes(p.name));
-  if(named.some(p=>p.role==="wolf"))suspects.add(ME);
-  const t=named[0];if(!t)return;await sleep(700);if(!G||G.phase!=="DISCUSSION")return;
-  const me=who||"";
-  post(t.name,rnd([`لماذا تتهمني يا ${me}؟ أنا بريء!`,`هذا اتهام بلا دليل يا ${me}.`,"أنا؟! الذئب ليس أنا، فكّروا مجدداً."]));say=t.id;render();
-  const ally=bots().filter(b=>b.id!==t.id);
-  if(ally.length&&Math.random()<.6){await sleep(800);if(!G||G.phase!=="DISCUSSION")return;const a=rnd(ally),ag=Math.random()<.5;
-    post(a.name,ag?`فعلاً، ${t.name} يتصرف بغرابة.`:`${t.name} لا يبدو لي ذئباً، لنهدأ.`);if(ag)accuse(t.id,1);else heat[t.id]=Math.max(0,(heat[t.id]||0)-1);say=a.id;render()}
-  say=null;render()}
 const wait=async(ms,c)=>{const end=Date.now()+ms,ph=G.phase;while(G&&G.phase===ph&&Date.now()<end&&!c())await sleep(250)};
 const left=()=>Math.max(0,(G.deadline||0)-Date.now());
 async function loop(){
   if(remote||running||!G||!HOST)return;running=true;
-  try{for(;;){
+  try{for(;){
     const ph=G.phase;
     if(ph==="GAME_OVER"){render();break}
-    if(ph.startsWith("NIGHT_")){botNight();render();if(pend())await wait(left(),()=>!pend());else await sleep(800);if(G.phase!==ph)continue;if(!dispatch({type:"TIMEOUT"}))break;continue}
+    if(ph.startsWith("NIGHT_")){botAI.botNight();render();if(pend())await wait(left(),()=>!pend());else await sleep(800);if(G.phase!==ph)continue;if(!dispatch({type:"TIMEOUT"}))break;continue}
     if(ph==="DAWN"){render();await sleep(Math.min(G.settings.dawnMs,4000));if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
-    if(ph==="DISCUSSION"){skip=new Set();render();if(talked!==G.night){talked=G.night;botTalk()}
+    if(ph==="DISCUSSION"){skip=new Set();render();if(talked!==G.night){talked=G.night;botAI.botTalk()}
       await wait(left(),()=>G.players.filter(p=>p.alive&&isH(p.id)).every(p=>skip.has(p.id)));
       if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
-    if(ph==="VOTE"||ph==="REVOTE"){for(const b of bots())if(G.phase===ph&&!G.done.includes(b.id))botVote(b);if(G.phase!==ph)continue;render();await wait(left(),()=>!pend());if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
+    if(ph==="VOTE"||ph==="REVOTE"){for(const b of bots())if(G.phase===ph&&!G.done.includes(b.id))botAI.botVote(b);if(G.phase!==ph)continue;render();await wait(left(),()=>!pend());if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
     if(ph==="HUNTER_SHOT"){render();const h=G.hunterQueue[0];if(isH(h))await wait(left(),()=>false);else await sleep(1300);
       if(G.phase===ph){if(isH(h))dispatch({type:"TIMEOUT"});else dispatch({type:"HUNTER_SHOOT",actor:h,target:rnd(aids().filter(id=>id!==h))})}continue}
     break
@@ -115,18 +78,18 @@ async function refreshPlayRooms(){
 }
 
 function post(n,x){chat.push({n,t:x})}
-function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botReply(x,n)}
+function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botAI.botReply(x,n)}
 function rs(){sheet="";lastVN="";pph="";chat=[];wc=[];dc=[];heat={};talked=-1;pick=null;ballots={};voteNote=null;notes=[];suspects=new Set();seerSus=null;prevDead=new Set();lastPh=null;rec=false;fresh=[];skip=new Set()}
 const clean=s=>String(s||"").replace(/[<>&"']/g,"").trim().slice(0,14);
-function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;;HOST=true;;return}HOST=true;}
+function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;HOST=true;return}HOST=true;}
 async function ensureRemote(){
  if(remote&&window.LunarisRooms?.ready)return;
  await window.LunarisRooms.init(data=>{applyRemoteState(data)},connected=>{net=!connected;render()});
  ME=window.LunarisRooms.user.id;
- if(!remote){remote=true;try{const resumed=await window.LunarisRooms.request("resume");code=resumed.code||code;;scr="wait";}catch{remote=false}}
+ if(!remote){remote=true;try{const resumed=await window.LunarisRooms.request("resume");code=resumed.code||code;scr="wait";}catch{remote=false}}
 }
 async function connect(c,host){
- try{await ensureRemote();if(remote){render();return}remote=true;;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
+ try{await ensureRemote();if(remote){render();return}remote=true;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
   const event=host?"create":"join";
   const payload=host?{name:myName,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code:c,name:myName};
   const result=await window.LunarisRooms.request(event,payload);code=result.code||c;
@@ -135,7 +98,7 @@ async function connect(c,host){
 function applyRemoteState(data){
  if(!remote)return;
  const room=data.room||null;
- if(!room){G=null;ROST=[];HOST=true;;scr="lobby";render();return}
+ if(!room){G=null;ROST=[];HOST=true;scr="lobby";render();return}
  code=room.code;HOST=room.hostId===ME;ROST=(room.members||[]).map(m=>({id:m.id,name:m.name}));
  cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0};
  const next=data.view||null;
@@ -252,7 +215,7 @@ async function logoutAccount(){
   try{
     if(remote){try{await window.LunarisRooms.request("leave")}catch{}}
     await window.LunarisRooms.signOut();
-    G=null;ROST=[];remote=false;;HOST=true;;settings=false;help=false;
+    G=null;ROST=[];remote=false;HOST=true;settings=false;help=false;
     myName="";profileAvatar="";try{localStorage.removeItem("lg_name")}catch{}
     authMode="signin";authMessage="";authBusy=false;err="";scr="login";render();
   }catch(error){err="تعذّر تسجيل الخروج. حاول مرة أخرى.";settings=true;render()}
