@@ -693,13 +693,6 @@ body[data-scr="login"] .auth-switch button {
 
 
 
-/* Compact player card and empty center after removing logo/join controls */
-body[data-scr="lobby"] .lobby-top .hud{
-  min-height:0;
-  padding:3px 6px;
-  gap:5px;
-  border-radius:9px;
-}
 body[data-scr="lobby"] .lobby-top .pav{
   width:27px;
   height:27px;
@@ -748,15 +741,6 @@ body[data-scr="lobby"] .lobby-feedback p{margin:0}
 .settings-panel .link{min-height:40px}
 
 
-/* Profile card is the entry point to the player profile */
-body[data-scr="lobby"] .lobby-top .hud{
-  appearance:none;
-  -webkit-appearance:none;
-  color:inherit;
-  font:inherit;
-  text-align:right;
-  cursor:pointer;
-}
 body[data-scr="lobby"] .lobby-top .hud:active{transform:translateY(1px)}
 
 
@@ -781,12 +765,22 @@ body[data-scr="lobby"] .lobby-top{
 }
 body[data-scr="lobby"] .lobby-top > *{pointer-events:auto}
 body[data-scr="lobby"] .lobby-top .hud{
+  -webkit-appearance:none;
+  appearance:none;
   direction:rtl;
   width:auto;
   max-width:46%;
   min-height:0;
   margin:0;
+  padding:3px 6px;
+  gap:5px;
+  border-radius:9px;
+  color:inherit;
+  font:inherit;
+  text-align:right;
+  cursor:pointer;
 }
+body[data-scr="lobby"] .lobby-top .hud:active{transform:translateY(1px)}
 body[data-scr="lobby"] .lobby-settings{
   width:42px;
   height:42px;
