@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "typecheck": "tsc --noEmit -p api/tsconfig.json",
-    "test": "node --check supabase/functions/_shared/engine.js && node --check js/core/config.js && node --check js/core/audio.js && node --check js/pages/profile.js && node --check js/pages/vault.js && node --check js/rooms.js && node --check js/app.js",
+    "test": "node --check supabase/functions/_shared/engine.js && node --check js/core/config.js && node --check js/core/audio.js && node --check js/pages/profile.js && node --check js/pages/vault.js && node --check js/pages/auth.js && node --check js/rooms.js && node --check js/app.js",
     "build": "npm run typecheck && npm test",
     "prepare:vercel": "node scripts/prepare-vercel-public.mjs",
     "prepare:github-pages": "npm run prepare:vercel && node scripts/prepare-github-pages.mjs"
