@@ -16,7 +16,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.floor(Math.random
 const pr=()=>remote?G:viewFor(G,ME),nm=id=>esc(G.players.find(p=>p.id===id).name);
 const alive=()=>G.players.filter(p=>p.alive),aids=()=>alive().map(p=>p.id),bots=r=>alive().filter(p=>!isH(p.id)&&(!r||p.role===r));
 const sfx = window.LunarisAudio.create(() => mute);
-function stat(w){try{const hh=JSON.parse(localStorage.getItem("lg_hist")||"[]");hh.unshift({t:Date.now(),r:G?G.players.find(p=>p.id===ME).role:"",w:!!w});localStorage.setItem("lg_hist",JSON.stringify(hh.slice(0,30)));const s=JSON.parse(localStorage.getItem("lg_stats")||"{}");s.p=(s.p||0)+1;if(w)s.w=(s.w||0)+1;localStorage.setItem("lg_stats",JSON.stringify(s))}catch{}}
 function summarize(){const g={},ab=[];for(const[v,x]of Object.entries(ballots)){if(x)(g[x]=g[x]||[]).push(nm(v));else ab.push(nm(v))}
   const rows=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([x,vs])=>G.settings.publicVotes?`${nm(x)} ← ${vs.join("، ")}`:`${nm(x)}: ${vs.length} صوت`);if(ab.length)rows.push("امتنع: "+ab.join("، "));
   voteNote=rows;notes.push(...rows);ballots={}}
@@ -71,6 +70,8 @@ const vaultController=window.LunarisVaultController.create({
  setLoading:value=>{vaultLoading=value},setError:value=>{vaultError=value},
  setAssets:value=>{vaultAssets=value},render
 });
+
+const stats=window.LunarisStats.create(()=>G?G.players.find(p=>p.id===ME).role:"");
 const gameLoop=window.LunarisLocalGameLoop.create({
  getGame:()=>G,getRemote:()=>remote,getRunning:()=>running,setRunning:value=>{running=value},
  getHost:()=>HOST,getSkip:()=>skip,setSkip:value=>{skip=value},getTalked:()=>talked,setTalked:value=>{talked=value},
@@ -88,13 +89,12 @@ const line=(v,e)=>{switch(e.kind){
 function home(){
   const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
-  if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv,esc,profileAvatar,myName,err});
+  if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv:stats.readSummary,esc,profileAvatar,myName,err});
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,err});
   if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets});
-  if(scr==="hist"){let h=[];try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]")}catch{}
-    return window.LunarisHomePage.renderHistory({history:h,ROLE})}
+  if(scr==="hist")return window.LunarisHomePage.renderHistory({history:stats.readHistory(),ROLE})
   return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
 }
 function game(){return window.LunarisGamePage.render({G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN:gameLoop.pendN,wc,dc,wsave})}
@@ -102,7 +102,7 @@ function render(){
   if(G){const v0=pr();if(v0.phase!==pph){pph=v0.phase;sheet=""}const vn=JSON.stringify(voteNote||[]);if(vn!==lastVN){lastVN=vn;if(voteNote&&voteNote.length)sheet="log"}}
   if(G){const v=pr();
     if(v.phase!==lastPh){lastPh=v.phase;const f=({NIGHT:sfx.night,DAWN:sfx.dawn,VOTE:sfx.vote,REVOTE:sfx.vote})[v.phase];if(f){f();vib(60)}
-      if(v.phase==="GAME_OVER"){const w=(v.me.role==="wolf")===(v.winner==="wolves");w?sfx.win():sfx.lose();if(!rec){rec=true;stat(w)}}}
+      if(v.phase==="GAME_OVER"){const w=(v.me.role==="wolf")===(v.winner==="wolves");w?sfx.win():sfx.lose();if(!rec){rec=true;stats.record(w)}}}
     const dd=new Set(v.players.filter(p=>!p.alive).map(p=>p.id));fresh=[...dd].filter(id=>!prevDead.has(id));prevDead=dd;if(fresh.length){sfx.death();vib([200,80,200])}}
   document.body.classList.toggle("game",!!G);document.body.classList.toggle("night",!!G&&pr().phase==="NIGHT");
   const keep=document.querySelector("#f input,#wf input,#df input"),val=keep?keep.value:"",foc=document.activeElement===keep;
@@ -165,7 +165,7 @@ if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("i
   if(remote){window.LunarisRooms.request("chat",{text:x,channel:"public"}).catch(()=>{});i.value="";return}
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
 /* ===== Lunaris UI layer (engine untouched) ===== */
-const sv=()=>{try{return JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{return{}}};
+
 
 const __render=render;let lk="";render=function(){__render();const k=G?"game":scr;document.body.dataset.scr=k;document.body.dataset.ph=G?pr().phase:"";if(k!==lk){lk=k;app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")}};
 

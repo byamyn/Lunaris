@@ -42,6 +42,7 @@ await rewrite("index.html", [
   ['src="/js/controllers/auth.js?v=refactor-auth-controller-1"', 'src="js/controllers/auth.js?v=refactor-auth-controller-1"'],
   ['src="/js/controllers/room-session.js?v=refactor-room-session-1"', 'src="js/controllers/room-session.js?v=refactor-room-session-1"'],
   ['src="/js/controllers/vault.js?v=refactor-vault-controller-1"', 'src="js/controllers/vault.js?v=refactor-vault-controller-1"'],
+  ['src="/js/core/stats.js?v=refactor-stats-1"', 'src="js/core/stats.js?v=refactor-stats-1"'],
   ['src="/js/app.js?v=game-ui-cleanup-1"', 'src="js/app.js?v=game-ui-cleanup-1"'],
 ]);
 await rewrite("styles.css", [
