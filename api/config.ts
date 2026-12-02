@@ -7,6 +7,15 @@ type ApiResponse = ServerResponse & {
 };
 
 export default function handler(req: ApiRequest, res: ApiResponse): void {
+  const origin = req.headers.origin;
+  const allowedOrigins = new Set([
+    "https://byamyn.github.io",
+    "https://lunaris-byamyn.vercel.app",
+  ]);
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "GET") {
