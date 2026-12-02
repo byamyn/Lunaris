@@ -1370,3 +1370,50 @@ body[data-scr="play"] .public-room-count{color:#c4ae88;font-size:.78rem;white-sp
 body[data-scr="play"] .public-join{flex:none;width:auto;min-height:36px;margin:0;padding:4px 12px;font-size:.8rem}
 body[data-scr="play"] .public-rooms-empty{margin:4px 0;text-align:center;font-size:.82rem}
 @media(max-width:380px){body[data-scr="play"] .public-rooms{padding:9px}body[data-scr="play"] .public-rooms-list li{gap:5px}}
+
+/* Vault assets loaded from the public Lunaris catalog */
+body[data-scr="vault"] .vault-assets {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+  gap:12px;
+}
+body[data-scr="vault"] .vault-asset {
+  min-width:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:9px;
+  border:1px solid rgba(190,164,124,.25);
+  border-radius:10px;
+  background:linear-gradient(155deg,rgba(30,28,29,.94),rgba(9,11,16,.96));
+}
+body[data-scr="vault"] .vault-asset img {
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:7px;
+  background:rgba(0,0,0,.25);
+}
+body[data-scr="vault"] .vault-asset strong {
+  overflow-wrap:anywhere;
+  color:#dfcfb5;
+  text-align:center;
+  font-size:.88rem;
+  font-weight:600;
+}
+body[data-scr="vault"] .vault-state {
+  min-height:140px;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  border:1px dashed rgba(190,164,124,.24);
+  border-radius:10px;
+  color:#bdb3a3;
+  text-align:center;
+}
+body[data-scr="vault"] .vault-state.vault-error { color:#e0a09a; }
+@media(max-width:380px) {
+  body[data-scr="vault"] .vault-assets { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+}
