@@ -6,10 +6,10 @@ const ROLE={wolf:"ذئب",villager:"قروي",seer:"عرّافة",witch:"ساح�
 const DESC={wolf:"اخطف ضحية كل ليلة مع زميلك، واخدع القرية نهاراً. تفوز بتساوي العدد.",villager:"لا قوة لك إلا عقلك. ناقش وصوّت لإعدام الذئاب.",seer:"تكشف فريق لاعب كل ليلة: قروي أم ذئب.",witch:"جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما. تعرفين الضحية قبل الفجر.",hunter:"إذا متّ بأي طريقة تطلق رصاصة أخيرة.",guard:"تحمي لاعباً كل ليلة (حتى نفسك) من الذئاب فقط، وليس نفس الشخص ليلتين متتاليتين."};
 const NAMES=["ليلى","عمر","سلمى","يوسف","نور","خالد","هدى","زياد","مريم","كريم","رنا","طارق","جود","ماجد","دانة","فارس","ريم","بدر","لينا","سامي"];
 let ME="me",app=$("#app"),ov=$("#ov");
-let remote=false,remoteView=null,remoteStarted=false;
+let remote=false,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="";
-let HOST=true,RM=null,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,bct=0,net=false,nt=0,LB=null,myAv="🐺",rooms=[],lbOn=0,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[];try{myName=localStorage.getItem("lg_name")||"";myAv=localStorage.getItem("lg_av")||"🐺"}catch{}
+let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,myAv="🐺",rooms=[],sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[];try{myName=localStorage.getItem("lg_name")||"";myAv=localStorage.getItem("lg_av")||"🐺"}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const AV=["🐺","🦉","🦊","🐻","🦌","🐗","🦅","🌙"];
 const isH=id=>!String(id).startsWith("bot_");
@@ -20,7 +20,6 @@ let ac=null;
 function tone(f,d=.25,w=0,ty="sine"){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+w;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.1,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d+.05)}catch{}}
 const sfx={night(){tone(196,.6);tone(147,.7,.3)},dawn(){tone(392,.4);tone(523,.6,.25)},death(){tone(130,.55,0,"sawtooth")},vote(){tone(440,.15)},win(){[523,659,784].forEach((f,i)=>tone(f,.4,i*.22))},lose(){[330,262,196].forEach((f,i)=>tone(f,.5,i*.3))},tap(){tone(660,.07)}};
 function stat(w){try{const hh=JSON.parse(localStorage.getItem("lg_hist")||"[]");hh.unshift({t:Date.now(),r:G?G.players.find(p=>p.id===ME).role:"",w:!!w});localStorage.setItem("lg_hist",JSON.stringify(hh.slice(0,30)));const s=JSON.parse(localStorage.getItem("lg_stats")||"{}");s.p=(s.p||0)+1;if(w)s.w=(s.w||0)+1;localStorage.setItem("lg_stats",JSON.stringify(s))}catch{}}
-function stats(){try{const s=JSON.parse(localStorage.getItem("lg_stats")||"{}");return s.p?`سجلّك: فزتَ ${s.w||0} من ${s.p} مباراة`:""}catch{return""}}
 function summarize(){const g={},ab=[];for(const[v,x]of Object.entries(ballots)){if(x)(g[x]=g[x]||[]).push(nm(v));else ab.push(nm(v))}
   const rows=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([x,vs])=>G.settings.publicVotes?`${nm(x)} ← ${vs.join("، ")}`:`${nm(x)}: ${vs.length} صوت`);if(ab.length)rows.push("امتنع: "+ab.join("، "));
   voteNote=rows;notes.push(...rows);ballots={}}
@@ -28,7 +27,7 @@ function dispatch(a){const before=G.phase;const nw=Date.now(),r=applyAction(G,a,
   if(a.type==="VOTE")ballots[a.actor]=a.target;
   if((before==="VOTE"||before==="REVOTE")&&G.phase!==before)summarize();
   else if((G.phase==="VOTE"||G.phase==="REVOTE")&&G.phase!==before)ballots={};
-  bc();return true}
+  return true}
 const accuse=(id,n=1)=>{heat[id]=(heat[id]||0)+n};
 
 function botNight(){
@@ -86,7 +85,7 @@ async function loop(){
   if(remote||running||!G||!HOST)return;running=true;
   try{for(;;){
     const ph=G.phase;
-    if(ph==="GAME_OVER"){bc();render();break}
+    if(ph==="GAME_OVER"){render();break}
     if(ph.startsWith("NIGHT_")){botNight();render();if(pend())await wait(left(),()=>!pend());else await sleep(800);if(G.phase!==ph)continue;if(!dispatch({type:"TIMEOUT"}))break;continue}
     if(ph==="DAWN"){render();await sleep(Math.min(G.settings.dawnMs,4000));if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
     if(ph==="DISCUSSION"){skip=new Set();render();if(talked!==G.night){talked=G.night;botTalk()}
@@ -98,39 +97,13 @@ async function loop(){
     break
   }}finally{running=false}
 }
-function bc(){if(remote||!HOST||!RM||bct||!G)return;bct=setTimeout(()=>{bct=0;if(!G)return;const g={...G,log:G.log.slice(-12)},d={G:g,vn:voteNote,nt:notes.slice(-6)};while(JSON.stringify(d).length>3600&&g.log.length>3)g.log=g.log.slice(2);RM.emit("st",d)},60)}
-function bl(back){if(remote){void remoteSettings();return}RM&&RM.emit("lobby",{r:ROST,c:cfg,back:!!back});adv()}
-function adv(){if(remote)return;try{if(LB&&HOST&&RM&&cfg.pub)LB.presence({rm:{c:code,h:myName,n:ROST.length,cap:cfg.n,s:G?1:0}})}catch{}}
 async function initLB(){err="";rooms=[];scr="rooms";render();try{await ensureRemote();if(remote){render();return}const r=await window.LunarisRooms.request("list");rooms=(r.rooms||[]).map(x=>({c:x.code,h:x.hostName,n:x.playerCount,cap:x.maxPlayers}));render()}catch(e){err=e.message==="anonymous_auth_disabled"?"فعّل تسجيل الدخول المجهول في Supabase حتى يتمكن اللاعبون من دخول الغرف.":"تعذّر تحميل الغرف العامة";render()}}
 const avRow=()=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">${AV.map((x,i)=>`<button class="avb${x===myAv?" on":""}" data-a="av" data-t="${i}" aria-label="صورة ${i+1}">${x}</button>`).join("")}</div>`;
-function post(n,x){chat.push({n,t:x});RM&&RM.emit("chat",{n,t:x})}
+function post(n,x){chat.push({n,t:x})}
 function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botReply(x,n)}
 function rs(){sheet="";lastVN="";pph="";chat=[];wc=[];dc=[];heat={};talked=-1;pick=null;ballots={};voteNote=null;notes=[];suspects=new Set();seerSus=null;prevDead=new Set();lastPh=null;rec=false;fresh=[];skip=new Set()}
 const clean=s=>String(s||"").replace(/[<>&"']/g,"").trim().slice(0,14);
-function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;remoteStarted=false;HOST=true;joined=false;return}try{LB&&LB.presence({rm:null})}catch{}try{RM&&RM.leave()}catch{}RM=null;HOST=true;joined=false}
-function wire(){
-  RM.on("hello",m=>{const d=m.data||{};if(m.sameTab)ME=m.peer;if(!HOST)return;const has=ROST.some(r=>r.id===m.peer);
-    if(G){if(!has)RM.emit("lobby",{busy:m.peer});return}
-    if(!has){if(ROST.length>=18)return;let n=clean(d.n)||"لاعب";while(ROST.some(r=>r.name===n))n+="٢";ROST.push({id:m.peer,name:n,a:AV.includes(d.a)?d.a:"🐺"})}bl();render()});
-  RM.on("lobby",m=>{if(HOST||m.sameTab)return;const d=m.data||{};
-    if(d.busy){if(d.busy===ME){err="المباراة بدأت بالفعل في هذه الغرفة";leave();scr="lobby";render()}return}
-    if(d.back)G=null;else if(G)return;ROST=d.r||[];cfg=d.c||cfg;joined=true;scr="wait";render()});
-  RM.on("st",m=>{if(HOST||m.sameTab)return;const d=m.data;if(!d||!d.G)return;
-    if(!G&&d.G.phase==="GAME_OVER")return;
-    if(!G){rs();reveal=true}G=d.G;voteNote=d.vn||null;notes=d.nt||[];scr="game";render()});
-  RM.on("act",m=>{if(!HOST||!G||m.sameTab)return;const a=m.data||{};
-    if(a.type==="SKIP"){skip.add(m.peer);return}
-    if(!["GUARD","SEER","WOLF_VOTE","WITCH","VOTE","HUNTER_SHOOT"].includes(a.type)||a.actor!==m.peer)return;
-    if(dispatch(a)){render();loop()}});
-  RM.on("chat",m=>{if(m.sameTab)return;const d=m.data||{},n=(HOST&&ROST.find(r=>r.id===m.peer)||{}).name||clean(d.n)||"لاعب",x=String(d.t||"").slice(0,120);if(!x)return;
-    chat.push({n,t:x});if(HOST)hear(x,n);render()});
-  RM.onConnection(c=>{clearTimeout(nt);if(c){net=false;render()}else nt=setTimeout(()=>{net=true;render()},2000)});
-  RM.on("wchat",m=>{if(m.sameTab)return;const d=m.data||{};wc.push({n:clean(d.n)||"لاعب",t:String(d.t||"").slice(0,120)});render()});
-  RM.on("dchat",m=>{if(m.sameTab)return;const d=m.data||{};dc.push({n:clean(d.n)||"لاعب",t:String(d.t||"").slice(0,120)});render()});
-  RM.onPeers(c=>{if(!HOST)return;for(const p of c.left){if(!ROST.some(r=>r.id===p.peer))continue;
-    if(G){if(G.players.find(q=>q.id===p.peer&&q.alive)&&dispatch({type:"LEAVE",actor:p.peer})){render();loop()}}
-    else{ROST=ROST.filter(r=>r.id!==p.peer);bl();render()}}})
-}
+function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;remoteStarted=false;HOST=true;joined=false;return}HOST=true;joined=false}
 async function ensureRemote(){
  if(remote&&window.LunarisRooms?.ready)return;
  await window.LunarisRooms.init(data=>{applyRemoteState(data)},connected=>{net=!connected;render()});
@@ -160,7 +133,7 @@ async function remoteSettings(){
  if(!remote||!HOST)return;
  try{await window.LunarisRooms.request("settings",{discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv})}catch(e){err="تعذر حفظ إعدادات الغرفة";render()}
 }
-function act(a){if(remote){void window.LunarisRooms.request("action",{action:a}).catch(e=>{err="تعذر تنفيذ الحركة: "+e.message;render()});pick=null;wsave=false;return}const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST){if(!dispatch(a))return;render();loop()}else if(RM)RM.emit("act",a)}
+function act(a){if(remote){void window.LunarisRooms.request("action",{action:a}).catch(e=>{err="تعذر تنفيذ الحركة: "+e.message;render()});pick=null;wsave=false;return}const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST&&dispatch(a)){render();loop()}}
 
 /* ───── views ───── */
 const line=(v,e)=>{switch(e.kind){
@@ -211,10 +184,10 @@ function home(){
 <label for="cb">ظهور الغرفة</label><select id="cb">${o([0,1],cfg.pub,x=>x?"عامة (تظهر في اختيار غرفة)":"خاصة (بالرمز فقط)")}</select>
 <button class="btn go" data-a="mk2">إنشاء الغرفة</button><button class="link" data-a="back">رجوع</button></div></section>`}
   const n=ROST.length,tot=cfg.fill?Math.max(cfg.n,n):n,okk=tot>=6&&tot<=18;
-  return`<section class="hero"><div><h1>غرفة الانتظار</h1>${RM?`<p>رمز الغرفة: <b style="letter-spacing:4px;direction:ltr;display:inline-block">${esc(code.toUpperCase())}</b></p>`:"<p>تدرّب ضد البوتات</p>"}</div>
+  return`<section class="hero"><div><h1>غرفة الانتظار</h1>${remote?`<p>رمز الغرفة: <b style="letter-spacing:4px;direction:ltr;display:inline-block">${esc(code.toUpperCase())}</b></p>`:"<p>تدرّب ضد البوتات</p>"}</div>
 <div class="card">${e}<h3>اللاعبون (${n})</h3><ul class="pl">${ROST.map((r,i)=>`<li><b>${r.a||"🐺"} ${esc(r.name)}</b><span class="tag ${i?"":"g"}">${i?(r.id===ME?"أنت · جاهز":"🟢 متصل · جاهز"):"👑 المضيف"}</span></li>`).join("")}</ul>
 <p class="mute sm">النقاش ${cfg.d} ث · التصويت ${cfg.v} ث · ${cfg.pv?"علني":"سري"} · ${cfg.rr?"تُكشف هوية الخارج":"هوية الخارج مخفية"}${cfg.fill?" · يكمّل البوتات حتى "+tot:""}</p>
-${HOST?`<button class="btn go" data-a="go" ${okk?"":"disabled"}>ابدأ المباراة</button>${okk?"":'<p class="mute sm">يلزم ٦ لاعبين على الأقل (أو فعّل البوتات).</p>'}`:'<p class="mute">بانتظار المضيف ليبدأ المباراة…</p>'}${RM?'<div class="row"><button class="btn" data-a="copy">نسخ الرمز</button><button class="btn" data-a="share">مشاركة</button></div>':""}<button class="link" data-a="exit">خروج</button></div></section>`}
+${HOST?`<button class="btn go" data-a="go" ${okk?"":"disabled"}>ابدأ المباراة</button>${okk?"":'<p class="mute sm">يلزم ٦ لاعبين على الأقل (أو فعّل البوتات).</p>'}`:'<p class="mute">بانتظار المضيف ليبدأ المباراة…</p>'}${remote?'<div class="row"><button class="btn" data-a="copy">نسخ الرمز</button><button class="btn" data-a="share">مشاركة</button></div>':""}<button class="link" data-a="exit">خروج</button></div></section>`}
 function nightH(v){const p=v.prompt;
   if(!p||p.kind==="sleep")return`<div class="card sleep"><div class="moon">🌙</div><h2>القرية نائمة…</h2><p class="mute">أغمض عينيك ولا تُصدر صوتاً.</p></div>`;
   if(p.done)return`<div class="card sleep"><div class="moon">✨</div><h2>تم اختيارك</h2></div>`;
@@ -230,8 +203,8 @@ function dawnH(v){const i=v.log.map(e=>e.kind).lastIndexOf("dawn"),ls=i<0?[]:v.l
 function chatH(talk){return`<div class="card"><h3>نقاش القرية</h3><div class="msgs" id="m">${chat.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t)}</div>`).join("")||'<span class="mute sm">لا كلام بعد.</span>'}</div>
 ${talk?`<form class="row" id="f" style="margin-top:8px"><input type="text" maxlength="120" placeholder="اتهم أو دافع…" aria-label="رسالتك"><button class="btn">إرسال</button></form>`:""}</div>`}
 const cbox=(arr,id,ph)=>`<div class="msgs">${arr.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t)}</div>`).join("")||'<span class="mute sm">لا رسائل بعد.</span>'}</div><form class="row" id="${id}" style="margin-top:8px"><input type="text" maxlength="120" placeholder="${ph}" aria-label="${ph}"><button class="btn">إرسال</button></form>`;
-const wchatH=v=>(remote?(v?.me?.role==="wolf"&&v.me.alive):!!RM)?`<div class="card"><h3>همس الذئاب 🐺</h3>${cbox(wc,"wf","تشاوروا سراً…")}</div>`:"";
-const dchatH=v=>(remote||RM)&&!v.me.alive&&v.phase!=="GAME_OVER"?`<div class="card"><h3>دردشة الأموات</h3><p class="mute sm">لا يراها الأحياء.</p>${cbox(dc,"df","اكتب للأموات…")}</div>`:"";
+const wchatH=v=>(remote&&v?.me?.role==="wolf"&&v.me.alive)?`<div class="card"><h3>همس الذئاب 🐺</h3>${cbox(wc,"wf","تشاوروا سراً…")}</div>`:"";
+const dchatH=v=>remote&&!v.me.alive&&v.phase!=="GAME_OVER"?`<div class="card"><h3>دردشة الأموات</h3><p class="mute sm">لا يراها الأحياء.</p>${cbox(dc,"df","اكتب للأموات…")}</div>`:"";
 const fire='<div class="fire" aria-hidden="true"><i class="glow"></i><i class="lg a"></i><i class="lg b"></i><i class="fl f1"></i><i class="fl f2"></i><i class="fl f3"></i></div>';
 function seatMode(v){const p=v.prompt;if(!p)return null;
   if(v.phase==="NIGHT"){if(p.done)return null;
@@ -246,7 +219,7 @@ function ring(v){const n=v.players.length,mode=seatMode(v),mi=v.players.findInde
   return`<div class="ring" role="group" aria-label="حلقة القرية حول النار">${fire}${seats}</div>`}
 function hintOf(v){const p=v.prompt,ph=v.phase,me=v.me,N=remote?0:pendN(),w=n=>n>0?` · بانتظار ${n}`:"";
   if(ph==="GAME_OVER")return"انتهت المباراة";
-  if(!me.alive&&ph!=="HUNTER_SHOT")return"خرجتَ من اللعبة… تابع بصمت"+(RM?" أو تحدّث مع الأموات":"");
+  if(!me.alive&&ph!=="HUNTER_SHOT")return"خرجتَ من اللعبة… تابع بصمت";
   if(pick&&p&&!p.done&&["NIGHT","HUNTER_SHOT"].includes(ph))return"اخترتَ "+nm(pick)+" · اضغط تأكيد";
   if(ph==="NIGHT"){if(!p||p.kind==="sleep")return"القرية نائمة… أغمض عينيك";if(p.done||(p.kind==="wolves"&&(remote?p.myVote:G.wolfVotes[ME])))return"تم اختيارك"+w(N);return{guard:"اختر من تحميه الليلة",seer:"اختر من تكشف فريقه",wolves:"اختر ضحية الذئاب",witch:"قرار الساحرة"}[p.kind]||""}
   if(ph==="DAWN")return"طلع الفجر…";
@@ -350,18 +323,18 @@ document.addEventListener("click",e=>{
     case"mk":err="";scr="create";render();break;
     case"mk2":{cfg={n:+$("#cn").value,d:+$("#cd").value,v:+$("#cv").value,pv:+$("#cp").value,rr:+$("#cr").value,fill:+$("#cf").value,pub:+$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];err="";connect(c,true);break}
     case"join":{const c=($("#k").value||"").trim().toLowerCase();if(!/^[a-z0-9]{4}$/i.test(c)){err="الرمز من ٤ أحرف أو أرقام";render();break}err="";connect(c,false);break}
-    case"solo":HOST=true;RM=null;ME="me";ROST=[{id:ME,name:myName}];cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1};scr="wait";err="";render();break;
+    case"solo":HOST=true;ME="me";ROST=[{id:ME,name:myName}];cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1};scr="wait";err="";render();break;
     case"exit":leave();G=null;scr="lobby";err="";render();break;
     case"go":{if(remote){if(!HOST)break;window.LunarisRooms.request("start").catch(e=>{err=e.message==="need_6_to_18_players"?"تحتاج الغرفة إلى 6 لاعبين على الأقل.":"تعذر بدء المباراة";render()});break}if(!HOST)break;const hs=ROST.map(r=>({id:r.id,name:r.name})),tot=cfg.fill?Math.max(cfg.n,hs.length):hs.length;if(tot<6||tot>18)break;
       const used=new Set(hs.map(p=>p.name)),bn=NAMES.filter(x=>!used.has(x)).sort(()=>Math.random()-.5),ps=[...hs];for(let i=0;ps.length<tot;i++)ps.push({id:"bot_"+i,name:bn[i]});
       G=createGame({players:ps,now:Date.now()+7000,rng:Math.random,settings:{discussionMs:cfg.d*1000,voteMs:cfg.v*1000,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr}});
-      rs();scr="game";reveal=true;adv();bc();render();setTimeout(loop,500);break}
+      rs();scr="game";reveal=true;render();setTimeout(loop,500);break}
     case"sh":sheet=sheet===t?"":t;render();break;case"shx":sheet="";render();break;
     case"flip":el.classList.add("open");$("#rok").hidden=false;break;
     case"rok":reveal=false;render();loop();break;
     case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}syncSnd();break;
     case"help":help=true;render();break;case"hclose":help=false;render();break;
-    case"again":if(remote){leave();G=null;scr="lobby";err="";render();break}G=null;if(HOST)bl(true);scr=RM?"wait":"lobby";render();break;
+    case"again":if(remote){leave();G=null;scr="lobby";err="";render();break}G=null;scr="lobby";render();break;
     case"pick":pick=pick===t?null:t;render();break;
     case"confirm":{const k=pr().prompt.kind,ty={guard:"GUARD",seer:"SEER",hunter:"HUNTER_SHOOT"}[k];if(pick&&ty)act({type:ty,actor:ME,target:pick});break}
     case"pass":act({type:pr().prompt.kind==="guard"?"GUARD":"SEER",actor:ME,target:null});break;
@@ -370,10 +343,10 @@ document.addEventListener("click",e=>{
     case"witch":act({type:"WITCH",actor:ME,save:wsave,poison:pick});break;
     case"vote":act({type:"VOTE",actor:ME,target:pr().myVote===t?null:t});break;
     case"abstain":act({type:"VOTE",actor:ME,target:null});break;
-    case"tovote":say=null;if(remote){window.LunarisRooms.request("skip").catch(e=>{err="تعذر تقديم التصويت";render()});break}if(HOST)skip.add(ME);else if(RM)RM.emit("act",{type:"SKIP"});break;
+    case"tovote":say=null;if(remote){window.LunarisRooms.request("skip").catch(e=>{err="تعذر تقديم التصويت";render()});break}if(HOST)skip.add(ME);break;
   }
 });
-document.addEventListener("submit",e=>{const id=e.target.id;if(id==="auth-form"){e.preventDefault();if(!authBusy)submitAuth();return}if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||(!RM&&!remote))return;if(remote){window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
+document.addEventListener("submit",e=>{const id=e.target.id;if(id==="auth-form"){e.preventDefault();if(!authBusy)submitAuth();return}if(id==="wf"||id==="df"){e.preventDefault();if(!remote)return;const i=e.target.querySelector("input"),x=i.value.trim();if(!x)return;window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}
 if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!G)return;
   if(remote){window.LunarisRooms.request("chat",{text:x,channel:"public"}).catch(()=>{});i.value="";return}
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
@@ -392,5 +365,5 @@ function ring(v){const n=v.players.length,mode=seatMode(v),mi=v.players.findInde
 const __game=game;game=function(){let h=__game();if(G&&pr().phase==="GAME_OVER"){const v=pr(),ls=[...v.log.map(e=>line(v,e)).filter(Boolean),...notes.map(x=>"تصويت: "+x)];h=h.replace('<div class="act full">','<div class="act full"><details class="card"><summary>📜 ملخص الليالي والتصويت</summary><ul class="log" style="max-height:30dvh">'+ls.map(l=>`<li>${l}</li>`).join("")+'</ul></details>')}return h};
 const __render=render;let lk="";render=function(){__render();const k=G?"game":scr;document.body.dataset.scr=k;document.body.dataset.ph=G?pr().phase:"";if(k!==lk){lk=k;app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")}};
 
-syncSnd();render();restoreAccount();setInterval(()=>{const e=$("#tm");if(e){const s=G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):-1;e.textContent=s>=0?s+" ث":"";e.style.background=s>=0&&s<=10?"#9a2f2f":"";e.style.color=s>=0&&s<=10?"#fff":""}},500);setInterval(()=>{if(remote&&window.LunarisRooms?.ready)window.LunarisRooms.request("heartbeat").catch(()=>{});else if(HOST&&G)bc()},5000);render();
+syncSnd();render();restoreAccount();setInterval(()=>{const e=$("#tm");if(e){const s=G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):-1;e.textContent=s>=0?s+" ث":"";e.style.background=s>=0&&s<=10?"#9a2f2f":"";e.style.color=s>=0&&s<=10?"#fff":""}},500);setInterval(()=>{if(remote&&window.LunarisRooms?.ready)window.LunarisRooms.request("heartbeat").catch(()=>{})},5000);render();
 })();
