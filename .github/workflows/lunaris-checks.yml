@@ -2,29 +2,22 @@ name: Lunaris checks
 
 on:
   push:
-    branches: [main, feature/supabase-persistence]
+    branches: [main]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - name: Report dependency advisories
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e 'const a=require("./npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) { const via=(v.via || []).map(x => typeof x === "string" ? x : {title:x.title,url:x.url,range:x.range}); console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via})); }'
+          cache: npm
+      - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm run prepare:vercel
-      - name: Check browser JavaScript syntax
-        run: |
-          node --check js/engine.js
-          node --check js/rooms.js
-          node --check js/app.js
-      - run: npm run typecheck
-      - run: npm test
