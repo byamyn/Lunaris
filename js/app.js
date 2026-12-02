@@ -42,7 +42,7 @@ const wait=async(ms,c)=>{const end=Date.now()+ms,ph=G.phase;while(G&&G.phase===p
 const left=()=>Math.max(0,(G.deadline||0)-Date.now());
 async function loop(){
   if(remote||running||!G||!HOST)return;running=true;
-  try{for(;){
+  try{for(;;){
     const ph=G.phase;
     if(ph==="GAME_OVER"){render();break}
     if(ph.startsWith("NIGHT_")){botAI.botNight();render();if(pend())await wait(left(),()=>!pend());else await sleep(800);if(G.phase!==ph)continue;if(!dispatch({type:"TIMEOUT"}))break;continue}
