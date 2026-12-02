@@ -101,7 +101,7 @@ body[data-scr="login"] .hero h1 {
   filter: none;
   text-shadow: 0 8px 32px rgba(0, 0, 0, .65);
 }
-.btn, .link, .tb, .dock button, .avb, .t {
+.btn, .link, .tb, .dock button {
   font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif;
   font-weight: 600;
   letter-spacing: 0;
