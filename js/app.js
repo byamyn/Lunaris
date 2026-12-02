@@ -58,13 +58,6 @@ async function loop(){
 }
 async function initLB(){err="";rooms=[];scr="rooms";render();try{await roomSession.ensureRemote();if(remote){render();return}const r=await window.LunarisRooms.request("list");rooms=(r.rooms||[]).map(x=>({c:x.code,h:x.hostName,n:x.playerCount,cap:x.maxPlayers}));render()}catch(e){err=e.message==="anonymous_auth_disabled"?"فعّل تسجيل الدخول المجهول في Supabase حتى يتمكن اللاعبون من دخول الغرف.":"تعذّر تحميل الغرف العامة";render()}}
 
-function playRoomsMarkup(){
- const head='<div class="public-rooms-head"><strong>الغرف العامة</strong><button class="btn public-refresh" type="button" data-a="refresh-rooms" '+(roomsLoading?'disabled':'')+'>'+(roomsLoading?'جارٍ التحديث…':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg> تحديث')+'</button></div>';
- if(roomsLoading)return head+'<p class="mute public-rooms-empty">جارٍ تحميل الغرف…</p>';
- if(!rooms.length)return head+'<p class="mute public-rooms-empty">لا توجد غرف عامة متاحة حالياً.</p>';
- const list=rooms.slice(0,5).map(r=>{const c=String(r.c||'').replace(/[^a-z0-9]/gi,'').slice(0,4),full=(+r.n)>=(+r.cap);return '<li><b>'+esc(String(r.h||'').slice(0,14))+' <span class="public-room-count">'+(Number(r.n)||0)+'/'+(Number(r.cap)||0)+'</span></b>'+(full?'<span class="tag">ممتلئة</span>':'<button class="btn public-join" type="button" data-a="jr" data-t="'+c+'">انضم</button>')+'</li>'}).join('');
- return head+'<ul class="pl public-rooms-list">'+list+'</ul>';
-}
 async function refreshPlayRooms(){
  if(roomsLoading)return;
  roomsLoading=true;err='';rooms=[];render();
@@ -125,7 +118,7 @@ function home(){
   const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
   if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv,esc,profileAvatar,myName,err});
-  if(scr==="play")return window.LunarisHomePage.renderPlay({e,playRoomsMarkup});
+  if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
   if(scr==="rooms")return window.LunarisRoomsPage.renderList({e,rooms,esc});
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,err});
