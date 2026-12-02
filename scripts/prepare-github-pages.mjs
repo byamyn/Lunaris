@@ -39,6 +39,7 @@ await rewrite("index.html", [
   ['src="/js/pages/game.js?v=refactor-game-1"', 'src="js/pages/game.js?v=refactor-game-1"'],
   ['src="/js/core/bots.js?v=refactor-bots-1"', 'src="js/core/bots.js?v=refactor-bots-1"'],
   ['src="/js/controllers/auth.js?v=refactor-auth-controller-1"', 'src="js/controllers/auth.js?v=refactor-auth-controller-1"'],
+  ['src="/js/controllers/room-session.js?v=refactor-room-session-1"', 'src="js/controllers/room-session.js?v=refactor-room-session-1"'],
   ['src="/js/app.js?v=game-ui-cleanup-1"', 'src="js/app.js?v=game-ui-cleanup-1"'],
 ]);
 await rewrite("styles.css", [
