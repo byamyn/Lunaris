@@ -242,7 +242,10 @@ Deno.serve(async req => {
       }
       member.left=true;
       if(room.game?.phase==="GAME_OVER")room.status="FINISHED";
-      if(room.status==="LOBBY" && room.hostId===user.id)room.status="FINISHED";
+      if(room.status==="LOBBY" && room.hostId===user.id) {
+        const successor=room.members.find((m:any)=>!m.left);
+        if(successor)room.hostId=successor.id; else room.status="FINISHED";
+      }
     }
     const version=await save(room,found.version,event); if(version===null)return json({ok:false,error:"conflict"},409);
     if(event==="leave")await presence(user.id,null); else await presence(user.id,room.code);
