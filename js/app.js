@@ -148,7 +148,7 @@ function applyRemoteState(data){
  const room=data.room||null;
  if(!room){G=null;ROST=[];HOST=true;remoteStarted=false;scr="lobby";render();return}
  code=room.code;HOST=room.hostId===ME;ROST=(room.members||[]).map(m=>({id:m.id,name:m.name,a:m.avatar||"🐺"}));
- cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0};
+ cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0};
  const next=data.view||null;
  if(next&&!G){rs();reveal=true;remoteStarted=true}
  if(next){G=next;scr="game"}else{G=null;scr="wait"}
