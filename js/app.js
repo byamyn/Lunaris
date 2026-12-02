@@ -163,16 +163,18 @@ function home(){
     <div class="auth-switch"><button type="button" data-a="auth-mode">${signup?"تسجيل الدخول":"إنشاء حساب"}</button></div>
   </div>
 </section>`}
-  if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob">
+  if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1,xp=((st.p||0)%3)/3*100;return`<section class="hero lob">
 <header class="lobby-top">
-  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${myAv}</span><span class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></span></button>
+  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${myAv}</span><span class="hn"><b>${esc(myName)}</b><small style="--xp:${xp}%">المستوى ${lv}</small></span></button>
   <button class="lobby-settings" type="button" data-a="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
 </header>
 <div class="lobby-feedback">${e}</div>
-<button class="btn go play lobby-play" data-a="rooms">⚔ العب الآن</button>
+<button class="btn go play lobby-play" data-a="rooms">العب الآن</button>
 <nav class="dock" aria-label="التنقل الرئيسي">
-  <button data-a="mk"><i>🏕</i><span>غرفة</span></button><button data-a="hist"><i>📖</i><span>السجل</span></button><button data-a="solo"><i>🐺</i><span>تدرّب</span></button>
-</nav></section>`}
+  <button type="button" data-a="mk"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10.5 9-7.5 9 7.5M5.5 9.5V20h13V9.5M9 20v-6h6v6"/></svg></i><span>غرفة</span></button>
+  <button type="button" data-a="hist"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5zM5 4.5v13M8.5 6H16M8.5 10H16M8.5 14H14"/></svg></i><span>السجل</span></button>
+  <button type="button" data-a="solo"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 4 6 3 2-2 2 2 6-3-1 9-4 7h-6l-4-7zM8.5 12h.01M15.5 12h.01M9 16q3 2 6 0"/></svg></i><span>تدرّب</span></button>
+</nav></section>`
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
     const p=s.p||0,w=s.w||0;
@@ -256,7 +258,7 @@ function render(){
   const ni=document.querySelector("#f input,#wf input,#df input");if(ni){ni.value=val;if(foc)ni.focus()}
   const m=$("#m");if(m)m.scrollTop=m.scrollHeight;
   if(reveal&&G){const v=pr();if(!ov.querySelector(".flip")){ov.hidden=false;ov.innerHTML=`<div style="width:min(440px,100%)"><button class="flip" data-a="flip" aria-label="اضغط لكشف دورك"><div class="fi"><div class="fc f">اضغط لكشف دورك<br>🌙</div><div class="fc b ${v.me.role==="wolf"?"wf":""}"><div class="big">${ROLE[v.me.role]}</div><p>${DESC[v.me.role]}</p>${v.me.role==="wolf"?`<p class="sm">زميلك: ${v.players.filter(p=>p.role==="wolf"&&p.id!==ME).map(p=>esc(p.name)).join("، ")||"لا أحد"}</p>`:""}</div></div></button><button class="btn go" data-a="rok" id="rok" hidden>ابدأ الليلة الأولى</button></div>`}}
-  else if(settings){ov.hidden=false;ov.innerHTML=`<div class="card settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title"><h2 id="settings-title">الإعدادات</h2><button class="btn settings-action" data-a="snd">${mute?"🔇 تشغيل الصوت":"🔊 كتم الصوت"}</button><button class="btn settings-action" data-a="settings-help">📖 القواعد والأدوار</button><button class="btn settings-action settings-logout" data-a="logout">تسجيل الخروج</button><button class="link" data-a="settings-close">إغلاق</button></div>`}
+  else if(settings){ov.hidden=false;ov.innerHTML=`<div class="card settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title"><h2 id="settings-title">الإعدادات</h2><button class="btn settings-action settings-sound" type="button" data-a="snd" aria-pressed="${mute}" aria-label="${mute?"تشغيل الصوت":"كتم الصوت"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/>${mute?'<path d="m17 9 5 6m0-6-5 6"/>':'<path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/>'}</svg><span>${mute?"تشغيل الصوت":"كتم الصوت"}</span></button><button class="btn settings-action" type="button" data-a="settings-help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5zM4 4.5v13M8 7h8M8 11h8M8 15h6"/></svg><span>القواعد والأدوار</span></button><button class="btn settings-action settings-logout" type="button" data-a="logout">تسجيل الخروج</button><button class="link" type="button" data-a="settings-close">إغلاق</button></div>`}
   else if(help){ov.hidden=false;ov.innerHTML=`<div class="card" style="width:min(440px,100%)"><h2>الأدوار والقواعد</h2>${Object.keys(ROLE).map(r=>`<details><summary>${ROLE[r]}</summary><p class="mute">${DESC[r]}</p></details>`).join("")}<p class="mute sm">الليل: حارس ← عرّافة ← ذئاب ← ساحرة، ثم فجر ونقاش وتصويت. عند تعادل الأصوات تُعاد الجولة بين المتعادلين، فإن تعادلوا ثانية لا إعدام. يفوز القرويون بموت كل الذئاب، والذئاب بتساوي العدد.</p><button class="btn go" data-a="hclose">فهمت</button></div>`}
   else{ov.hidden=true;ov.innerHTML=""}
 }
@@ -346,7 +348,7 @@ document.addEventListener("click",e=>{
     case"sh":sheet=sheet===t?"":t;render();break;case"shx":sheet="";render();break;
     case"flip":el.classList.add("open");$("#rok").hidden=false;break;
     case"rok":reveal=false;render();loop();break;
-    case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}syncSnd();render();break;
+    case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}render();break;
     case"help":help=true;render();break;case"hclose":help=false;render();break;
     case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":logoutAccount();break;
     case"again":if(remote){leave();G=null;scr="lobby";err="";render();break}G=null;scr="lobby";render();break;
@@ -365,7 +367,6 @@ document.addEventListener("submit",e=>{const id=e.target.id;if(id==="auth-form")
 if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!G)return;
   if(remote){window.LunarisRooms.request("chat",{text:x,channel:"public"}).catch(()=>{});i.value="";return}
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
-function syncSnd(){const b=$("#snd");if(b){b.textContent=mute?"🔇":"🔊";b.setAttribute("aria-label",mute?"تشغيل الصوت":"كتم الصوت")}}
 /* ===== Lunaris UI layer (engine untouched) ===== */
 const sv=()=>{try{return JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{return{}}};
 function plate(){return`<div class="plate"><span class="pav">${myAv}</span><div><b>${esc(myName)}</b></div></div>`}
