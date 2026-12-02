@@ -191,7 +191,7 @@ function home(){
 <button class="btn go play lobby-play" data-a="play">العب الآن</button>
 <nav class="dock" aria-label="التنقل الرئيسي">
   <button type="button" data-a="mk"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10.5 9-7.5 9 7.5M5.5 9.5V20h13V9.5M9 20v-6h6v6"/></svg></i><span>غرفة</span></button>
-  <button type="button" data-a="hist"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5zM5 4.5v13M8.5 6H16M8.5 10H16M8.5 14H14"/></svg></i><span>السجل</span></button>
+  
   <button type="button" data-a="vault"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8.5 4.5 5h15L21 8.5v11H3zM3 9h18M8 5l1 4m7-4-1 4M10 13h4v3h-4zM3 12h2m14 0h2"/></svg></i><span>الخزنة</span></button>
   <button type="button" data-a="solo"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 4 6 3 2-2 2 2 6-3-1 9-4 7h-6l-4-7zM8.5 12h.01M15.5 12h.01M9 16q3 2 6 0"/></svg></i><span>تدرّب</span></button>
 </nav></section>`}
@@ -201,7 +201,7 @@ function home(){
     const p=s.p||0,w=s.w||0;
     return`<section class="hero"><div><h1>${esc(myName)}</h1></div><div class="card">${e}<label for="pn">الاسم</label><input id="pn" maxlength="14" value="${esc(myName)}" autocomplete="off"><button class="btn go" data-a="psave">حفظ</button>
 <h3 style="margin-top:14px">إحصائياتك (على هذا الجهاز)</h3><ul class="pl"><li><b>المباريات</b><span class="tag">${p}</span></li><li><b>الانتصارات</b><span class="tag g">${w}</span></li><li><b>نسبة الفوز</b><span class="tag">${p?Math.round(w*100/p)+"٪":"—"}</span></li></ul>
-<h3 style="margin-top:12px">آخر المباريات</h3>${h.length?`<ul class="pl">${h.slice(0,8).map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute sm">لا مباريات بعد.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`}
+<h3 style="margin-top:12px">آخر المباريات</h3>${h.length?`<ul class="pl">${h.slice(0,8).map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute sm">لا مباريات بعد.</p>'}<button class="btn" type="button" data-a="hist">سجل المباريات الكامل</button><button class="link" data-a="back">رجوع</button></div></section>`}
   if(scr==="vault"){const isAvatar=vaultTab==="avatars";return`<section class="hero vault-screen">
     <div class="vault-heading"><h1>الخزنة</h1></div>
     <div class="card vault-card">
