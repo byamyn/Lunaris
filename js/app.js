@@ -2,9 +2,7 @@
 "use strict";
 const { createGame, applyAction, viewFor, canGuardTarget } = window.LunarisEngine;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ROLE={wolf:"ذئب",villager:"قروي",seer:"عرّافة",witch:"ساحرة",hunter:"صياد",guard:"حارس"};
-const DESC={wolf:"اخطف ضحية كل ليلة مع زميلك، واخدع القرية نهاراً. تفوز بتساوي العدد.",villager:"لا قوة لك إلا عقلك. ناقش وصوّت لإعدام الذئاب.",seer:"تكشف فريق لاعب كل ليلة: قروي أم ذئب.",witch:"جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما. تعرفين الضحية قبل الفجر.",hunter:"إذا متّ بأي طريقة تطلق رصاصة أخيرة.",guard:"تحمي لاعباً كل ليلة (حتى نفسك) من الذئاب فقط، وليس نفس الشخص ليلتين متتاليتين."};
-const NAMES=["ليلى","عمر","سلمى","يوسف","نور","خالد","هدى","زياد","مريم","كريم","رنا","طارق","جود","ماجد","دانة","فارس","ريم","بدر","لينا","سامي"];
+const { ROLE, DESC, NAMES, RI } = window.LunarisConfig;
 let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
@@ -16,9 +14,7 @@ const isH=id=>!String(id).startsWith("bot_");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.floor(Math.random()*a.length)];
 const pr=()=>remote?G:viewFor(G,ME),nm=id=>esc(G.players.find(p=>p.id===id).name),rl=id=>G.players.find(p=>p.id===id).role;
 const alive=()=>G.players.filter(p=>p.alive),aids=()=>alive().map(p=>p.id),bots=r=>alive().filter(p=>!isH(p.id)&&(!r||p.role===r));
-let ac=null;
-function tone(f,d=.25,w=0,ty="sine"){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+w;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.1,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d+.05)}catch{}}
-const sfx={night(){tone(196,.6);tone(147,.7,.3)},dawn(){tone(392,.4);tone(523,.6,.25)},death(){tone(130,.55,0,"sawtooth")},vote(){tone(440,.15)},win(){[523,659,784].forEach((f,i)=>tone(f,.4,i*.22))},lose(){[330,262,196].forEach((f,i)=>tone(f,.5,i*.3))},tap(){tone(660,.07)}};
+const sfx = window.LunarisAudio.create(() => mute);
 function stat(w){try{const hh=JSON.parse(localStorage.getItem("lg_hist")||"[]");hh.unshift({t:Date.now(),r:G?G.players.find(p=>p.id===ME).role:"",w:!!w});localStorage.setItem("lg_hist",JSON.stringify(hh.slice(0,30)));const s=JSON.parse(localStorage.getItem("lg_stats")||"{}");s.p=(s.p||0)+1;if(w)s.w=(s.w||0)+1;localStorage.setItem("lg_stats",JSON.stringify(s))}catch{}}
 function summarize(){const g={},ab=[];for(const[v,x]of Object.entries(ballots)){if(x)(g[x]=g[x]||[]).push(nm(v));else ab.push(nm(v))}
   const rows=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([x,vs])=>G.settings.publicVotes?`${nm(x)} ← ${vs.join("، ")}`:`${nm(x)}: ${vs.length} صوت`);if(ab.length)rows.push("امتنع: "+ab.join("، "));
@@ -421,7 +417,7 @@ if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("i
 const sv=()=>{try{return JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{return{}}};
 function plate(){return`<div class="plate"><span class="pav">${esc((myName||"ل").trim().slice(0,1))}</span><div><b>${esc(myName)}</b></div></div>`}
 function avOf(id){return String(G.players.find(p=>p.id===id)?.name||"؟").trim().slice(0,1)}
-const RI={wolf:"🐺",villager:"🧑‍🌾",seer:"🔮",witch:"🧪",hunter:"🏹",guard:"🛡"};
+
 function ring(v){const n=v.players.length,mode=seatMode(v),mi=v.players.findIndex(p=>p.id===ME),R=37,sp=2*Math.PI*R/n,d=Math.min(16,sp*.8),nw=Math.min(26,sp*1.1),fs=n>12?.56:n>9?.64:.74;
   const vc={};if(v.votes)for(const t of Object.values(v.votes))vc[t]=(vc[t]||0)+1;
   const fx='<i class="fog"></i><i class="stones"></i>'+[-30,-12,8,26,40,-20].map((x,i)=>`<i class="sk" style="--x:${x}px;--dl:${(i*.45).toFixed(2)}s"></i>`).join("")+[-14,0,12].map((x,i)=>`<i class="sm" style="--x:${x}px;--dl:${i*1.6}s"></i>`).join("");
