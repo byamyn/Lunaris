@@ -1087,3 +1087,79 @@ body.game:has(input:focus, textarea:focus) .sheet {
   body[data-scr="login"] .auth-brand-mark { width:28px; height:28px; }
   body[data-scr="login"] .auth-card { padding-block:16px; }
 }
+
+
+/* Restore the fixed game viewport outside text entry.
+   The general responsive layer must not turn the room's 100dvh flex layout
+   into an auto-height document; that caused the room screen to be clipped. */
+body.game #app {
+  box-sizing:border-box;
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  width:100%;
+  height:100dvh;
+  min-height:0;
+  max-height:100dvh;
+  overflow:hidden;
+  padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));
+}
+body.game .gs {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  width:100%;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+}
+body.game .mid {
+  flex:1 1 0;
+  min-height:0;
+  overflow:hidden;
+}
+body.game .mid .ring {
+  height:100%;
+  width:auto;
+  max-width:100%;
+  aspect-ratio:1;
+}
+body.game .act {
+  flex:0 1 auto;
+  min-height:0;
+  max-height:42dvh;
+  overflow-y:auto;
+}
+body.game .tabs { flex:0 0 auto; }
+@media (max-width:600px) {
+  body.game #app {
+    padding-inline:8px;
+    padding-top:calc(6px + env(safe-area-inset-top));
+    padding-bottom:calc(6px + env(safe-area-inset-bottom));
+  }
+  body.game .gs { gap:7px; }
+  body.game .mid .ring { max-width:min(100%, 44dvh); }
+}
+/* Keep the room scrollable only while the virtual keyboard is open. */
+body.game:has(input:focus, textarea:focus) #app {
+  display:block;
+  height:auto;
+  min-height:100dvh;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+body.game:has(input:focus, textarea:focus) .gs {
+  display:flex;
+  height:auto;
+  min-height:0;
+  overflow:visible;
+}
+body.game:has(input:focus, textarea:focus) .mid {
+  flex:none;
+  overflow:visible;
+}
+body.game:has(input:focus, textarea:focus) .mid .ring {
+  height:auto;
+  width:min(68vw,280px);
+}
