@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 function render(ctx){
-  const {G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN,wc,dc}=ctx;
+  const {G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN,wc,dc,wsave}=ctx;
   const ok=(label,extra="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"} ${extra}>${label}</button>`;
   const fire='<div class="fire" aria-hidden="true"><i class="glow"></i><i class="lg a"></i><i class="lg b"></i><i class="fl f1"></i><i class="fl f2"></i><i class="fl f3"></i></div>';
   function nightH(v){
