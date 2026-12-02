@@ -47,7 +47,7 @@ await rewrite("index.html", [
   ['src="/js/core/stats.js?v=refactor-stats-1"', 'src="js/core/stats.js?v=refactor-stats-1"'],
   ['src="/js/pages/dialogs.js?v=refactor-dialogs-1"', 'src="js/pages/dialogs.js?v=refactor-dialogs-1"'],
   ['src="/js/pages/overlay.js?v=refactor-overlay-1"', 'src="js/pages/overlay.js?v=refactor-overlay-1"'],
-  ['src="/js/app.js?v=game-ui-cleanup-1"', 'src="js/app.js?v=game-ui-cleanup-1"'],
+  ['src="/js/app.js?v=refactor-click-context-live-1"', 'src="js/app.js?v=game-ui-cleanup-1"'],
 ]);
 await rewrite("styles.css", [
   ['url("/assets/lunaris-background.jpg")', 'url("assets/lunaris-background.jpg")'],
