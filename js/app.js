@@ -190,7 +190,7 @@ function home(){
 <div class="lobby-feedback">${e}</div>
 <button class="btn go play lobby-play" data-a="play">العب الآن</button>
 <nav class="dock" aria-label="التنقل الرئيسي">
-  <button type="button" data-a="mk"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10.5 9-7.5 9 7.5M5.5 9.5V20h13V9.5M9 20v-6h6v6"/></svg></i><span>غرفة</span></button>
+
   
   <button type="button" data-a="vault"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8.5 4.5 5h15L21 8.5v11H3zM3 9h18M8 5l1 4m7-4-1 4M10 13h4v3h-4zM3 12h2m14 0h2"/></svg></i><span>الخزنة</span></button>
   <button type="button" data-a="solo"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 4 6 3 2-2 2 2 6-3-1 9-4 7h-6l-4-7zM8.5 12h.01M15.5 12h.01M9 16q3 2 6 0"/></svg></i><span>تدرّب</span></button>
