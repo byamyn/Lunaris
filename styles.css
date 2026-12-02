@@ -88,8 +88,8 @@ body.game #app{height:100dvh;min-height:0;padding:calc(8px + env(safe-area-inset
 /* ===== Lunaris Gothic theme (replace --bg-img to swap the background) ===== */
 :root{--bg-img:url("/assets/lunaris-background.jpg");--ink:#f3e9d2;--cream:#f3e9d2;--mute:#9fb0c8;--ember:#d4a437;--ember-hi:#f0cf7a;--panel:rgba(6,10,24,.86);--raise:rgba(20,26,52,.84);--line:rgba(212,164,55,.38);--blood:#e86a6a;--ok:#8fe0b4;--ttl:"Amiri","Cairo",serif}
 html,body{overflow-x:hidden}body{background:#050912}
-body:not(.game) #bg{filter:saturate(.7) brightness(.75) hue-rotate(15deg)}
-#shade{background:linear-gradient(180deg,rgba(5,9,22,.15) 28%,rgba(5,9,22,.95) 84%)}
+body:not(.game) #bg{filter:saturate(.9) brightness(.96) hue-rotate(8deg)}
+#shade{background:linear-gradient(180deg,rgba(5,9,22,.06) 28%,rgba(5,9,22,.68) 84%)}
 body.game #shade{background:rgba(5,9,22,.55)}body.game.night #shade{background:rgba(2,6,18,.8)}
 body.game.night #shade::after{content:"";position:absolute;top:7%;right:9%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0,#cdd8ec 62%,transparent 64%);box-shadow:0 0 46px 16px rgba(190,210,255,.3)}
 body[data-ph=DAWN] #shade{background:linear-gradient(180deg,rgba(255,150,70,.4),rgba(5,9,22,.6))}
@@ -143,8 +143,8 @@ body[data-scr=wait] .hero h1+p b{display:inline-block;margin-top:6px;padding:4px
 
 /* ===== Game-feel layer ===== */
 :root{--sil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath fill='%23050912' d='M0 120V80l10-25 10 25 10-30 10 30 10-20 10 20v-10l8-30 8 30v-10h6V45l6-14 6 14v15h8V70h14V40l5-12 5-12 5 12 5 12v30h14V60h10V35l6-14 6 14v25h10V90l12-30 12 30 12-25 12 25 12-35 12 35 10-20 10 20 10-28 10 28V120z'/%3E%3C/svg%3E")}
-body:not(.game) #shade::before{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:var(--sil) bottom/100% 100% no-repeat}
-body:not(.game) #shade::after{content:"";position:absolute;inset:0;opacity:.7;pointer-events:none;background:radial-gradient(circle,#ffe9a0 0 1.4px,transparent 2.2px) 0 0/97px 131px,radial-gradient(circle,#ffd27a 0 1.2px,transparent 2px) 40px 60px/143px 109px;animation:ff 18s linear infinite}@keyframes ff{to{background-position:0 -262px,40px -218px}}
+body:not(.game) #shade::before{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;opacity:.72;background:var(--sil) bottom/100% 100% no-repeat}
+body:not(.game) #shade::after{content:"";position:absolute;inset:0;opacity:.32;pointer-events:none;background:radial-gradient(circle,#ffe9a0 0 1.4px,transparent 2.2px) 0 0/97px 131px,radial-gradient(circle,#ffd27a 0 1.2px,transparent 2px) 40px 60px/143px 109px;animation:ff 18s linear infinite}@keyframes ff{to{background-position:0 -262px,40px -218px}}
 .hero.lob{gap:10px}
 body[data-scr=lobby] .hero.lob{justify-content:space-between;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:104px}
 .hud{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;border:1px solid var(--ember);border-radius:99px;background:linear-gradient(180deg,rgba(20,26,52,.92),rgba(6,10,24,.92));box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.5);margin-inline-start:54px}
