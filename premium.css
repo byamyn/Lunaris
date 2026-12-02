@@ -926,3 +926,164 @@ body[data-scr="play"] .play-divider{display:flex;align-items:center;gap:12px;col
 body[data-scr="play"] .play-divider::before,
 body[data-scr="play"] .play-divider::after{content:"";height:1px;flex:1;background:var(--line)}
 body[data-scr="play"] .play-options .link{margin-top:2px}
+
+
+/* ===== Responsive layouts and virtual-keyboard behavior ===== */
+html { min-height:100%; scroll-padding-block:12px; }
+body { min-width:0; min-height:100dvh; overflow-x:hidden; }
+#app {
+  width:100%;
+  min-width:0;
+  min-height:100dvh;
+  height:auto;
+  padding-inline:clamp(12px,3.5vw,24px);
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));
+}
+.hero {
+  width:100%;
+  min-width:0;
+  min-height:calc(100dvh - 36px - env(safe-area-inset-top));
+  padding-block:clamp(12px,3vh,24px);
+}
+.hero > *, .hero .card, .auth-card, .gs, .gs > *, #ov > div {
+  min-width:0;
+  max-width:100%;
+}
+.hero .card, .auth-card, #ov .card, .gs .card {
+  overflow-wrap:anywhere;
+}
+#ov {
+  align-items:center;
+  justify-items:center;
+  padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+}
+#ov > div {
+  width:min(100%,440px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+input, textarea, select, button { max-width:100%; }
+input, textarea, select { min-width:0; scroll-margin-block:14px; }
+.row { min-width:0; flex-wrap:wrap; }
+.row input { min-width:0; flex:1 1 150px; }
+.row .btn { flex:0 1 auto; }
+.play-options, .play-options .row { min-width:0; }
+.play-options .row input { flex:1 1 130px; }
+.auth-screen { min-width:0; }
+.auth-card { max-height:none; }
+.gs { width:100%; min-width:0; }
+.gs .act, .gs .msgs, .sheet { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+
+@media (max-width:600px) {
+  #app { padding-inline:12px; }
+  .hero { gap:12px; }
+  .hero .card { padding:clamp(14px,4vw,20px); }
+  .bar { align-items:flex-start; }
+  .tabs { flex-wrap:wrap; }
+  .tb { min-width:calc(50% - 4px); }
+  .ring { max-width:min(100%,460px); }
+  .seat .nm { max-width:110%; }
+  #ov { padding-inline:10px; }
+  #ov > div { width:100%; }
+}
+@media (max-width:380px) {
+  #app { padding-inline:9px; }
+  .hero { gap:10px; }
+  .auth-card { padding:16px 13px !important; }
+  body[data-scr="lobby"] .dock { right:5px; padding:5px; gap:5px; }
+  body[data-scr="lobby"] .dock button { width:48px; min-width:48px; min-height:50px; }
+}
+
+/* The visual viewport shrinks when the Android/iOS keyboard is shown.
+   Focused forms switch from vertical centering to a scrollable top layout. */
+body:has(input:focus, textarea:focus, select:focus) #app {
+  min-height:100dvh;
+  height:auto;
+}
+body:has(input:focus, textarea:focus, select:focus) .hero {
+  min-height:0;
+  justify-content:flex-start;
+  padding-block:8px 16px;
+}
+body:has(input:focus, textarea:focus, select:focus) #ov {
+  align-items:flex-start;
+}
+body:has(input:focus, textarea:focus, select:focus) #ov > div {
+  max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+body[data-scr="login"]:has(input:focus) #app {
+  align-items:flex-start;
+  justify-content:flex-start;
+  padding-top:8px;
+  padding-bottom:12px;
+}
+body[data-scr="login"]:has(input:focus) .auth-screen {
+  min-height:0;
+  align-items:flex-start;
+  padding-block:0 10px;
+}
+body[data-scr="login"]:has(input:focus) .auth-card {
+  margin-block:0;
+  padding:14px 16px;
+}
+body[data-scr="login"]:has(input:focus) .auth-brand {
+  gap:2px;
+  margin-bottom:8px;
+}
+body[data-scr="login"]:has(input:focus) .auth-brand-mark,
+body[data-scr="login"]:has(input:focus) .auth-tagline {
+  display:none;
+}
+body[data-scr="login"]:has(input:focus) .auth-heading {
+  margin-bottom:8px;
+}
+body[data-scr="login"]:has(input:focus) .auth-form { gap:8px; }
+body[data-scr="login"]:has(input:focus) .auth-form input:not([type="checkbox"]),
+body[data-scr="login"]:has(input:focus) .auth-form button,
+body[data-scr="login"]:has(input:focus) .auth-switch button {
+  height:48px;
+  min-height:48px;
+  flex-basis:48px;
+}
+body.game:has(input:focus, textarea:focus) #app {
+  height:auto;
+  min-height:100dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:block;
+}
+body.game:has(input:focus, textarea:focus) .gs {
+  height:auto;
+  min-height:0;
+}
+body.game:has(input:focus, textarea:focus) .mid {
+  flex:none;
+  min-height:0;
+  padding-block:4px;
+}
+body.game:has(input:focus, textarea:focus) .mid .ring {
+  width:min(68vw,280px);
+  height:auto;
+  max-width:100%;
+}
+body.game:has(input:focus, textarea:focus) .act {
+  max-height:none;
+  overflow:visible;
+}
+body.game:has(input:focus, textarea:focus) .gs .msgs {
+  max-height:22dvh;
+}
+body.game:has(input:focus, textarea:focus) .sheet {
+  max-height:calc(100dvh - 12px);
+}
+
+@media (max-height:560px) {
+  .hero { min-height:0; padding-block:10px; }
+  body[data-scr="login"] .auth-screen { min-height:0; }
+  body[data-scr="login"] .auth-brand { margin-bottom:10px; }
+  body[data-scr="login"] .auth-brand-mark { width:28px; height:28px; }
+  body[data-scr="login"] .auth-card { padding-block:16px; }
+}
