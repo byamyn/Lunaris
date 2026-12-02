@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "typecheck": "tsc --noEmit -p api/tsconfig.json",
-    "test": "node --check js/engine.js && node --check js/rooms.js && node --check js/app.js",
+    "test": "node --check js/engine.js && node --check js/rooms.js && node --check js/app.js && node scripts/check-engine-sync.mjs",
     "build": "npm run typecheck && npm test",
     "prepare:vercel": "node scripts/prepare-vercel-public.mjs"
   },
