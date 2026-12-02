@@ -35,7 +35,8 @@ await rewrite("index.html", [
   ['src="/js/pages/auth.js?v=refactor-auth-1"', 'src="js/pages/auth.js?v=refactor-auth-1"'],
   ['src="/js/pages/home.js?v=refactor-home-1"', 'src="js/pages/home.js?v=refactor-home-1"'],
   ['src="/js/pages/rooms-ui.js?v=refactor-rooms-ui-1"', 'src="js/pages/rooms-ui.js?v=refactor-rooms-ui-1"'],
-  ['src="/js/app.js?v=refactor-pages-1"', 'src="js/app.js?v=refactor-pages-1"'],
+  ['src="/js/pages/game.js?v=refactor-game-1"', 'src="js/pages/game.js?v=refactor-game-1"'],
+  ['src="/js/app.js?v=refactor-game-1"', 'src="js/app.js?v=refactor-pages-1"'],
 ]);
 await rewrite("styles.css", [
   ['url("/assets/lunaris-background.jpg")', 'url("assets/lunaris-background.jpg")'],
