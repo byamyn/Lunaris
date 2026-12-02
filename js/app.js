@@ -8,7 +8,7 @@ let remote=false;
 let running=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false,profileAvatar="";
-let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
+let HOST=true,ROST=[],scr="boot",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
 const isH=id=>!String(id).startsWith("bot_");
@@ -49,7 +49,7 @@ function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&
 function rs(){sheet="";lastVN="";pph="";chat=[];wc=[];dc=[];heat={};talked=-1;pick=null;ballots={};voteNote=null;notes=[];suspects=new Set();seerSus=null;prevDead=new Set();lastPh=null;rec=false;fresh=[];skip=new Set()}
 const clean=s=>String(s||"").replace(/[<>&"']/g,"").trim().slice(0,14);
 const authController=window.LunarisAuthController.create({
- $,clean,render,getAuthMode:()=>authMode,setAuthMode:value=>{authMode=value},
+ $,clean,render:()=>render(),getAuthMode:()=>authMode,setAuthMode:value=>{authMode=value},
  setAuthBusy:value=>{authBusy=value},setAuthMessage:value=>{authMessage=value},
  getRemote:()=>remote,setRemote:value=>{remote=value},setGame:value=>{G=value},
  setRoster:value=>{ROST=value},setHost:value=>{HOST=value},setSettings:value=>{settings=value},
@@ -82,6 +82,7 @@ function act(a){if(remote){void window.LunarisRooms.request("action",{action:a})
 /* ───── views ───── */
 function home(){
   const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
+  if(scr==="boot")return '<div class="boot-screen" role="status" aria-label="جارٍ التحقق من الجلسة"><span></span></div>';
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
   if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv:stats.readSummary,esc,profileAvatar,myName,err});
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
