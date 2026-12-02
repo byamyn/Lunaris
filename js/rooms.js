@@ -62,6 +62,16 @@ async function getCurrentProfile(){
  if(profileError)throw profileError;
  return {user:current,profile};
 }
+async function listAssets(category){
+ await setupClient();
+ if(category!=="avatar"&&category!=="cover")throw new Error("invalid_asset_category");
+ const {data,error}=await client.from("asset_catalog")
+  .select("id,category,asset_key,storage_path,title,display_order")
+  .eq("category",category).eq("is_active",true)
+  .order("display_order").order("created_at",{ascending:false});
+ if(error)throw error;
+ return (data||[]).map(item=>({...item,imageUrl:client.storage.from("lunaris-assets").getPublicUrl(item.storage_path).data.publicUrl}));
+}
 async function signUp(email,password,displayName){
  await setupClient();
  const {data:sessionData}=await client.auth.getSession();
@@ -102,5 +112,5 @@ async function resetPassword(email){
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)throw error;
 }
-window.LunarisRooms={init,request,getCurrentProfile,signUp,signIn,signOut,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
+window.LunarisRooms={init,request,getCurrentProfile,listAssets,signUp,signIn,signOut,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
 })();
