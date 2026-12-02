@@ -24,8 +24,8 @@ async function rewrite(path, replacements) {
 
 // GitHub Pages serves this repository below /Lunaris/, so use document-relative assets.
 await rewrite("index.html", [
-  ['href="/styles.css?v=background-visibility-1"', 'href="styles.css?v=background-visibility-1"'],
-  ['href="/premium.css?v=css-cleanup-2"', 'href="premium.css?v=css-cleanup-2"'],
+  ['href="styles.css?v=css-unused-cleanup-3"', 'href="styles.css?v=background-visibility-1"'],
+  ['href="premium.css?v=css-unused-cleanup-3"', 'href="premium.css?v=css-cleanup-2"'],
   ['src="/js/engine.js"', 'src="js/engine.js"'],
   ['src="/js/core/config.js?v=refactor-core-1"', 'src="js/core/config.js?v=refactor-core-1"'],
   ['src="/js/core/audio.js?v=refactor-core-1"', 'src="js/core/audio.js?v=refactor-core-1"'],
