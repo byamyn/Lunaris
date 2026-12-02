@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 function render(ctx){
-  const {G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN,wc,dc,wsave}=ctx;
+  const {G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN,wc,dc,wsave}=ctx;\n  const Chat=window.LunarisGameChat;
   const ok=(label,extra="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"} ${extra}>${label}</button>`;
   const fire='<div class="fire" aria-hidden="true"><i class="glow"></i><i class="lg a"></i><i class="lg b"></i><i class="fl f1"></i><i class="fl f2"></i><i class="fl f3"></i></div>';
   function nightH(v){
@@ -10,7 +10,7 @@ function render(ctx){
     if(p.done)return`<div class="card sleep"><div class="moon">✨</div><h2>تم اختيارك</h2></div>`;
     if(p.kind==="guard")return`<div class="card"><h2>من تحميه الليلة؟</h2><p class="mute sm">اضغط على جذع من تحميه. يمكنك حماية نفسك، لكن ليس من حميتَه البارحة.</p>${ok("تأكيد الحماية")}<button class="btn" data-a="pass">لا أحمي أحداً</button></div>`;
     if(p.kind==="seer")return`<div class="card"><h2>من تريد كشف فريقه؟</h2><p class="mute sm">اضغط على جذع اللاعب.</p>${ok("اكشف")}<button class="btn" data-a="pass">تمرير</button></div>`;
-    if(p.kind==="wolves")return`<div class="card"><h2>اختر ضحية الذئاب</h2><p class="mute sm">اضغط على جذع الضحية، وزميلك الذئب سيوافقك. ${v.players.filter(x=>x.role==="wolf"&&x.id!==ME).map(x=>"زميلك: "+esc(x.name)).join("، ")}</p></div>${wchatH(v)}`;
+    if(p.kind==="wolves")return`<div class="card"><h2>اختر ضحية الذئاب</h2><p class="mute sm">اضغط على جذع الضحية، وزميلك الذئب سيوافقك. ${v.players.filter(x=>x.role==="wolf"&&x.id!==ME).map(x=>"زميلك: "+esc(x.name)).join("، ")}</p></div>${Chat.renderWolfChat(v,remote,wc,esc)}`;
     if(p.kind==="witch")return`<div class="card"><h2>قرار الساحرة</h2><p>${p.victim?`ضحية الذئاب الليلة: <b>${nm(p.victim)}</b>`:"لم يختر الذئاب ضحية."}</p>
       ${p.canSave?`<button class="btn" data-a="wsave" style="${ctx.wsave?"border-color:var(--ok)":""}">${ctx.wsave?"✔ سأنقذها":"استعمل جرعة الإنقاذ"}</button>`:'<p class="mute sm">جرعة الإنقاذ غير متاحة.</p>'}
       ${p.canPoison?`<h3 style="margin-top:12px">جرعة السم (اختياري)</h3><p class="mute sm">اضغط على جذع من تريد تسميمه.</p>`:'<p class="mute sm">جرعة السم مستعملة.</p>'}<button class="btn go" data-a="witch">${ctx.wsave||pick?"تأكيد":"لا أفعل شيئاً"}</button></div>`;
@@ -20,13 +20,6 @@ function render(ctx){
     const i=v.log.map(e=>e.kind).lastIndexOf("dawn"),ls=i<0?[]:v.log.slice(i).filter(e=>["dawn","death","hunter_skipped"].includes(e.kind));
     return`<div class="card dawn"><div class="moon">🌅</div>${ls.map(e=>`<p><b>${line(v,e)}</b></p>`).join("")}</div>`;
   }
-  function chatH(talk){
-    return`<div class="card"><h3>نقاش القرية</h3><div class="msgs" id="m">${chat.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t)}</div>`).join("")||'<span class="mute sm">لا كلام بعد.</span>'}</div>
-    ${talk?`<form class="row" id="f" style="margin-top:8px"><input type="text" maxlength="120" placeholder="اتهم أو دافع…" aria-label="رسالتك"><button class="btn">إرسال</button></form>`:""}</div>`;
-  }
-  const cbox=(arr,id,placeholder)=>`<div class="msgs">${arr.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t)}</div>`).join("")||'<span class="mute sm">لا رسائل بعد.</span>'}</div><form class="row" id="${id}" style="margin-top:8px"><input type="text" maxlength="120" placeholder="${placeholder}" aria-label="${placeholder}"><button class="btn">إرسال</button></form>`;
-  const wchatH=v=>(remote&&v?.me?.role==="wolf"&&v.me.alive)?`<div class="card"><h3>همس الذئاب 🐺</h3>${cbox(wc,"wf","تشاوروا سراً…")}</div>`:"";
-  const dchatH=v=>remote&&!v.me.alive&&v.phase!=="GAME_OVER"?`<div class="card"><h3>دردشة الأموات</h3><p class="mute sm">لا يراها الأحياء.</p>${cbox(dc,"df","اكتب للأموات…")}</div>`:"";
   function seatMode(v){
     const p=v.prompt;if(!p)return null;
     if(v.phase==="NIGHT"){
@@ -70,16 +63,16 @@ function render(ctx){
     const v=pr(),me=v.me,ph=v.phase;let b="";
     if(ph==="GAME_OVER")b=`<div class="card dawn"><div class="moon">${v.winner==="village"?"🏆":"🐺"}</div><h1>فاز ${v.winner==="wolves"?"الذئاب":"القرويون"}!</h1><p style="font-weight:800;color:var(--ember-hi)">${(v.me.role==="wolf")===(v.winner==="wolves")?"فزتَ 🎉":"خسرتَ هذه الجولة"} · دورك: ${ROLE[v.me.role]}</p><ul class="pl" style="margin-top:10px">${v.players.map(p=>`<li><b>${esc(p.name)}</b><span class="tag ${p.role==="wolf"?"w":""}">${ROLE[p.role]}</span></li>`).join("")}</ul><details open style="margin-top:10px"><summary>كيف سارت الليالي</summary><ul class="log">${v.log.map(e=>line(v,e)).filter(Boolean).map(l=>`<li>${l}</li>`).join("")}</ul></details><button class="btn go" data-a="again">العب مجدداً</button></div>`;
     else if(ph==="NIGHT")b=nightH(v);else if(ph==="DAWN")b=dawnH(v);
-    else if(ph==="DISCUSSION")b=chatH(v.me.alive)+`<button class="btn go" data-a="tovote" ${remote&&skip.has(ME)?"disabled":""}>${remote&&skip.has(ME)?"تم تسجيل طلبك":"ابدأ التصويت"}</button>`;
+    else if(ph==="DISCUSSION")b=Chat.renderChat(v.me.alive,chat,esc)+`<button class="btn go" data-a="tovote" ${remote&&skip.has(ME)?"disabled":""}>${remote&&skip.has(ME)?"تم تسجيل طلبك":"ابدأ التصويت"}</button>`;
     else if(ph==="VOTE"||ph==="REVOTE"){const p=v.prompt;b=p&&p.kind==="vote"?`<div class="card"><h2>${ph==="REVOTE"?"إعادة التصويت بين المتعادلين":"صوّت لمن تشك فيه"}</h2><p class="mute sm">اضغط على جذع من تشك فيه، ومرة ثانية للتراجع.</p><button class="btn" data-a="abstain">امتناع</button></div>`:`<div class="card"><h2>القرية تصوّت…</h2></div>`;}
     else if(ph==="HUNTER_SHOT"){const p=v.prompt;b=p&&p.kind==="hunter"?`<div class="card"><h2>أطلق رصاصتك الأخيرة</h2><p class="mute sm">اضغط على جذع هدفك.</p>${ok("أطلق")}</div>`:`<div class="card sleep"><h2>الصياد يختار هدفه الأخير…</h2></div>`;}
     const sc=v.seerChecks&&v.seerChecks.length?`<div class="card"><h3>ما كشفتَه</h3><ul class="log">${v.seerChecks.map(c=>`<li>الليلة ${c.night}: ${nm(c.target)} ← ${c.team==="wolves"?"ذئب":"قروي"}</li>`).join("")}</ul></div>`:"";
     const ls=[...v.log.map(e=>line(v,e)).filter(Boolean),...notes.map(n=>"تصويت: "+n)];
     const hint=hintOf(v),tabs=`<button class="tb" data-a="sh" data-t="log">📜 السجل${voteNote&&voteNote.length?" •":""}</button>`+(ph!=="DISCUSSION"&&chat.length?`<button class="tb" data-a="sh" data-t="chat">💬 النقاش</button>`:"")+(sc?`<button class="tb" data-a="sh" data-t="seer">✧ كشفتَه</button>`:"")+`<button class="tb" data-a="help">؟ القواعد</button>`;
     const vnH=voteNote&&voteNote.length?`<div class="card"><h3>نتيجة التصويت</h3><ul class="log">${voteNote.map(r=>`<li>${r}</li>`).join("")}</ul></div>`:"";
-    const body=sheet==="chat"?chatH(false):sheet==="seer"?sc:vnH+`<div class="card"><h3>سجل الأحداث (${ls.length})</h3><ul class="log">${ls.map(l=>`<li>${l}</li>`).join("")||'<li class="mute">لا أحداث بعد.</li>'}</ul></div>`;
+    const body=sheet==="chat"?Chat.renderChat(false,chat,esc):sheet==="seer"?sc:vnH+`<div class="card"><h3>سجل الأحداث (${ls.length})</h3><ul class="log">${ls.map(l=>`<li>${l}</li>`).join("")||'<li class="mute">لا أحداث بعد.</li>'}</ul></div>`;
     const shH=sheet?`<div class="bk" data-a="shx"></div><div class="sheet"><button class="link" data-a="shx" style="width:100%">إغلاق ✕</button>${body}</div>`:"";
-    let html=`<div class="gs"><div class="card" style="flex:none"><div class="bar"><strong>${{NIGHT:"الليلة "+v.night+" 🌙",DAWN:"الفجر 🌅",DISCUSSION:"النهار "+v.night+" ☀️",VOTE:"التصويت",REVOTE:"إعادة التصويت",HUNTER_SHOT:"رصاصة الصياد",GAME_OVER:"انتهت اللعبة"}[ph]}</strong><span id="tm" class="tag"></span><span class="tag ${me.role==="wolf"?"w":"g"}">${ROLE[me.role]}${me.alive?"":" · ميت"}</span></div></div><div class="hint">${hint}</div>${ph==="GAME_OVER"?"":`<div class="mid">${ring(v)}</div>`}<div class="act${ph==="GAME_OVER"?" full":""}">${b}${wchatH(v)}${dchatH(v)}</div><div class="tabs">${tabs}</div></div>${shH}`;
+    let html=`<div class="gs"><div class="card" style="flex:none"><div class="bar"><strong>${{NIGHT:"الليلة "+v.night+" 🌙",DAWN:"الفجر 🌅",DISCUSSION:"النهار "+v.night+" ☀️",VOTE:"التصويت",REVOTE:"إعادة التصويت",HUNTER_SHOT:"رصاصة الصياد",GAME_OVER:"انتهت اللعبة"}[ph]}</strong><span id="tm" class="tag"></span><span class="tag ${me.role==="wolf"?"w":"g"}">${ROLE[me.role]}${me.alive?"":" · ميت"}</span></div></div><div class="hint">${hint}</div>${ph==="GAME_OVER"?"":`<div class="mid">${ring(v)}</div>`}<div class="act${ph==="GAME_OVER"?" full":""}">${b}${Chat.renderWolfChat(v,remote,wc,esc)}${Chat.renderDeadChat(v,remote,dc,esc)}</div><div class="tabs">${tabs}</div></div>${shH}`;
     if(ph==="GAME_OVER"){
       const summary=[...v.log.map(e=>line(v,e)).filter(Boolean),...notes.map(x=>"تصويت: "+x)];
       html=html.replace('<div class="act full">','<div class="act full"><details class="card"><summary>📜 ملخص الليالي والتصويت</summary><ul class="log" style="max-height:30dvh">'+summary.map(l=>`<li>${l}</li>`).join("")+'</ul></details>');
