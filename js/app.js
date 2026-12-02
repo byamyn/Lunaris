@@ -151,7 +151,7 @@ function applyRemoteState(data){
  const next=data.view||null;
  if(next&&!G){rs();reveal=true;remoteStarted=true}
  if(next){G=next;scr="game"}else{G=null;scr="wait"}
- chat=(data.chat||[]).map(m=>({n:m.name,t:m.text}));
+ chat=(data.chat||[]).map(m=>({n:m.name,t:m.text}));wc=(data.wolfChat||[]).map(m=>({n:m.name,t:m.text}));dc=(data.deadChat||[]).map(m=>({n:m.name,t:m.text}));
  render();
 }
 async function remoteSettings(){
@@ -307,9 +307,9 @@ document.addEventListener("click",e=>{
     case"tovote":say=null;if(HOST)skip.add(ME);else if(RM)RM.emit("act",{type:"SKIP"});break;
   }
 });
-document.addEventListener("submit",e=>{const id=e.target.id;if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||(!RM&&!remote))return;if(remote){window.LunarisRooms.request("chat",{text:x}).catch(()=>{});i.value="";return}(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
+document.addEventListener("submit",e=>{const id=e.target.id;if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||(!RM&&!remote))return;if(remote){window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
 if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!G)return;
-  if(remote){window.LunarisRooms.request("chat",{text:x}).catch(()=>{});i.value="";return}
+  if(remote){window.LunarisRooms.request("chat",{text:x,channel:"public"}).catch(()=>{});i.value="";return}
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
 function syncSnd(){const b=$("#snd");if(b){b.textContent=mute?"🔇":"🔊";b.setAttribute("aria-label",mute?"تشغيل الصوت":"كتم الصوت")}}
 /* ===== Lunaris UI layer (engine untouched) ===== */
