@@ -185,12 +185,11 @@ function home(){
   if(scr==="hist"){let h=[];try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]")}catch{}
     return`<section class="hero"><div><h1>سجل المباريات</h1></div><div class="card">${h.length?`<ul class="pl">${h.map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute">لا مباريات بعد.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`}
   if(scr==="create"){const o=(arr,cur,f)=>arr.map(x=>`<option value="${x}"${x==cur?" selected":""}>${f?f(x):x}</option>`).join("");
-    return`<section class="hero"><div><h1>إعدادات الغرفة</h1></div><div class="card">${e}
+    return`<section class="hero"><div class="card">${e}
 <label for="cn">عدد اللاعبين (٦ إلى ١٨)</label><select id="cn">${o([6,7,8,9,10,11,12,13,14,15,16,17,18],cfg.n)}</select>
 <label for="cd">مدة النقاش</label><select id="cd">${o([60,120,180],cfg.d,x=>x+" ثانية")}</select>
 <label for="cv">مدة التصويت</label><select id="cv">${o([30,45,60],cfg.v,x=>x+" ثانية")}</select>
 <label for="cp">نوع التصويت</label><select id="cp">${o([0,1],cfg.pv,x=>x?"علني":"سري")}</select>
-<label for="cr">عند خروج لاعب</label><select id="cr">${o([1,0],cfg.rr,x=>x?"تُكشف هويته":"تبقى هويته مخفية")}</select>
 <label for="cf">إكمال النقص بالبوتات</label><select id="cf">${o([1,0],cfg.fill,x=>x?"نعم":"لا، لاعبون حقيقيون فقط")}</select>
 <label for="cb">ظهور الغرفة</label><select id="cb">${o([0,1],cfg.pub,x=>x?"عامة (تظهر في اختيار غرفة)":"خاصة (بالرمز فقط)")}</select>
 <button class="btn go" data-a="mk2">إنشاء الغرفة</button><button class="link" data-a="back">رجوع</button></div></section>`}
@@ -339,7 +338,7 @@ document.addEventListener("click",e=>{
     case"hist":scr="hist";render();break;
     case"back":scr="lobby";err="";render();break;
     case"mk":err="";scr="create";render();break;
-    case"mk2":{cfg={n:+$("#cn").value,d:+$("#cd").value,v:+$("#cv").value,pv:+$("#cp").value,rr:+$("#cr").value,fill:+$("#cf").value,pub:+$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];err="";connect(c,true);break}
+    case"mk2":{cfg={n:+$("#cn").value,d:+$("#cd").value,v:+$("#cv").value,pv:+$("#cp").value,rr:1,fill:+$("#cf").value,pub:+$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];err="";connect(c,true);break}
     case"join":{const field=$("#join-code");const c=(field?.value||"").trim().toLowerCase();if(!/^[a-z0-9]{4}$/i.test(c)){err="الرمز من ٤ أحرف أو أرقام";render();break}err="";connect(c,false);break}
     case"solo":HOST=true;ME="me";ROST=[{id:ME,name:myName}];cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1};scr="wait";err="";render();break;
     case"exit":leave();G=null;scr="lobby";err="";render();break;
