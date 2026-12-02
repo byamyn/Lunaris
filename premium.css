@@ -780,3 +780,5 @@ body[data-scr="lobby"] .hero.lob .logo p {
 @media (prefers-reduced-motion: reduce) {
   .lobby-code-sheet, .rail-medal { transition: none; }
 }
+
+body[data-scr="lobby"] .snd { left: 12px; right: auto; }
