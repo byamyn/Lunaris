@@ -328,7 +328,8 @@ document.addEventListener("click",e=>{
     case"auth-mode":authMode=authMode==="signin"?"signup":"signin";authMessage="";render();break;
     case"auth-forgot":forgotAuthPassword();break;
     case"rename":scr="login";err="";render();break;
-    case"play":err="";scr="play";render();break;\n    case"rooms":initLB();break;
+    case"play":err="";scr="play";render();break;
+    case"rooms":initLB();break;
     case"jr":if(t)connect(t,false);break;
     case"prof":err="";scr="prof";render();break;
     case"av":{const q=$("#n")||$("#pn"),tv=q?q.value:null;myAv=AV[+t]||myAv;try{localStorage.setItem("lg_av",myAv)}catch{}render();const z=$("#n")||$("#pn");if(z&&tv!=null)z.value=tv;break}
