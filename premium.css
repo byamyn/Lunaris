@@ -479,11 +479,6 @@ body[data-scr="login"] .auth-screen{
   min-height:calc(100svh - 48px - env(safe-area-inset-bottom));
   direction:rtl;
 }
-body[data-scr="login"] .auth-world,
-body[data-scr="login"] .auth-card-head,
-body[data-scr="login"] .auth-foot{
-  display:none !important;
-}
 body[data-scr="login"] .auth-card{
   display:block;
   box-sizing:border-box;
