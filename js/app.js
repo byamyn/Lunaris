@@ -205,27 +205,9 @@ function home(){
 </nav></section>`}
   if(scr==="play")return`<section class="hero"><div><h1>ابدأ اللعب</h1></div><div class="card play-options">${e}<button class="btn go" data-a="mk">فتح غرفة</button><div class="play-divider"><span>أو</span></div><label for="join-code">رمز الغرفة</label><div class="row"><input id="join-code" type="text" maxlength="4" minlength="4" inputmode="text" autocomplete="off" placeholder="أدخل الرمز" dir="ltr" style="text-align:center;letter-spacing:5px;text-transform:uppercase"><button class="btn" data-a="join" style="width:auto;margin:0">انضمام</button></div><div class="public-rooms">${playRoomsMarkup()}</div><button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
-  if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
-    const p=s.p||0,w=s.w||0;
-    return`<section class="hero"><div class="profile-heading">${profileAvatar?`<img class="profile-avatar" src="${esc(profileAvatar)}" alt="الصورة الشخصية">`:""}<h1>${esc(myName)}</h1></div><div class="card">${e}<label for="pn">الاسم</label><input id="pn" maxlength="14" value="${esc(myName)}" autocomplete="off"><button class="btn go" data-a="psave">حفظ</button>
-<h3 style="margin-top:14px">إحصائياتك (على هذا الجهاز)</h3><ul class="pl"><li><b>المباريات</b><span class="tag">${p}</span></li><li><b>الانتصارات</b><span class="tag g">${w}</span></li><li><b>نسبة الفوز</b><span class="tag">${p?Math.round(w*100/p)+"٪":"—"}</span></li></ul>
-<h3 style="margin-top:12px">آخر المباريات</h3>${h.length?`<ul class="pl">${h.slice(0,8).map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute sm">لا مباريات بعد.</p>'}<button class="btn" type="button" data-a="hist">سجل المباريات الكامل</button><button class="link" data-a="back">رجوع</button></div></section>`}
-  if(scr==="vault"){const isAvatar=vaultTab==="avatars";const label=isAvatar?"الافتارات":"الأغلفة";const content=vaultLoading?`<div class="vault-state" role="status">جارٍ تحميل ${label}…</div>`:vaultError?`<div class="vault-state vault-error" role="alert">${esc(vaultError)}</div>`:vaultAssets.length?`<div class="vault-assets" role="tabpanel" aria-label="${label}">${vaultAssets.map(item=>`<article class="vault-asset"><img src="${esc(item.imageUrl)}" alt="${esc(item.title||item.asset_key)}" loading="lazy"><strong>${esc(item.title||item.asset_key)}</strong></article>`).join("")}</div>`:`<section class="vault-empty" role="tabpanel" aria-label="${label}">
-        <div class="vault-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4-4 3 3 3-4 6 6M8 9h.01"/></svg></div>
-        <h2>${isAvatar?"لا توجد افتارات متاحة حالياً":"لا توجد أغلفة متاحة حالياً"}</h2>
-        <p>${isAvatar?"ستظهر هنا صور الافتارات التي يمكن للاعب اختيارها.":"ستظهر هنا صور الأغلفة التي يمكن للاعب اختيارها."}</p>
-      </section>`;return`<section class="hero vault-screen">
-    <div class="vault-heading"><h1>الخزنة</h1></div>
-    <div class="card vault-card">
-      <div class="vault-tabs" role="tablist" aria-label="محتويات الخزنة">
-        <button type="button" role="tab" data-a="vault-tab" data-t="avatars" aria-selected="${isAvatar}">الافتارات</button>
-        <button type="button" role="tab" data-a="vault-tab" data-t="covers" aria-selected="${!isAvatar}">الأغلفة</button>
-      </div>
-      ${content}
-      <button class="link vault-back" type="button" data-a="back">رجوع</button>
-    </div>
-  </section>`}
-  if(scr==="hist"){let h=[];try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]")}catch{}
+  if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,err});
+   if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets});
+   if(scr==="hist"){let h=[];try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]")}catch{}
     return`<section class="hero"><div><h1>سجل المباريات</h1></div><div class="card">${h.length?`<ul class="pl">${h.map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute">لا مباريات بعد.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`}
   if(scr==="create"){const o=(arr,cur,f)=>arr.map(x=>`<option value="${x}"${x==cur?" selected":""}>${f?f(x):x}</option>`).join("");
     return`<section class="hero"><div class="card">${e}
