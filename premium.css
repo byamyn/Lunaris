@@ -801,16 +801,6 @@ body[data-scr="lobby"] .lobby-settings svg{
   stroke-linejoin:round;
 }
 
-/* Sound control sits below settings, without covering the settings button */
-.snd{
-  top:calc(10px + 42px + 8px + env(safe-area-inset-top));
-  right:12px;
-  left:auto;
-  z-index:7;
-  width:42px;
-  height:42px;
-  border-radius:10px;
-}
 
 /* Vertical navigation dock on the right */
 body[data-scr="lobby"] .dock{
@@ -857,4 +847,64 @@ body[data-scr="lobby"] .lobby-play{
   margin:auto auto 0;
   padding:12px 16px;
   font-size:1rem;
+}
+
+
+/* ===== Lobby refinement: SVG navigation and player progress ===== */
+body[data-scr="lobby"] .dock button i{
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  color:#d9b97a;
+}
+body[data-scr="lobby"] .dock button i svg,
+.settings-panel .settings-action svg{
+  display:block;
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.65;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+body[data-scr="lobby"] .dock button{
+  min-width:56px;
+  min-height:56px;
+  color:#d2c7b6;
+  transition:border-color .16s ease, box-shadow .16s ease, background .16s ease, transform .12s ease;
+}
+body[data-scr="lobby"] .dock button:active,
+body[data-scr="lobby"] .dock button:focus-visible{
+  border-color:#d9b97a;
+  color:#f0d7a5;
+  background:linear-gradient(180deg,rgba(74,58,35,.82),rgba(24,20,16,.94));
+  box-shadow:0 0 0 1px rgba(217,185,122,.28),0 0 16px rgba(217,185,122,.2);
+}
+body[data-scr="lobby"] .dock button:active{transform:scale(.96)}
+body[data-scr="lobby"] .lobby-top .hn small{
+  display:block;
+  width:max-content;
+  max-width:100%;
+}
+body[data-scr="lobby"] .lobby-top .hn small::after{
+  content:"";
+  display:block;
+  width:100%;
+  height:2px;
+  margin-top:4px;
+  border-radius:2px;
+  background:linear-gradient(to left,#d9b97a var(--xp,0%),rgba(255,255,255,.12) 0);
+}
+.settings-panel .settings-action{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.settings-panel .settings-action svg{color:#d9b97a;flex:none}
+.settings-panel .settings-sound[aria-pressed="true"]{border-color:#d9b97a}
+@media(prefers-reduced-motion:reduce){
+  body[data-scr="lobby"] .dock button{transition:none}
 }
