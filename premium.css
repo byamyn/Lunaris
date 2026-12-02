@@ -1601,3 +1601,34 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){
   body[data-scr="lobby"] .dock button{transition:none}
 }
+
+
+/* Center the main lobby menu in the viewport on every screen size. */
+body[data-scr="lobby"] .dock{
+  top:50%;
+  right:auto;
+  bottom:auto;
+  left:50%;
+  width:clamp(280px,30vw,390px);
+  transform:translate(-50%,-50%);
+}
+@media(max-width:700px){
+  body[data-scr="lobby"] .dock{
+    top:50%;
+    left:50%;
+    right:auto;
+    bottom:auto;
+    width:min(82vw,300px);
+    transform:translate(-50%,-50%);
+  }
+}
+@media(max-width:380px){
+  body[data-scr="lobby"] .dock{
+    top:50%;
+    left:50%;
+    right:auto;
+    bottom:auto;
+    width:min(84vw,270px);
+    transform:translate(-50%,-50%);
+  }
+}
