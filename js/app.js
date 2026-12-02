@@ -300,7 +300,7 @@ async function submitAuth(){
   const confirm=String($("#auth-confirm")?.value||"");
   const signup=authMode==="signup";
   authMessage="";
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){authMessage="أدخل بريداً إلكترونياً صحيحاً.";render();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMessage="أدخل بريداً إلكترونياً صحيحاً.";render();return}
   if(password.length<8){authMessage="كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.";render();return}
   if(signup&&!name){authMessage="اكتب اسم اللاعب الذي سيظهر داخل اللعبة.";render();return}
   if(signup&&password!==confirm){authMessage="كلمتا المرور غير متطابقتين.";render();return}
