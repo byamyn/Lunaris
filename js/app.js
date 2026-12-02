@@ -151,10 +151,10 @@ document.addEventListener("click",e=>{
     case"tovote":say=null;if(remote){window.LunarisRooms.request("skip").catch(e=>{err="تعذر تقديم التصويت";render()});break}if(HOST)skip.add(ME);break;
   }
 });
-document.addEventListener("submit",e=>{const id=e.target.id;if(id==="auth-form"){e.preventDefault();if(!authBusy)authController.submit();return}if(id==="wf"||id==="df"){e.preventDefault();if(!remote)return;const i=e.target.querySelector("input"),x=i.value.trim();if(!x)return;window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}
-if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!G)return;
-  if(remote){window.LunarisRooms.request("chat",{text:x,channel:"public"}).catch(()=>{});i.value="";return}
-  post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
+window.LunarisFormEvents.bind({
+ getAuthBusy:()=>authBusy,authController,getRemote:()=>remote,getGame:()=>G,
+ getName:()=>myName,getHost:()=>HOST,post,hear,render
+});
 /* ===== Lunaris UI layer (engine untouched) ===== */
 
 
