@@ -144,6 +144,12 @@ function home(){
   const e=err?`<p class="mute sm" style="color:var(--blood)">${esc(err)}</p>`:"";
   if(scr==="login"){const signup=authMode==="signup";return`<section class="auth-screen">
   <div class="auth-card">
+    <header class="auth-brand" aria-label="Lunaris">
+      <span class="auth-brand-mark" aria-hidden="true"></span>
+      <div class="auth-wordmark">LUNARIS</div>
+      <div class="auth-tagline">THE NIGHT IS WATCHING</div>
+    </header>
+    <div class="auth-heading"><h1>${signup?"إنشاء حساب":"تسجيل الدخول"}</h1><span>${signup?"انضم إلى ساحة اللعب":"عد إلى ساحة اللعب"}</span></div>
     <form id="auth-form" class="auth-form" novalidate>
       ${signup?`<label for="auth-name">اسم اللاعب</label><input id="auth-name" name="name" type="text" maxlength="14" autocomplete="nickname" placeholder="الاسم الذي سيظهر للاعبين" required>`: ""}
       <label for="auth-email">البريد الإلكتروني</label>
