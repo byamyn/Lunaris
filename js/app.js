@@ -62,7 +62,7 @@ async function botTalk(){
     else if(b.role==="wolf"&&G.night>=2&&Math.random()<.15){const t=rnd(others.filter(p=>p.role!=="wolf"));text=`أنا العرّافة، وكشفتُ أن ${t.name} ذئب!`;accuse(t.id,2)}
     else if(Math.random()<.68){const pool=b.role==="wolf"?others.filter(p=>p.role!=="wolf"):others,t=rnd(pool.length?pool:others);text=rnd([`أشعر أن ${t.name} يخفي شيئاً.`,`${t.name} هادئ أكثر من اللازم!`,`لا أثق بـ${t.name}، تصرفاته غريبة.`,`أصوّت ضد ${t.name} اليوم.`]);accuse(t.id)}
     else text=rnd(["أنا قروي بريء، صدقوني.","لا تتسرّعوا، فكّروا جيداً قبل التصويت.","الذئاب تحب الفوضى، لنرتب أفكارنا."]);
-    post(b.name,text);say=b.id;tone(520,.06);render()
+    post(b.name,text);say=b.id;sfx.tap();render()
   }
 }
 async function botReply(x,who){
