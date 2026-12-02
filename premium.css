@@ -453,3 +453,127 @@ summary { color: #d5c3a5; cursor: pointer; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ===== The Last Moon — cinematic login screen ===== */
+body[data-scr="login"] #bg {
+  filter: saturate(.22) brightness(.24) contrast(1.16);
+  transform: scale(1.045);
+}
+body[data-scr="login"] #shade {
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(170, 158, 137, .13), transparent 34%),
+    linear-gradient(180deg, rgba(4, 5, 9, .08) 0%, rgba(5, 6, 10, .22) 34%, rgba(5, 6, 10, .88) 72%, #07080c 100%);
+}
+body[data-scr="login"] #app {
+  max-width: 620px;
+  padding: 0 22px calc(26px + env(safe-area-inset-bottom));
+}
+body[data-scr="login"] .hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 0;
+  padding: clamp(250px, 43svh, 390px) 0 clamp(22px, 5svh, 46px);
+  text-align: center;
+}
+body[data-scr="login"] .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: clamp(88px, 14svh, 138px);
+  left: 50%;
+  width: clamp(118px, 34vw, 164px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(244, 237, 218, .98), rgba(207, 198, 177, .94) 42%, rgba(143, 137, 125, .9) 69%, rgba(74, 73, 72, .88) 100%);
+  box-shadow:
+    0 0 24px 5px rgba(198, 187, 161, .12),
+    0 0 90px 24px rgba(178, 166, 139, .12),
+    0 0 190px 55px rgba(111, 110, 106, .08);
+  opacity: .82;
+}
+body[data-scr="login"] .hero > div:first-child {
+  margin: 0 0 22px;
+}
+body[data-scr="login"] .hero > div:first-child::before {
+  content: "THE LAST MOON";
+  display: block;
+  margin-bottom: 12px;
+  color: rgba(211, 194, 163, .72);
+  font: 500 .66rem/1.4 "Cinzel", Georgia, serif;
+  letter-spacing: .28em;
+}
+body[data-scr="login"] .hero h1 {
+  margin: 0;
+  color: #e8ddc8;
+  font: 600 clamp(2.8rem, 12vw, 4.25rem)/1.04 "Cinzel", Georgia, serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, .85);
+}
+body[data-scr="login"] .hero p {
+  max-width: 28rem;
+  margin: 13px auto 0;
+  color: #c1b7a5;
+  font-size: .94rem;
+  letter-spacing: .015em;
+  text-shadow: 0 2px 12px #000;
+}
+body[data-scr="login"] .hero .card {
+  position: relative;
+  margin: 0;
+  padding: 18px clamp(17px, 5vw, 25px) 16px;
+  border: 1px solid rgba(190, 164, 124, .27);
+  border-radius: 8px;
+  background: linear-gradient(155deg, rgba(15, 16, 20, .94), rgba(7, 8, 12, .97));
+  box-shadow: 0 22px 65px rgba(0, 0, 0, .52), inset 0 1px rgba(255, 255, 255, .025);
+  backdrop-filter: blur(18px);
+}
+body[data-scr="login"] .hero label {
+  margin: 0 0 7px;
+  color: #d1c5b1;
+  text-align: right;
+  font-size: .84rem;
+}
+body[data-scr="login"] .hero input[type="text"] {
+  min-height: 52px;
+  border-color: rgba(190, 164, 124, .3);
+  border-radius: 5px;
+  background: rgba(3, 4, 7, .72);
+}
+body[data-scr="login"] .hero .btn.go {
+  min-height: 54px;
+  margin-top: 15px;
+  border-radius: 5px;
+  font-size: 1rem;
+  letter-spacing: .02em;
+}
+body[data-scr="login"] .hero .link {
+  min-height: 40px;
+  margin-top: 8px;
+  color: #b9aa91;
+  font-size: .82rem;
+}
+body[data-scr="login"] .hero .card > .mute {
+  color: #8f887d;
+}
+@media (max-height: 700px) {
+  body[data-scr="login"] .hero {
+    padding-top: 220px;
+    padding-bottom: 18px;
+  }
+  body[data-scr="login"] .hero::before {
+    top: 66px;
+    width: 108px;
+  }
+  body[data-scr="login"] .hero > div:first-child { margin-bottom: 14px; }
+  body[data-scr="login"] .hero p { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-scr="login"] #bg { transform: none; }
+}
