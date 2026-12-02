@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const { createGame, applyAction, viewFor } = window.LunarisEngine;
+const { createGame, applyAction, viewFor, canGuardTarget } = window.LunarisEngine;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ROLE={wolf:"ذئب",villager:"قروي",seer:"عرّافة",witch:"ساحرة",hunter:"صياد",guard:"حارس"};
 const DESC={wolf:"اخطف ضحية كل ليلة مع زميلك، واخدع القرية نهاراً. تفوز بتساوي العدد.",villager:"لا قوة لك إلا عقلك. ناقش وصوّت لإعدام الذئاب.",seer:"تكشف فريق لاعب كل ليلة: قروي أم ذئب.",witch:"جرعة إنقاذ وجرعة سم، مرة واحدة لكل منهما. تعرفين الضحية قبل الفجر.",hunter:"إذا متّ بأي طريقة تطلق رصاصة أخيرة.",guard:"تحمي لاعباً كل ليلة (حتى نفسك) من الذئاب فقط، وليس نفس الشخص ليلتين متتاليتين."};
@@ -134,7 +134,7 @@ async function ensureRemote(){
  if(remote&&window.LunarisRooms?.ready)return;
  await window.LunarisRooms.init(data=>{applyRemoteState(data)},connected=>{net=!connected;render()});
  ME=window.LunarisRooms.user.id;
- if(!remote){remote=true;try{const resumed=await window.LunarisRooms.request("resume");code=resumed.code||code;remoteStarted=true;}catch{remote=false}}
+ if(!remote){remote=true;try{const resumed=await window.LunarisRooms.request("resume");code=resumed.code||code;remoteStarted=true;scr="wait";}catch{remote=false}}
 }
 async function connect(c,host){
  try{await ensureRemote();if(remote){render();return}remote=true;remoteStarted=false;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
@@ -296,7 +296,7 @@ document.addEventListener("click",e=>{
     case"rok":reveal=false;render();loop();break;
     case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}syncSnd();break;
     case"help":help=true;render();break;case"hclose":help=false;render();break;
-    case"again":G=null;if(HOST)bl(true);scr=RM?"wait":"lobby";render();break;
+    case"again":if(remote){leave();G=null;scr="lobby";err="";render();break}G=null;if(HOST)bl(true);scr=RM?"wait":"lobby";render();break;
     case"pick":pick=pick===t?null:t;render();break;
     case"confirm":{const k=pr().prompt.kind,ty={guard:"GUARD",seer:"SEER",hunter:"HUNTER_SHOOT"}[k];if(pick&&ty)act({type:ty,actor:ME,target:pick});break}
     case"pass":act({type:pr().prompt.kind==="guard"?"GUARD":"SEER",actor:ME,target:null});break;
