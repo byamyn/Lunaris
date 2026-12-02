@@ -100,7 +100,7 @@ async function loop(){
 function bc(){if(remote||!HOST||!RM||bct||!G)return;bct=setTimeout(()=>{bct=0;if(!G)return;const g={...G,log:G.log.slice(-12)},d={G:g,vn:voteNote,nt:notes.slice(-6)};while(JSON.stringify(d).length>3600&&g.log.length>3)g.log=g.log.slice(2);RM.emit("st",d)},60)}
 function bl(back){if(remote){void remoteSettings();return}RM&&RM.emit("lobby",{r:ROST,c:cfg,back:!!back});adv()}
 function adv(){if(remote)return;try{if(LB&&HOST&&RM&&cfg.pub)LB.presence({rm:{c:code,h:myName,n:ROST.length,cap:cfg.n,s:G?1:0}})}catch{}}
-async function initLB(){err="";rooms=[];scr="rooms";render();try{await ensureRemote();const r=await window.LunarisRooms.request("list");rooms=(r.rooms||[]).map(x=>({c:x.code,h:x.hostName,n:x.playerCount,cap:x.maxPlayers}));render()}catch(e){err=e.message==="anonymous_auth_disabled"?"فعّل تسجيل الدخول المجهول في Supabase حتى يتمكن اللاعبون من دخول الغرف.":"تعذّر تحميل الغرف العامة";render()}}
+async function initLB(){err="";rooms=[];scr="rooms";render();try{await ensureRemote();if(remote){render();return}const r=await window.LunarisRooms.request("list");rooms=(r.rooms||[]).map(x=>({c:x.code,h:x.hostName,n:x.playerCount,cap:x.maxPlayers}));render()}catch(e){err=e.message==="anonymous_auth_disabled"?"فعّل تسجيل الدخول المجهول في Supabase حتى يتمكن اللاعبون من دخول الغرف.":"تعذّر تحميل الغرف العامة";render()}}
 const avRow=()=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">${AV.map((x,i)=>`<button class="avb${x===myAv?" on":""}" data-a="av" data-t="${i}" aria-label="صورة ${i+1}">${x}</button>`).join("")}</div>`;
 function post(n,x){chat.push({n,t:x});RM&&RM.emit("chat",{n,t:x})}
 function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botReply(x,n)}
@@ -134,9 +134,10 @@ async function ensureRemote(){
  if(remote&&window.LunarisRooms?.ready)return;
  await window.LunarisRooms.init(data=>{applyRemoteState(data)},connected=>{net=!connected;render()});
  ME=window.LunarisRooms.user.id;
+ if(!remote){remote=true;try{const resumed=await window.LunarisRooms.request("resume");code=resumed.code||code;remoteStarted=true;}catch{remote=false}}
 }
 async function connect(c,host){
- try{await ensureRemote();remote=true;remoteStarted=false;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
+ try{await ensureRemote();if(remote){render();return}remote=true;remoteStarted=false;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
   const event=host?"create":"join";
   const payload=host?{name:myName,avatar:myAv,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub}:{code:c,name:myName,avatar:myAv};
   const result=await window.LunarisRooms.request(event,payload);code=result.code||c;
