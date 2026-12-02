@@ -1450,7 +1450,7 @@ body[data-scr="lobby"] .dock{
   flex-direction:column;
   align-items:stretch;
   gap:12px;
-  width:clamp(300px,27vw,390px);
+  width:clamp(280px,30vw,390px);
   padding:0;
   border:0;
   border-radius:0;
@@ -1543,7 +1543,7 @@ body[data-scr="lobby"] .dock button:focus-visible{
 body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
 @media(min-width:1100px){
   body[data-scr="lobby"] .dock{
-    width:clamp(350px,29vw,430px);
+    width:clamp(280px,30vw,390px);
     gap:14px;
   }
   body[data-scr="lobby"] .dock button{min-height:78px;padding:13px 18px;font-size:1.06rem;gap:17px}
