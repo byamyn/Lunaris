@@ -5,7 +5,9 @@ Lunaris is a mobile-first Arabic RTL Werewolf game.
 ## Active application
 
 - `index.html`, `styles.css`, `premium.css`: the single web interface and its visual overrides.
-- `js/engine.js`: game rules and player-safe projections.
+- `js/engine.js`: game rules and player-safe projections for the browser.
+- `supabase/functions/lunaris-game/engine.js`: identical server-side copy; Supabase Edge Functions must keep this local copy synchronized with the browser engine.
+- `assets/`: static media copied into Vercel's public output by `scripts/prepare-vercel-public.mjs`.
 - `js/app.js`: screens, rendering, local practice mode and interaction.
 - `js/rooms.js`: Supabase Auth, private Realtime state subscription and room requests.
 - `api/config.ts`: exposes only the public Supabase URL and publishable key.
