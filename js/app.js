@@ -99,8 +99,11 @@ async function loop(){
 function bc(){if(!HOST||!RM||bct||!G)return;bct=setTimeout(()=>{bct=0;if(!G)return;const g={...G,log:G.log.slice(-12)},d={G:g,vn:voteNote,nt:notes.slice(-6)};while(JSON.stringify(d).length>3600&&g.log.length>3)g.log=g.log.slice(2);RM.emit("st",d)},60)}
 function bl(back){RM&&RM.emit("lobby",{r:ROST,c:cfg,back:!!back});adv()}
 function adv(){try{if(LB&&HOST&&RM&&cfg.pub)LB.presence({rm:{c:code,h:myName,n:ROST.length,cap:cfg.n,s:G?1:0}})}catch{}}
-async function initLB(){err="";rooms=[];scr="rooms";render();if(!LB){LB=await claude.use("room")}if(!LB){err="قائمة الغرف غير متاحة: افتح اللعبة من حساب claude.ai";render();return}
-  if(!lbOn){lbOn=1;LB.onPeers(c=>{rooms=c.peers.filter(p=>!p.isMe&&p.presence&&p.presence.rm&&!p.presence.rm.s).map(p=>p.presence.rm);if(scr==="rooms")render()})}}
+async function initLB(){err="";rooms=[];scr="rooms";render();
+  if(!globalThis.claude||typeof globalThis.claude.use!=="function"){err="قائمة الغرف ستتاح بعد ربط خادم Lunaris؛ لا تعتمد هذه النسخة على Claude.";render();return}
+  try{if(!LB)LB=await globalThis.claude.use("room");if(!LB){err="خدمة الغرف غير متاحة حالياً";render();return}
+    if(!lbOn){lbOn=1;LB.onPeers(c=>{rooms=c.peers.filter(p=>!p.isMe&&p.presence&&p.presence.rm&&!p.presence.rm.s).map(p=>p.presence.rm);if(scr==="rooms")render()})}
+  }catch(e){console.error("Lunaris room discovery failed",e);err="تعذّر تحميل قائمة الغرف";render()}}
 const avRow=()=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">${AV.map((x,i)=>`<button class="avb${x===myAv?" on":""}" data-a="av" data-t="${i}" aria-label="صورة ${i+1}">${x}</button>`).join("")}</div>`;
 function post(n,x){chat.push({n,t:x});RM&&RM.emit("chat",{n,t:x})}
 function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botReply(x,n)}
@@ -131,12 +134,11 @@ function wire(){
     else{ROST=ROST.filter(r=>r.id!==p.peer);bl();render()}}})
 }
 async function connect(c,host){
-  if(!globalThis.claude||typeof globalThis.claude.use!=="function"){err="الاتصال بالغرف يحتاج إلى ربط خادم Lunaris؛ هذه النسخة تعمل حالياً دون خدمة الغرف.";render();return}
-  const room=await globalThis.claude.use("room");
-  LB=room;if(!room){err="الغرف غير متاحة: افتح اللعبة من حساب claude.ai مسجّلاً الدخول";render();return}
-  try{RM=await room.join("lg-"+c)}catch(e){err="تعذّر الدخول إلى الغرفة";render();return}
-  HOST=host;code=c;ROST=[];joined=false;if(host)scr="wait";wire();render();await RM.emit("hello",{n:myName,a:myAv});
-  if(!host)setTimeout(()=>{if(!joined&&RM&&!HOST){err="لا توجد غرفة بهذا الرمز";leave();scr="lobby";render()}},4000)
+  if(!globalThis.claude||typeof globalThis.claude.use!=="function"){err="الاتصال بالغرف لم يُربط بعد بخادم Lunaris؛ لن تحتاج إلى Claude عند اكتمال الربط.";render();return}
+  try{const room=await globalThis.claude.use("room");LB=room;if(!room){err="خدمة الغرف غير متاحة حالياً";render();return}
+    RM=await room.join("lg-"+c);HOST=host;code=c;ROST=[];joined=false;if(host)scr="wait";wire();render();await RM.emit("hello",{n:myName,a:myAv});
+    if(!host)setTimeout(()=>{if(!joined&&RM&&!HOST){err="لا توجد غرفة بهذا الرمز";leave();scr="lobby";render()}},4000)
+  }catch(e){console.error("Lunaris room connection failed",e);RM=null;err="تعذّر الاتصال بالغرفة؛ تحقق من اتصالك وحاول مجدداً";render()}
 }
 function act(a){const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST){if(!dispatch(a))return;render();loop()}else if(RM)RM.emit("act",a)}
 
