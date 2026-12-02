@@ -38,6 +38,7 @@ await rewrite("index.html", [
   ['src="/js/pages/game-chat.js?v=refactor-game-chat-1"', 'src="js/pages/game-chat.js?v=refactor-game-chat-1"'],
   ['src="/js/pages/game.js?v=refactor-game-1"', 'src="js/pages/game.js?v=refactor-game-1"'],
   ['src="/js/core/bots.js?v=refactor-bots-1"', 'src="js/core/bots.js?v=refactor-bots-1"'],
+  ['src="/js/controllers/local-game-loop.js?v=refactor-local-loop-1"', 'src="js/controllers/local-game-loop.js?v=refactor-local-loop-1"'],
   ['src="/js/controllers/auth.js?v=refactor-auth-controller-1"', 'src="js/controllers/auth.js?v=refactor-auth-controller-1"'],
   ['src="/js/controllers/room-session.js?v=refactor-room-session-1"', 'src="js/controllers/room-session.js?v=refactor-room-session-1"'],
   ['src="/js/controllers/vault.js?v=refactor-vault-controller-1"', 'src="js/controllers/vault.js?v=refactor-vault-controller-1"'],

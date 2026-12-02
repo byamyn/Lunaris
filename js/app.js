@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&
 const { ROLE, DESC, NAMES, RI } = window.LunarisConfig;
 let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false;
-let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
+let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false,profileAvatar="";
 let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
@@ -32,30 +32,6 @@ const botAI=window.LunarisBots.create({
  rnd,sleep,accuse,post,setSay:value=>{say=value},tap:()=>sfx.tap(),render
 });
 
-function pend(){return pendN()>0}
-function pendN(){const ph=G.phase;return G.players.filter(p=>{if(!isH(p.id))return false;const pm=viewFor(G,p.id).prompt;if(!pm)return false;
-  if(ph==="NIGHT_WOLVES")return pm.kind==="wolves"&&!G.wolfVotes[p.id];
-  if(ph.startsWith("NIGHT_"))return pm.kind!=="sleep"&&!pm.done;
-  if(ph==="VOTE"||ph==="REVOTE")return pm.kind==="vote"&&!pm.done;
-  return ph==="HUNTER_SHOT"&&pm.kind==="hunter"}).length}
-const wait=async(ms,c)=>{const end=Date.now()+ms,ph=G.phase;while(G&&G.phase===ph&&Date.now()<end&&!c())await sleep(250)};
-const left=()=>Math.max(0,(G.deadline||0)-Date.now());
-async function loop(){
-  if(remote||running||!G||!HOST)return;running=true;
-  try{for(;;){
-    const ph=G.phase;
-    if(ph==="GAME_OVER"){render();break}
-    if(ph.startsWith("NIGHT_")){botAI.botNight();render();if(pend())await wait(left(),()=>!pend());else await sleep(800);if(G.phase!==ph)continue;if(!dispatch({type:"TIMEOUT"}))break;continue}
-    if(ph==="DAWN"){render();await sleep(Math.min(G.settings.dawnMs,4000));if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
-    if(ph==="DISCUSSION"){skip=new Set();render();if(talked!==G.night){talked=G.night;botAI.botTalk()}
-      await wait(left(),()=>G.players.filter(p=>p.alive&&isH(p.id)).every(p=>skip.has(p.id)));
-      if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
-    if(ph==="VOTE"||ph==="REVOTE"){for(const b of bots())if(G.phase===ph&&!G.done.includes(b.id))botAI.botVote(b);if(G.phase!==ph)continue;render();await wait(left(),()=>!pend());if(G.phase===ph&&!dispatch({type:"TIMEOUT"}))break;continue}
-    if(ph==="HUNTER_SHOT"){render();const h=G.hunterQueue[0];if(isH(h))await wait(left(),()=>false);else await sleep(1300);
-      if(G.phase===ph){if(isH(h))dispatch({type:"TIMEOUT"});else dispatch({type:"HUNTER_SHOOT",actor:h,target:rnd(aids().filter(id=>id!==h))})}continue}
-    break
-  }}finally{running=false}
-}
 async function refreshPlayRooms(){
  if(roomsLoading)return;
  roomsLoading=true;err='';rooms=[];render();
@@ -94,7 +70,12 @@ const vaultController=window.LunarisVaultController.create({
  setLoading:value=>{vaultLoading=value},setError:value=>{vaultError=value},
  setAssets:value=>{vaultAssets=value},render
 });
-function act(a){if(remote){void window.LunarisRooms.request("action",{action:a}).catch(e=>{err="تعذر تنفيذ الحركة: "+e.message;render()});pick=null;wsave=false;return}const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST&&dispatch(a)){render();loop()}}
+const gameLoop=window.LunarisLocalGameLoop.create({
+ getGame:()=>G,getRemote:()=>remote,getRunning:()=>running,setRunning:value=>{running=value},
+ getHost:()=>HOST,getSkip:()=>skip,setSkip:value=>{skip=value},getTalked:()=>talked,setTalked:value=>{talked=value},
+ isHuman:isH,viewFor,bots,aids,rnd,sleep,botAI,dispatch,render
+});
+function act(a){if(remote){void window.LunarisRooms.request("action",{action:a}).catch(e=>{err="تعذر تنفيذ الحركة: "+e.message;render()});pick=null;wsave=false;return}const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST&&dispatch(a)){render();gameLoop.loop()}}
 
 /* ───── views ───── */
 const line=(v,e)=>{switch(e.kind){
@@ -115,7 +96,7 @@ function home(){
     return`<section class="hero"><div><h1>سجل المباريات</h1></div><div class="card">${h.length?`<ul class="pl">${h.map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute">لا مباريات بعد.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`}
   return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
 }
-function game(){return window.LunarisGamePage.render({G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN,wc,dc,wsave})}
+function game(){return window.LunarisGamePage.render({G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,gameLoop.pendN,wc,dc,wsave})}
 function render(){
   if(G){const v0=pr();if(v0.phase!==pph){pph=v0.phase;sheet=""}const vn=JSON.stringify(voteNote||[]);if(vn!==lastVN){lastVN=vn;if(voteNote&&voteNote.length)sheet="log"}}
   if(G){const v=pr();
@@ -162,7 +143,7 @@ document.addEventListener("click",e=>{
       rs();scr="game";reveal=true;render();setTimeout(loop,500);break}
     case"sh":sheet=sheet===t?"":t;render();break;case"shx":sheet="";render();break;
     case"flip":el.classList.add("open");$("#rok").hidden=false;break;
-    case"rok":reveal=false;render();loop();break;
+    case"rok":reveal=false;render();gameLoop.loop();break;
     case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}render();break;
     case"help":help=true;render();break;case"hclose":help=false;render();break;
     case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":authController.logout();break;
