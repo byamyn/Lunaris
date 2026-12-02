@@ -4,7 +4,7 @@ Lunaris is a mobile-first Arabic RTL Werewolf game.
 
 ## Active application
 
-- `index.html`, `styles.css`: the single web interface.
+- `index.html`, `styles.css`, `premium.css`: the single web interface and its visual overrides.
 - `js/engine.js`: game rules and player-safe projections.
 - `js/app.js`: screens, rendering, local practice mode and interaction.
 - `js/rooms.js`: Supabase Auth, private Realtime state subscription and room requests.
