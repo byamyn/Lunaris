@@ -1440,12 +1440,12 @@ body[data-scr="lobby"] .hero.lob{
 }
 body[data-scr="lobby"] .dock{
   position:fixed;
-  top:auto;
+  top:50%;
   right:auto;
-  left:clamp(18px,5vw,64px);
-  bottom:calc(32px + env(safe-area-inset-bottom));
+  left:50%;
+  bottom:auto;
   z-index:5;
-  transform:none;
+  transform:translate(-50%,-50%);
   display:flex;
   flex-direction:column;
   align-items:stretch;
@@ -1545,7 +1545,6 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
   body[data-scr="lobby"] .dock{
     width:clamp(350px,29vw,430px);
     gap:14px;
-    bottom:calc(42px + env(safe-area-inset-bottom));
   }
   body[data-scr="lobby"] .dock button{min-height:78px;padding:13px 18px;font-size:1.06rem;gap:17px}
   body[data-scr="lobby"] .dock button i{flex-basis:52px;width:52px;height:52px}
@@ -1555,11 +1554,12 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
 }
 @media(max-width:700px){
   body[data-scr="lobby"] .dock{
+    top:50%;
     left:50%;
     right:auto;
-    bottom:calc(16px + env(safe-area-inset-bottom));
-    width:min(78vw,300px);
-    transform:translateX(-50%);
+    bottom:auto;
+    width:min(82vw,300px);
+    transform:translate(-50%,-50%);
     gap:8px;
   }
   body[data-scr="lobby"] .dock button{
@@ -1588,47 +1588,16 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
   }
 }
 @media(max-width:380px){
-  body[data-scr="lobby"] .dock{left:50%;right:auto;width:min(80vw,270px);transform:translateX(-50%);gap:7px}
+  body[data-scr="lobby"] .dock{top:50%;left:50%;right:auto;bottom:auto;width:min(84vw,270px);transform:translate(-50%,-50%);gap:7px}
   body[data-scr="lobby"] .dock button{min-height:52px;padding:6px 9px;font-size:.84rem;gap:8px}
   body[data-scr="lobby"] .dock .lobby-play{min-height:58px;font-size:.92rem}
 }
 @media(max-height:620px){
-  body[data-scr="lobby"] .dock{bottom:calc(8px + env(safe-area-inset-bottom));gap:5px}
+  body[data-scr="lobby"] .dock{bottom:auto;gap:5px}
   body[data-scr="lobby"] .dock button{min-height:46px;padding-block:5px}
   body[data-scr="lobby"] .dock button i{flex-basis:30px;width:30px;height:30px}
   body[data-scr="lobby"] .dock .lobby-play{min-height:50px}
 }
 @media(prefers-reduced-motion:reduce){
   body[data-scr="lobby"] .dock button{transition:none}
-}
-
-
-/* Center the main lobby menu in the viewport on every screen size. */
-body[data-scr="lobby"] .dock{
-  top:50%;
-  right:auto;
-  bottom:auto;
-  left:50%;
-  width:clamp(280px,30vw,390px);
-  transform:translate(-50%,-50%);
-}
-@media(max-width:700px){
-  body[data-scr="lobby"] .dock{
-    top:50%;
-    left:50%;
-    right:auto;
-    bottom:auto;
-    width:min(82vw,300px);
-    transform:translate(-50%,-50%);
-  }
-}
-@media(max-width:380px){
-  body[data-scr="lobby"] .dock{
-    top:50%;
-    left:50%;
-    right:auto;
-    bottom:auto;
-    width:min(84vw,270px);
-    transform:translate(-50%,-50%);
-  }
 }
