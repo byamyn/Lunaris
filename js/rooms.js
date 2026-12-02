@@ -24,7 +24,7 @@ async function init(stateCb,statusCb){
  await new Promise((resolve,reject)=>{
    channel.subscribe(status=>{
     if(status==="SUBSCRIBED"){ready=true;onStatus(true);resolve();}
-    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){ready=false;onStatus(false);if(!ready)reject(new Error("realtime_unavailable"));}
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){const wasReady=ready;ready=false;onStatus(false);if(!wasReady)reject(new Error("realtime_unavailable"));}
    });
  });
 
