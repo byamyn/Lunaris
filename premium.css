@@ -748,230 +748,42 @@ body[data-scr="login"] .auth-switch button {
 }
 
 
-/* ===== Lunaris home: approved compact layout ===== */
-body[data-scr="lobby"] #app{
-  min-height:100dvh;
-  padding-top:calc(14px + env(safe-area-inset-top));
-  padding-bottom:calc(14px + env(safe-area-inset-bottom));
-}
-body[data-scr="lobby"] .hero.lob{
-  position:relative;
-  display:block;
-  width:100%;
-  max-width:none;
-  min-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  margin:0;
-  padding:0;
-  text-align:center;
-}
-body[data-scr="lobby"] .lobby-top{
-  position:absolute;
-  top:0;
-  left:0;
-  right:0;
-  z-index:5;
-  display:flex;
-  flex-direction:row;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  direction:ltr;
-}
+
+/* Compact player card and empty center after removing logo/join controls */
 body[data-scr="lobby"] .lobby-top .hud{
-  direction:rtl;
-  display:flex;
-  align-items:center;
-  flex:0 1 auto;
-  width:auto;
-  max-width:calc(100% - 50px);
-  min-width:0;
-  margin:0;
-  padding:5px 8px;
-  gap:6px;
-  border-radius:11px;
+  min-height:0;
+  padding:3px 6px;
+  gap:5px;
+  border-radius:9px;
 }
 body[data-scr="lobby"] .lobby-top .pav{
-  flex:none;
-  width:34px;
-  height:34px;
-  font-size:19px;
+  width:27px;
+  height:27px;
+  font-size:16px;
+  border-width:1px;
 }
 body[data-scr="lobby"] .lobby-top .hn{
-  min-width:0;
-  max-width:94px;
-  overflow:hidden;
-  font-size:.82rem;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+  font-size:.74rem;
+  line-height:1.05;
 }
 body[data-scr="lobby"] .lobby-top .hn small{
-  display:block;
-  font-size:.65rem;
-  white-space:nowrap;
+  margin-top:2px;
+  font-size:.58rem;
+  line-height:1;
 }
 body[data-scr="lobby"] .lobby-top .chip{
-  flex:none;
-  padding:2px 5px;
-  font-size:.66rem;
-  white-space:nowrap;
-}
-body[data-scr="lobby"] .lobby-settings{
-  flex:none;
-  display:grid;
-  place-items:center;
-  width:39px;
-  height:39px;
-  padding:0;
-  border:1px solid var(--line);
-  border-radius:11px;
-  color:var(--ember-hi);
-  background:linear-gradient(180deg,rgba(34,30,25,.94),rgba(8,9,13,.96));
-  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.06);
-}
-body[data-scr="lobby"] .lobby-settings svg{
-  width:19px;
-  height:19px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.5;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-body[data-scr="lobby"] .lobby-center{
-  position:absolute;
-  top:49%;
-  left:0;
-  right:68px;
-  transform:translateY(-50%);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:19px;
-  min-width:0;
-}
-body[data-scr="lobby"] .lobby-center .logo{
-  width:100%;
-  margin:0;
-  text-align:center;
-}
-body[data-scr="lobby"] .lobby-center .logo h1{
-  font-size:clamp(2.65rem,11vw,4.3rem);
-}
-body[data-scr="lobby"] .lobby-center .mn{
-  width:56px;
-  height:56px;
-  margin-bottom:8px;
-}
-body[data-scr="lobby"] .lobby-center .logo p{
-  font-size:.9rem;
-}
-body[data-scr="lobby"] .lobby-center .join{
-  display:flex;
-  width:min(100%,278px);
-  margin:0;
-  gap:8px;
-}
-body[data-scr="lobby"] .lobby-center .join input{
-  flex:1 1 auto;
-  width:0;
-  min-width:0;
-  height:44px;
-  min-height:44px;
-  text-align:center;
-}
-body[data-scr="lobby"] .lobby-center .join .btn{
-  flex:none;
-  width:auto;
-  min-width:66px;
-  min-height:44px;
-  height:44px;
-  margin:0;
-  padding:6px 13px;
-}
-body[data-scr="lobby"] .lobby-center > .mute{
-  margin:0;
-}
-body[data-scr="lobby"] .lobby-play{
-  position:absolute;
-  left:calc((100% - 68px)/2);
-  bottom:0;
-  transform:translateX(-50%);
-  width:auto;
-  min-width:148px;
-  min-height:44px;
-  height:44px;
-  margin:0;
-  padding:6px 22px;
-  border-radius:9px;
-  font-size:.98rem;
-  white-space:nowrap;
-}
-body[data-scr="lobby"] .dock{
-  position:absolute;
-  top:50%;
-  right:0;
-  bottom:auto;
-  left:auto;
-  transform:translateY(-50%);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  width:56px;
-  gap:6px;
-  margin:0;
-  padding:7px 4px;
-  border:1px solid var(--line);
-  border-radius:13px;
-  background:linear-gradient(180deg,rgba(17,17,20,.94),rgba(7,8,12,.97));
-  box-shadow:0 8px 22px rgba(0,0,0,.36);
-  backdrop-filter:blur(12px);
-}
-body[data-scr="lobby"] .dock button{
-  display:flex;
-  flex:none;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  width:46px;
-  min-height:48px;
-  height:48px;
-  gap:1px;
-  padding:3px 1px;
-  border:1px solid transparent;
-  border-radius:8px;
-  background:transparent;
-  color:#b7aa94;
+  padding:2px 4px;
   font-size:.59rem;
   line-height:1.2;
 }
-body[data-scr="lobby"] .dock button i{
-  font-size:1.15rem;
-  line-height:1.2;
-  font-style:normal;
+body[data-scr="lobby"] .lobby-feedback{
+  position:absolute;
+  top:52px;
+  left:0;
+  right:64px;
+  display:flex;
+  justify-content:center;
+  pointer-events:none;
 }
-body[data-scr="lobby"] .dock button span{white-space:nowrap}
-body[data-scr="lobby"] .dock button:active,
-body[data-scr="lobby"] .dock button:focus-visible{
-  border-color:rgba(216,189,145,.42);
-  background:rgba(190,164,124,.1);
-  color:var(--ember-hi);
-}
-@media(max-width:390px){
-  body[data-scr="lobby"] .lobby-top .hud{gap:4px;padding:4px 6px}
-  body[data-scr="lobby"] .lobby-top .pav{width:31px;height:31px;font-size:17px}
-  body[data-scr="lobby"] .lobby-top .hn{max-width:78px;font-size:.75rem}
-  body[data-scr="lobby"] .lobby-top .chip{padding:2px 4px;font-size:.61rem}
-  body[data-scr="lobby"] .lobby-center{right:63px;gap:16px}
-  body[data-scr="lobby"] .dock{width:52px;padding-inline:3px}
-  body[data-scr="lobby"] .dock button{width:44px;min-height:46px;height:46px}
-  body[data-scr="lobby"] .lobby-play{left:calc((100% - 63px)/2);min-width:140px}
-}
-@media(max-height:620px){
-  body[data-scr="lobby"] .lobby-center{top:48%;gap:10px}
-  body[data-scr="lobby"] .lobby-center .mn{width:42px;height:42px;margin-bottom:4px}
-  body[data-scr="lobby"] .lobby-center .logo h1{font-size:2.5rem}
-  body[data-scr="lobby"] .dock{gap:2px}
-  body[data-scr="lobby"] .dock button{min-height:40px;height:40px}
-}
+body[data-scr="lobby"] .lobby-feedback:empty{display:none}
+body[data-scr="lobby"] .lobby-feedback p{margin:0}
