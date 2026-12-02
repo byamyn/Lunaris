@@ -97,7 +97,7 @@ function home(){
     return`<section class="hero"><div><h1>سجل المباريات</h1></div><div class="card">${h.length?`<ul class="pl">${h.map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute">لا مباريات بعد.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`}
   return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
 }
-function game(){return window.LunarisGamePage.render({G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,gameLoop.pendN,wc,dc,wsave})}
+function game(){return window.LunarisGamePage.render({G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN:gameLoop.pendN,wc,dc,wsave})}
 function render(){
   if(G){const v0=pr();if(v0.phase!==pph){pph=v0.phase;sheet=""}const vn=JSON.stringify(voteNote||[]);if(vn!==lastVN){lastVN=vn;if(voteNote&&voteNote.length)sheet="log"}}
   if(G){const v=pr();
