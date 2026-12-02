@@ -599,3 +599,150 @@ body[data-scr="login"] .auth-switch{
     padding:20px 16px;
   }
 }
+
+
+/* ===== Authentication screen: premium multiplayer identity ===== */
+body[data-scr="login"] #bg {
+  filter: saturate(.42) brightness(.29) contrast(1.08);
+  transform: scale(1.035);
+}
+body[data-scr="login"] #shade {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(170,135,86,.13), transparent 46%),
+    linear-gradient(180deg, rgba(5,7,12,.48), rgba(5,7,12,.88) 76%, #08090d);
+}
+body[data-scr="login"] .auth-screen {
+  width:100%;
+  min-height:calc(100svh - 48px - env(safe-area-inset-bottom));
+  padding-block:18px;
+}
+body[data-scr="login"] .auth-card {
+  width:min(100%, 420px);
+  padding:clamp(22px, 6vw, 30px);
+  border:1px solid rgba(190,164,124,.3);
+  border-radius:10px;
+  background:linear-gradient(155deg, rgba(23,22,23,.97), rgba(10,11,15,.97) 62%);
+  box-shadow:0 26px 80px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.035);
+  backdrop-filter:blur(18px);
+}
+body[data-scr="login"] .auth-brand {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  margin:0 0 24px;
+  text-align:center;
+}
+body[data-scr="login"] .auth-brand-mark {
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  margin-bottom:5px;
+  border:1px solid rgba(216,189,145,.62);
+  border-radius:8px;
+  color:#e5d4b8;
+  transform:rotate(45deg);
+}
+body[data-scr="login"] .auth-brand-mark::before {
+  content:"L";
+  font-family:"Cinzel", Georgia, serif;
+  font-size:20px;
+  line-height:1;
+  transform:rotate(-45deg);
+}
+body[data-scr="login"] .auth-wordmark {
+  color:#ead9bc;
+  font-family:"Cinzel", Georgia, serif;
+  font-size:clamp(1.8rem, 8vw, 2.25rem);
+  font-weight:600;
+  letter-spacing:.2em;
+  line-height:1.15;
+  padding-inline-start:.2em;
+  text-shadow:0 4px 22px rgba(0,0,0,.5);
+}
+body[data-scr="login"] .auth-tagline {
+  color:#9b8c76;
+  font-family:"Cinzel", Georgia, serif;
+  font-size:.58rem;
+  letter-spacing:.2em;
+  line-height:1.5;
+}
+body[data-scr="login"] .auth-heading {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  margin:0 0 18px;
+  text-align:center;
+}
+body[data-scr="login"] .auth-heading h1 {
+  margin:0;
+  color:#eee5d6;
+  font-size:1.16rem;
+  font-weight:600;
+  line-height:1.5;
+}
+body[data-scr="login"] .auth-heading span {
+  color:#938b80;
+  font-size:.82rem;
+}
+body[data-scr="login"] .auth-form {
+  gap:11px;
+}
+body[data-scr="login"] .auth-form input:not([type="checkbox"]),
+body[data-scr="login"] .auth-form button,
+body[data-scr="login"] .auth-switch button {
+  height:54px;
+  min-height:54px;
+  flex-basis:54px;
+  border-radius:7px;
+}
+body[data-scr="login"] .auth-form input:not([type="checkbox"]) {
+  border-color:rgba(190,164,124,.28);
+  background:#0a0b10;
+}
+body[data-scr="login"] .auth-form input:not([type="checkbox"]):focus {
+  border-color:#c6a36b;
+  box-shadow:0 0 0 3px rgba(198,163,107,.12), 0 0 18px rgba(198,163,107,.07);
+}
+body[data-scr="login"] .auth-forgot {
+  border-color:rgba(190,164,124,.17);
+  background:rgba(255,255,255,.025);
+  color:#c5b18e;
+  font-size:.88rem;
+}
+body[data-scr="login"] .auth-submit {
+  border-color:#d0b17c;
+  background:linear-gradient(180deg,#dfc59b,#b89563);
+  box-shadow:0 7px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.22);
+  font-size:1rem;
+  font-weight:700;
+}
+body[data-scr="login"] .auth-submit:hover:not([disabled]) {
+  background:linear-gradient(180deg,#ead5b0,#c3a174);
+  box-shadow:0 9px 26px rgba(0,0,0,.36);
+}
+body[data-scr="login"] .auth-feedback {
+  color:#c4b9a8;
+  font-size:.82rem;
+  line-height:1.65;
+}
+body[data-scr="login"] .auth-switch {
+  margin-top:12px;
+}
+body[data-scr="login"] .auth-switch button {
+  border-color:rgba(190,164,124,.2);
+  background:rgba(255,255,255,.025);
+  color:#d0c2aa;
+  font-size:.9rem;
+}
+@media(max-width:390px) {
+  body[data-scr="login"] #app { padding-inline:16px; }
+  body[data-scr="login"] .auth-card { padding:22px 17px; }
+  body[data-scr="login"] .auth-brand { margin-bottom:20px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-scr="login"] .auth-card,
+  body[data-scr="login"] .auth-brand-mark { transition:none; }
+}
