@@ -1354,3 +1354,19 @@ body[data-scr="vault"] .vault-back {
 @media(prefers-reduced-motion:reduce) {
   body[data-scr="vault"] .vault-tabs button { transition:none; }
 }
+
+/* Public room preview on the play entry screen */
+body[data-scr="play"] .public-rooms{display:flex;flex-direction:column;gap:8px;margin-top:4px;padding:12px;border:1px solid rgba(190,164,124,.2);border-radius:10px;background:rgba(0,0,0,.16)}
+body[data-scr="play"] .public-rooms-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body[data-scr="play"] .public-rooms-head strong{color:#dfcfb5;font-size:.92rem}
+body[data-scr="play"] .public-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:36px;margin:0;padding:5px 10px;font-size:.8rem}
+body[data-scr="play"] .public-refresh svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body[data-scr="play"] .public-rooms-list{margin:0;padding:0;list-style:none}
+body[data-scr="play"] .public-rooms-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:8px 0;border-bottom:1px solid rgba(190,164,124,.12)}
+body[data-scr="play"] .public-rooms-list li:last-child{border-bottom:0;padding-bottom:0}
+body[data-scr="play"] .public-rooms-list li:first-child{padding-top:2px}
+body[data-scr="play"] .public-rooms-list li b{display:flex;align-items:center;gap:8px;min-width:0;font-size:.84rem}
+body[data-scr="play"] .public-room-count{color:#c4ae88;font-size:.78rem;white-space:nowrap}
+body[data-scr="play"] .public-join{flex:none;width:auto;min-height:36px;margin:0;padding:4px 12px;font-size:.8rem}
+body[data-scr="play"] .public-rooms-empty{margin:4px 0;text-align:center;font-size:.82rem}
+@media(max-width:380px){body[data-scr="play"] .public-rooms{padding:9px}body[data-scr="play"] .public-rooms-list li{gap:5px}}
