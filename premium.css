@@ -908,3 +908,11 @@ body[data-scr="lobby"] .lobby-top .hn small::after{
 @media(prefers-reduced-motion:reduce){
   body[data-scr="lobby"] .dock button{transition:none}
 }
+
+
+/* Lobby vignette: retain the central artwork while grounding the screen edges */
+body[data-scr="lobby"] #shade{
+  background:
+    radial-gradient(ellipse at center,rgba(3,5,9,0) 42%,rgba(3,5,9,.38) 100%),
+    linear-gradient(180deg,rgba(5,9,22,.06) 22%,rgba(5,9,22,.72) 100%);
+}
