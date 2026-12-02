@@ -30,7 +30,9 @@ await rewrite("index.html", [
   ['src="/js/core/config.js?v=refactor-core-1"', 'src="js/core/config.js?v=refactor-core-1"'],
   ['src="/js/core/audio.js?v=refactor-core-1"', 'src="js/core/audio.js?v=refactor-core-1"'],
   ['src="/js/rooms.js?v=default-avatar-1"', 'src="js/rooms.js?v=default-avatar-1"'],
-  ['src="/js/app.js?v=refactor-core-1"', 'src="js/app.js?v=refactor-core-1"'],
+  ['src="/js/pages/profile.js?v=refactor-pages-1"', 'src="js/pages/profile.js?v=refactor-pages-1"'],
+  ['src="/js/pages/vault.js?v=refactor-pages-1"', 'src="js/pages/vault.js?v=refactor-pages-1"'],
+  ['src="/js/app.js?v=refactor-pages-1"', 'src="js/app.js?v=refactor-pages-1"'],
 ]);
 await rewrite("styles.css", [
   ['url("/assets/lunaris-background.jpg")', 'url("assets/lunaris-background.jpg")'],
