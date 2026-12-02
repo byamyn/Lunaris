@@ -1584,3 +1584,40 @@ body[data-scr="lobby"] .dock button:focus-visible{
     0 0 20px rgba(217,185,122,.24),
     0 8px 24px rgba(0,0,0,.34);
 }
+
+
+/* Profile avatar: gold ornamental frame sized around the portrait window. */
+.profile-heading { gap: 10px; }
+.profile-avatar-frame {
+  position:relative;
+  display:block;
+  flex:0 0 clamp(88px, 26vw, 112px);
+  width:clamp(88px, 26vw, 112px);
+  aspect-ratio:100 / 94;
+  isolation:isolate;
+}
+.profile-avatar-frame .profile-avatar {
+  position:absolute;
+  z-index:0;
+  left:23%;
+  top:22.3%;
+  width:54%;
+  height:51%;
+  max-width:none;
+  flex:none;
+  object-fit:cover;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.profile-avatar-frame::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:0;
+  pointer-events:none;
+  background:url("assets/profile-avatar-frame.svg") center / 100% 100% no-repeat;
+}
+@media (max-width:380px) {
+  .profile-avatar-frame { flex-basis:88px; width:88px; }
+}
