@@ -21,5 +21,10 @@ jobs:
           node -e 'const a=require("./npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) { const via=(v.via || []).map(x => typeof x === "string" ? x : {title:x.title,url:x.url,range:x.range}); console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via})); }'
       - run: npm run build
       - run: npm run prepare:vercel
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check js/engine.js
+          node --check js/rooms.js
+          node --check js/app.js
       - run: npm run typecheck
       - run: npm test
