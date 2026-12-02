@@ -1734,8 +1734,7 @@ body[data-scr="lobby"] .lobby-top .hn small{
 @media(prefers-reduced-motion:reduce){.boot-screen span{animation:none;border-color:#d9b97a}}
 
 
-/* ===== Native ornamental control surfaces ===== */
-/* The SVG is the control's own background; no extra frame/overlay layer. */
+/* ===== Native ornamental control surfaces: visible SVG frame ===== */
 :root { --lunaris-control-frame: url("assets/lunaris-control-frame.svg"); }
 
 button:not(.lobby-settings):not(.hud),
@@ -1744,38 +1743,32 @@ button:not(.lobby-settings):not(.hud),
   box-sizing:border-box;
   appearance:none;
   -webkit-appearance:none;
-  border:0;
+  border:0 !important;
   border-radius:0;
-  background-color:transparent;
-  background-image:
-    linear-gradient(180deg,rgba(30,25,18,.94),rgba(8,10,15,.97)),
-    var(--lunaris-control-frame);
-  background-repeat:no-repeat;
-  background-position:center;
-  background-size:100% 100%;
+  background-color:#17130f !important;
+  background-image:var(--lunaris-control-frame) !important;
+  background-repeat:no-repeat !important;
+  background-position:center !important;
+  background-size:100% 100% !important;
   box-shadow:0 4px 12px rgba(0,0,0,.28);
   text-shadow:0 1px 2px rgba(0,0,0,.8);
   min-height:54px;
   padding:10px clamp(22px,5vw,32px);
   isolation:isolate;
 }
-
 button:not(.lobby-settings):not(.hud)::after,
 .btn::after,
 .link::after {
   content:none !important;
   display:none !important;
 }
-
 button:not(.lobby-settings):not(.hud):hover:not(:disabled),
 .btn:hover:not(:disabled),
 .link:hover {
-  background-image:
-    linear-gradient(180deg,rgba(58,43,24,.96),rgba(15,13,12,.98)),
-    var(--lunaris-control-frame);
+  background-color:#292016 !important;
+  background-image:var(--lunaris-control-frame) !important;
   box-shadow:0 0 16px rgba(217,169,62,.18),0 6px 16px rgba(0,0,0,.32);
 }
-
 button:not(.lobby-settings):not(.hud):focus-visible,
 .btn:focus-visible,
 .link:focus-visible {
@@ -1788,30 +1781,21 @@ textarea,
 select {
   box-sizing:border-box;
   min-height:52px;
-  border:0;
+  border:0 !important;
   border-radius:0;
   padding:10px clamp(22px,5vw,32px);
   color:#f2eadb;
-  background-color:transparent;
-  background-image:
-    linear-gradient(180deg,rgba(8,10,15,.97),rgba(18,15,12,.96)),
-    var(--lunaris-control-frame);
-  background-repeat:no-repeat;
-  background-position:center;
-  background-size:100% 100%;
+  background-color:#100e0c !important;
+  background-image:var(--lunaris-control-frame) !important;
+  background-repeat:no-repeat !important;
+  background-position:center !important;
+  background-size:100% 100% !important;
   box-shadow:none;
 }
-
-textarea {
-  min-height:96px;
-  padding-block:16px;
-  resize:vertical;
-}
-
+textarea { min-height:96px; padding-block:16px; resize:vertical; }
 input:not([type="checkbox"]):not([type="radio"]):focus,
 textarea:focus,
 select:focus {
-  border:0;
   outline:2px solid rgba(230,191,90,.22);
   outline-offset:1px;
   box-shadow:0 0 14px rgba(217,169,62,.14);
@@ -1820,43 +1804,34 @@ select:focus {
 body[data-scr="lobby"] .dock button {
   min-height:68px;
   padding:10px 26px;
-  border:0;
+  border:0 !important;
   border-radius:0;
-  background-image:
-    linear-gradient(180deg,rgba(35,28,19,.94),rgba(12,12,14,.97)),
-    var(--lunaris-control-frame);
-  background-size:100% 100%;
+  background-color:#211a12 !important;
+  background-image:var(--lunaris-control-frame) !important;
+  background-size:100% 100% !important;
   box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 12px rgba(217,185,122,.1);
 }
 body[data-scr="lobby"] .dock button::before { content:none !important; }
 body[data-scr="lobby"] .dock button:hover,
 body[data-scr="lobby"] .dock button:focus-visible {
-  border:0;
-  background-image:
-    linear-gradient(180deg,rgba(62,46,25,.97),rgba(17,14,12,.98)),
-    var(--lunaris-control-frame);
+  background-color:#332619 !important;
+  background-image:var(--lunaris-control-frame) !important;
 }
 body[data-scr="lobby"] .dock .lobby-play {
   min-height:76px;
-  background-image:
-    linear-gradient(180deg,rgba(65,47,24,.96),rgba(20,16,12,.98)),
-    var(--lunaris-control-frame);
+  background-color:#382817 !important;
+  background-image:var(--lunaris-control-frame) !important;
   box-shadow:0 7px 22px rgba(0,0,0,.34),0 0 18px rgba(217,185,122,.18);
 }
 body[data-scr="lobby"] .lobby-top .hud,
-body[data-scr="lobby"] .lobby-settings {
-  background-image:none;
-}
+body[data-scr="lobby"] .lobby-settings { background-image:none; }
 
 @media (min-width:1100px) {
   body[data-scr="lobby"] .dock button { min-height:76px; }
   body[data-scr="lobby"] .dock .lobby-play { min-height:84px; }
 }
 @media (max-width:700px) {
-  body[data-scr="lobby"] .dock button {
-    min-height:58px;
-    padding:8px 20px;
-  }
+  body[data-scr="lobby"] .dock button { min-height:58px; padding:8px 20px; }
   body[data-scr="lobby"] .dock .lobby-play { min-height:64px; }
   input:not([type="checkbox"]):not([type="radio"]),textarea,select {
     min-height:48px;
