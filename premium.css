@@ -808,3 +808,106 @@ body[data-scr="login"] #shade{background:rgba(5,7,11,.76)}
 @media(max-width:480px){
   .auth-card{padding:20px 16px}
 }
+
+
+/* ===== Consistent centered auth controls ===== */
+body[data-scr="login"] #app{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+body[data-scr="login"] .auth-screen{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:calc(100svh - 48px - env(safe-area-inset-bottom));
+}
+body[data-scr="login"] .auth-card{
+  display:block;
+  width:min(100%,410px);
+  margin:auto;
+  box-sizing:border-box;
+}
+body[data-scr="login"] .auth-form{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  margin:0;
+}
+body[data-scr="login"] .auth-form input,
+body[data-scr="login"] .auth-form input[type="text"],
+body[data-scr="login"] .auth-form input[type="email"],
+body[data-scr="login"] .auth-form input[type="password"],
+body[data-scr="login"] .auth-form button,
+body[data-scr="login"] .auth-switch button{
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  flex:0 0 52px;
+  width:100%;
+  min-width:0;
+  min-height:52px;
+  height:52px;
+  margin:0;
+  padding:0 14px;
+  border-radius:6px;
+  font-family:"IBM Plex Sans Arabic","Cairo",sans-serif;
+  font-size:16px;
+  line-height:1.2;
+}
+body[data-scr="login"] .auth-form input{
+  border:1px solid rgba(190,164,124,.3);
+  outline:none;
+  background:#090b10;
+  background-image:none;
+  color:#f2eadb;
+  box-shadow:none;
+}
+body[data-scr="login"] .auth-form input:focus{
+  border-color:#c6a36b;
+  box-shadow:0 0 0 2px rgba(198,163,107,.14);
+}
+body[data-scr="login"] .auth-form input[name="email"],
+body[data-scr="login"] .auth-form input[name="password"],
+body[data-scr="login"] .auth-form input[name="confirm"]{
+  text-align:left;
+  direction:ltr;
+}
+body[data-scr="login"] .auth-form input#auth-name{
+  text-align:right;
+  direction:rtl;
+}
+body[data-scr="login"] .auth-forgot,
+body[data-scr="login"] .auth-switch button{
+  border:1px solid rgba(190,164,124,.24);
+  background:#15171d;
+  color:#d6c29e;
+}
+body[data-scr="login"] .auth-submit{
+  border:1px solid #c8a56b;
+  background:#b8955e;
+  color:#17130d;
+  font-weight:700;
+}
+body[data-scr="login"] .auth-feedback{
+  min-height:0;
+  margin:0;
+  text-align:center;
+}
+body[data-scr="login"] .auth-switch{
+  width:100%;
+  margin-top:10px;
+}
+body[data-scr="login"] .auth-switch button{
+  flex:0 0 52px;
+}
+@media(max-width:480px){
+  body[data-scr="login"] .auth-card{padding:20px 16px}
+}
