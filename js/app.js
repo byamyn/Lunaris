@@ -107,7 +107,7 @@ function render(){
   window.LunarisOverlay.render({ov,reveal,G,pr,ROLE,DESC,ME,esc,settings,help,mute});
 }
 window.LunarisClickEvents.bind(({action:a,target:t,element:el})=>{
-  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,t=el.dataset.t;if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))sfx.tap();
+  if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))sfx.tap();
   switch(a){
     case"auth-mode":authMode=authMode==="signin"?"signup":"signin";authMessage="";render();break;
     case"auth-forgot":authController.forgot();break;
