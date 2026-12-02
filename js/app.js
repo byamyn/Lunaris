@@ -174,17 +174,8 @@ const ok=(l,x="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"
 function home(){
   const e=err?`<p class="mute sm" style="color:var(--blood)">${esc(err)}</p>`:"";
   if(scr==="login"){const signup=authMode==="signup";return`<section class="auth-screen">
-  <div class="auth-intro">
-    <span class="auth-kicker">LUNARIS · PLAYER ACCESS</span>
-    <h1>الليلة تبدأ<br><em>بخطوة واحدة</em></h1>
-    <p>أنشئ حسابك واحتفظ بهويتك وتقدّمك في عالم Lunaris. حساب واحد يرافقك في كل مباراة.</p>
-    <div class="auth-rule"><span></span><b>ادخل إلى ساحة اللعب</b></div>
-    <div class="auth-meta"><span>PRIVATE ROOMS</span><i></i><span>STRATEGY</span><i></i><span>18 PLAYERS</span></div>
-  </div>
   <div class="auth-card">
-    <div class="auth-card-head"><span class="auth-step">ACCOUNT / 01</span><span class="auth-status"><i></i> اتصال آمن</span></div>
-    <h2>${signup?"إنشاء حساب جديد":"تسجيل الدخول"}</h2>
-    <p class="auth-sub">${signup?"أنشئ حسابك للانضمام إلى مجتمع اللاعبين.":"أدخل بيانات حسابك للعودة إلى ساحة اللعب."}</p>
+    <h2>${signup?"إنشاء حساب":"تسجيل الدخول"}</h2>
     <form id="auth-form" class="auth-form" novalidate>
       ${signup?`<label for="auth-name">اسم اللاعب</label><input id="auth-name" name="name" type="text" maxlength="14" autocomplete="nickname" placeholder="الاسم الذي سيظهر للاعبين" required>`: ""}
       <label for="auth-email">البريد الإلكتروني</label>
@@ -196,7 +187,6 @@ function home(){
       <p class="auth-feedback" role="status" aria-live="polite">${esc(authMessage)}</p>
     </form>
     <div class="auth-switch"><span>${signup?"لديك حساب بالفعل؟":"ليس لديك حساب؟"}</span><button type="button" data-a="auth-mode">${signup?"تسجيل الدخول":"إنشاء حساب"}</button></div>
-    <div class="auth-foot">LUNARIS <span>·</span> THE VILLAGE NEVER SLEEPS</div>
   </div>
 </section>`}
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob"><div class="hud"><span class="pav">${myAv}</span><div class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></div><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></div>
