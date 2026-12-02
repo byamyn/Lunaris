@@ -221,10 +221,6 @@ function seatMode(v){const p=v.prompt;if(!p)return null;
     if(p.kind==="witch"&&p.canPoison)return{a:"pick",targets:p.poisonTargets,sel:pick};return null}
   if(p.kind==="vote")return{a:"vote",targets:p.targets,sel:v.myVote};
   if(p.kind==="hunter")return{a:"pick",targets:p.targets,sel:pick};return null}
-function ring(v){const n=v.players.length,mode=seatMode(v),mi=v.players.findIndex(p=>p.id===ME);
-  const seats=v.players.map((p,i)=>{const a=(90+((i-mi+n)%n)*360/n)*Math.PI/180,x=50+39*Math.cos(a),y=50+39*Math.sin(a),can=!!mode&&mode.targets.includes(p.id);
-    return`<div class="seat${p.alive?"":" d"}${p.id===ME?" me":""}${say===p.id?" say":""}${fresh.includes(p.id)?" fresh":""}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${n>12?14:n>9?17:19}%"><button class="stump${can?" can":""}" ${can?`data-a="${mode.a}" data-t="${p.id}"`:'disabled tabindex="-1"'} aria-pressed="${!!mode&&mode.sel===p.id}" aria-label="${esc(p.name)}${p.alive?"":" (ميت)"}"><span class="pp">${p.alive?esc(p.name[0]):"✕"}</span></button><span class="nm">${esc(p.name)}${p.id===ME?" (أنت)":""}</span>${p.role?`<span class="rt${p.role==="wolf"?" w":""}">${ROLE[p.role]}</span>`:""}</div>`}).join("");
-  return`<div class="ring" role="group" aria-label="حلقة القرية حول النار">${fire}${seats}</div>`}
 function hintOf(v){const p=v.prompt,ph=v.phase,me=v.me,N=remote?0:pendN(),w=n=>n>0?` · بانتظار ${n}`:"";
   if(ph==="GAME_OVER")return"انتهت المباراة";
   if(!me.alive&&ph!=="HUNTER_SHOT")return"خرجتَ من اللعبة… تابع بصمت";
