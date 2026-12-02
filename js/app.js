@@ -171,7 +171,7 @@ function home(){
 <div class="lobby-feedback">${e}</div>
 <button class="btn go play lobby-play" data-a="rooms">⚔ العب الآن</button>
 <nav class="dock" aria-label="التنقل الرئيسي">
-  <button data-a="mk"><i>🏕</i><span>غرفة</span></button><button data-a="prof"><i>🛡</i><span>ملفي</span></button><button data-a="hist"><i>📖</i><span>السجل</span></button><button data-a="solo"><i>🐺</i><span>تدرّب</span></button><button data-a="help"><i>❓</i><span>القواعد</span></button>
+  <button data-a="mk"><i>🏕</i><span>غرفة</span></button><button data-a="prof"><i>🛡</i><span>ملفي</span></button><button data-a="hist"><i>📖</i><span>السجل</span></button><button data-a="solo"><i>🐺</i><span>تدرّب</span></button>
 </nav></section>`}
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
