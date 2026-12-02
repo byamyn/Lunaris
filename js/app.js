@@ -129,10 +129,6 @@ function applyRemoteState(data){
  skip=new Set(data.skipVotes||[]);chat=(data.chat||[]).map(m=>({n:m.name,t:m.text}));wc=(data.wolfChat||[]).map(m=>({n:m.name,t:m.text}));dc=(data.deadChat||[]).map(m=>({n:m.name,t:m.text}));
  render();
 }
-async function remoteSettings(){
- if(!remote||!HOST)return;
- try{await window.LunarisRooms.request("settings",{discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv})}catch(e){err="تعذر حفظ إعدادات الغرفة";render()}
-}
 function act(a){if(remote){void window.LunarisRooms.request("action",{action:a}).catch(e=>{err="تعذر تنفيذ الحركة: "+e.message;render()});pick=null;wsave=false;return}const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST&&dispatch(a)){render();loop()}}
 
 /* ───── views ───── */
