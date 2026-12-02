@@ -12,6 +12,8 @@ const cleanName = (v: unknown) => String(v ?? "").replace(/[<>\u0000-\u001f]/g, 
 const shortCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
 const dbCode = (s: string) => s + "-LUN";
 const allowed = new Set(["create","join","leave","settings","start","action","chat","list","heartbeat","resume"]);
+const BOT_NAMES = ["ليلى","عمر","سلمى","يوسف","نور","خالد","هدى","زياد","مريم","كريم","رنا","طارق","جود","ماجد","دانة","فارس","ريم","بدر"];
+const choose = <T>(items:T[]):T|null => items.length ? items[Math.floor(Math.random()*items.length)] : null;
 async function currentUser(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
@@ -65,13 +67,41 @@ async function presence(userId: string, code: string | null) {
 async function findRoom(userId: string, rooms: any[]) {
   return rooms.find(x => x.room?.members?.some((m: any) => m.id === userId && !m.left)) || null;
 }
+function runBots(game: any, now: number) {
+  const alive = game.players.filter((p:any)=>p.alive);
+  const bots = alive.filter((p:any)=>String(p.id).startsWith("bot_"));
+  const act = (action:any) => { const result=applyAction(game,action,now); if(result.ok) game=result.state; };
+  for (const bot of bots) {
+    if (game.phase==="NIGHT_GUARD" && bot.role==="guard" && !game.done.includes(bot.id)) {
+      const targets=alive.filter((p:any)=>p.id!==game.guard.last).map((p:any)=>p.id);
+      act({type:"GUARD",actor:bot.id,target:choose(targets)});
+    } else if (game.phase==="NIGHT_SEER" && bot.role==="seer" && !game.done.includes(bot.id)) {
+      act({type:"SEER",actor:bot.id,target:choose(alive.filter((p:any)=>p.id!==bot.id).map((p:any)=>p.id))});
+    } else if (game.phase==="NIGHT_WOLVES" && bot.role==="wolf" && !game.wolfVotes[bot.id]) {
+      act({type:"WOLF_VOTE",actor:bot.id,target:choose(alive.filter((p:any)=>p.role!=="wolf").map((p:any)=>p.id))});
+    } else if (game.phase==="NIGHT_WITCH" && bot.role==="witch" && !game.done.includes(bot.id)) {
+      const save=!!game.wolfTarget && !game.witch.saveUsed && Math.random()<0.65;
+      const poison=!game.witch.poisonUsed && game.night>=3 && Math.random()<0.12
+        ? choose(alive.filter((p:any)=>p.id!==bot.id).map((p:any)=>p.id)) : null;
+      act({type:"WITCH",actor:bot.id,save,poison});
+    } else if ((game.phase==="VOTE" || game.phase==="REVOTE") && !game.done.includes(bot.id)) {
+      const pool=alive.filter((p:any)=>p.id!==bot.id && (game.phase!=="REVOTE" || game.tied.includes(p.id))).map((p:any)=>p.id);
+      act({type:"VOTE",actor:bot.id,target:choose(pool)});
+    } else if (game.phase==="HUNTER_SHOT" && game.hunterQueue[0]===bot.id) {
+      act({type:"HUNTER_SHOOT",actor:bot.id,target:choose(alive.filter((p:any)=>p.id!==bot.id).map((p:any)=>p.id))});
+    }
+  }
+  return game;
+}
 function advance(room: any, now: number) {
   if (!room.game) return false;
   const before = JSON.stringify(room.game);
+  room.game = runBots(room.game,now);
   for (let i=0; i<20 && room.game.deadline !== null && room.game.deadline <= now; i++) {
     const result = applyAction(room.game, { type: "TIMEOUT", actor: room.hostId }, now);
     if (!result.ok) break;
     room.game = result.state;
+    room.game = runBots(room.game,now);
   }
   if (room.game.phase === "GAME_OVER") room.status = "FINISHED";
   return before !== JSON.stringify(room.game);
@@ -139,7 +169,7 @@ Deno.serve(async req => {
       const visible = shortCode(), code = dbCode(visible);
       const room = { code, shortCode:visible, status:"LOBBY", hostId:user.id,
         members:[{id:user.id,name:cleanName(payload.name),avatar:String(payload.avatar||"🐺").slice(0,8),left:false}],
-        settings:{discussionSec:Math.max(30,Math.min(300,Number(payload.discussionSec)||120)),voteSec:Math.max(15,Math.min(120,Number(payload.voteSec)||45)),publicVotes:payload.publicVotes===true,revealRoles:payload.revealRoles!==false,public:payload.public===true},
+        settings:{discussionSec:Math.max(30,Math.min(300,Number(payload.discussionSec)||120)),voteSec:Math.max(15,Math.min(120,Number(payload.voteSec)||45)),publicVotes:payload.publicVotes===true,revealRoles:payload.revealRoles!==false,public:payload.public===true,fillBots:payload.fillBots===true,playerCount:Math.max(6,Math.min(18,Number(payload.playerCount)||8))},
         game:null,chat:[],createdAt:new Date().toISOString() };
       const v=await save(room,0,"room_created");
       if(v===null)return json({ok:false,error:"code_collision"},409);
@@ -168,8 +198,13 @@ Deno.serve(async req => {
     } else if(event==="start") {
       if(room.hostId!==user.id || room.status!=="LOBBY")return json({ok:false,error:"not_host"},403);
       const players=room.members.filter((m:any)=>!m.left);
-      if(players.length<6 || players.length>18)return json({ok:false,error:"need_6_to_18_players"},400);
-      room.game=createGame({players:players.map((m:any)=>({id:m.id,name:m.name})),now:Date.now(),rng:Math.random,settings:{
+      const desired=room.settings.fillBots?Math.max(room.settings.playerCount||8,players.length):players.length;
+      if(desired<6 || desired>18)return json({ok:false,error:"need_6_to_18_players"},400);
+      const used=new Set(players.map((m:any)=>m.name));
+      const botNames=BOT_NAMES.filter(name=>!used.has(name)).sort(()=>Math.random()-.5);
+      const gamePlayers=players.map((m:any)=>({id:m.id,name:m.name}));
+      for(let i=0;gamePlayers.length<desired;i++)gamePlayers.push({id:"bot_"+i,name:botNames[i]||("ضيف "+(i+1))});
+      room.game=createGame({players:gamePlayers,now:Date.now(),rng:Math.random,settings:{
         discussionMs:room.settings.discussionSec*1000,voteMs:room.settings.voteSec*1000,
         publicVotes:room.settings.publicVotes,revealRoles:room.settings.revealRoles
       }});
