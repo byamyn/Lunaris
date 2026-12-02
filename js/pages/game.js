@@ -11,7 +11,7 @@ function render(ctx){
     if(p.done)return`<div class="card sleep"><div class="moon">✨</div><h2>تم اختيارك</h2></div>`;
     if(p.kind==="guard")return`<div class="card"><h2>من تحميه الليلة؟</h2><p class="mute sm">اضغط على جذع من تحميه. يمكنك حماية نفسك، لكن ليس من حميتَه البارحة.</p>${ok("تأكيد الحماية")}<button class="btn" data-a="pass">لا أحمي أحداً</button></div>`;
     if(p.kind==="seer")return`<div class="card"><h2>من تريد كشف فريقه؟</h2><p class="mute sm">اضغط على جذع اللاعب.</p>${ok("اكشف")}<button class="btn" data-a="pass">تمرير</button></div>`;
-    if(p.kind==="wolves")return`<div class="card"><h2>اختر ضحية الذئاب</h2><p class="mute sm">اضغط على جذع الضحية، وزميلك الذئب سيوافقك. ${v.players.filter(x=>x.role==="wolf"&&x.id!==ME).map(x=>"زميلك: "+esc(x.name)).join("، ")}</p></div>${Chat.renderWolfChat(v,remote,wc,esc)}`;
+    if(p.kind==="wolves")return`<div class="card"><h2>اختر ضحية الذئاب</h2><p class="mute sm">اضغط على جذع الضحية، وزميلك الذئب سيوافقك. ${v.players.filter(x=>x.role==="wolf"&&x.id!==ME).map(x=>"زميلك: "+esc(x.name)).join("، ")}</p></div>`;
     if(p.kind==="witch")return`<div class="card"><h2>قرار الساحرة</h2><p>${p.victim?`ضحية الذئاب الليلة: <b>${nm(p.victim)}</b>`:"لم يختر الذئاب ضحية."}</p>
       ${p.canSave?`<button class="btn" data-a="wsave" style="${ctx.wsave?"border-color:var(--ok)":""}">${ctx.wsave?"✔ سأنقذها":"استعمل جرعة الإنقاذ"}</button>`:'<p class="mute sm">جرعة الإنقاذ غير متاحة.</p>'}
       ${p.canPoison?`<h3 style="margin-top:12px">جرعة السم (اختياري)</h3><p class="mute sm">اضغط على جذع من تريد تسميمه.</p>`:'<p class="mute sm">جرعة السم مستعملة.</p>'}<button class="btn go" data-a="witch">${ctx.wsave||pick?"تأكيد":"لا أفعل شيئاً"}</button></div>`;
