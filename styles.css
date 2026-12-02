@@ -85,8 +85,8 @@ body.game #app{height:100dvh;min-height:0;padding:calc(8px + env(safe-area-inset
 :root{--bg-img:url("/assets/lunaris-background.jpg");--ink:#f3e9d2;--cream:#f3e9d2;--mute:#9fb0c8;--ember:#d4a437;--ember-hi:#f0cf7a;--panel:rgba(6,10,24,.86);--raise:rgba(20,26,52,.84);--line:rgba(212,164,55,.38);--blood:#e86a6a;--ok:#8fe0b4;--ttl:"Amiri","Cairo",serif}
 html,body{overflow-x:hidden}body{background:#050912}
 
-#shade{background:linear-gradient(180deg,rgba(5,9,22,.06) 28%,rgba(5,9,22,.68) 84%)}
-body.game #shade{background:rgba(5,9,22,.55)}body.game.night #shade{background:rgba(2,6,18,.8)}
+
+
 
 
 
