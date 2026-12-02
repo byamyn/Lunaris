@@ -1,8 +1,14 @@
 (()=>{
 "use strict";
 function render(ctx){
-  const {G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,line,pendN,wc,dc,wsave}=ctx;
+  const {G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,pendN,wc,dc,wsave}=ctx;
   const Chat=window.LunarisGameChat;
+  const line=(v,e)=>{switch(e.kind){
+  case"dawn":return e.peaceful?"طلع الفجر وعاشت القرية ليلة هادئة.":"طلع الفجر على خبر مؤلم…";
+  case"death":return`${nm(e.id)} (${ROLE[e.role]}) ${{night:"قُتل في الليل",execution:"أُعدم بقرار القرية",hunter:"سقط برصاصة الصياد",left:"انسحب"}[e.reason]}.`;
+  case"revote":return`تعادلت الأصوات: إعادة التصويت بين ${e.candidates.map(nm).join(" و")}.`;
+  case"no_execution":return"لا إعدام اليوم.";case"hunter_skipped":return"الصياد لم يطلق رصاصته.";
+  case"game_over":return`انتهت اللعبة: فاز ${e.winner==="wolves"?"الذئاب":"القرويون"}.`;default:return""}};
   const ok=(label,extra="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"} ${extra}>${label}</button>`;
   const fire='<div class="fire" aria-hidden="true"><i class="glow"></i><i class="lg a"></i><i class="lg b"></i><i class="fl f1"></i><i class="fl f2"></i><i class="fl f3"></i></div>';
   function nightH(v){
