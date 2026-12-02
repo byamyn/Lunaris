@@ -104,6 +104,7 @@ function runBots(game: any, now: number) {
 function advance(room: any, now: number) {
   if (!room.game) return false;
   const before = JSON.stringify(room.game);
+  const initialPhase = room.game.phase;
   room.game = runBots(room.game,now);
   for (let i=0; i<20 && room.game.deadline !== null && room.game.deadline <= now; i++) {
     const result = applyAction(room.game, { type: "TIMEOUT", actor: room.hostId }, now);
@@ -111,6 +112,7 @@ function advance(room: any, now: number) {
     room.game = result.state;
     room.game = runBots(room.game,now);
   }
+  if (initialPhase === "DISCUSSION" && room.game.phase !== "DISCUSSION") room.skipVotes = [];
   if (room.game.phase === "GAME_OVER") room.status = "FINISHED";
   return before !== JSON.stringify(room.game);
 }
