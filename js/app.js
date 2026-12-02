@@ -81,6 +81,14 @@ function post(n,x){chat.push({n,t:x})}
 function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botAI.botReply(x,n)}
 function rs(){sheet="";lastVN="";pph="";chat=[];wc=[];dc=[];heat={};talked=-1;pick=null;ballots={};voteNote=null;notes=[];suspects=new Set();seerSus=null;prevDead=new Set();lastPh=null;rec=false;fresh=[];skip=new Set()}
 const clean=s=>String(s||"").replace(/[<>&"']/g,"").trim().slice(0,14);
+const authController=window.LunarisAuthController.create({
+ $,clean,render,getAuthMode:()=>authMode,setAuthMode:value=>{authMode=value},
+ setAuthBusy:value=>{authBusy=value},setAuthMessage:value=>{authMessage=value},
+ getRemote:()=>remote,setRemote:value=>{remote=value},setGame:value=>{G=value},
+ setRoster:value=>{ROST=value},setHost:value=>{HOST=value},setSettings:value=>{settings=value},
+ setHelp:value=>{help=value},setName:value=>{myName=value},setAvatar:value=>{profileAvatar=value},
+ setError:value=>{err=value},setScreen:value=>{scr=value}
+});
 function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;HOST=true;return}HOST=true;}
 async function ensureRemote(){
  if(remote&&window.LunarisRooms?.ready)return;
@@ -161,70 +169,11 @@ function render(){
   else if(help){ov.hidden=false;ov.innerHTML=`<div class="card" style="width:min(440px,100%)"><h2>الأدوار والقواعد</h2>${Object.keys(ROLE).map(r=>`<details><summary>${ROLE[r]}</summary><p class="mute">${DESC[r]}</p></details>`).join("")}<p class="mute sm">الليل: حارس ← عرّافة ← ذئاب ← ساحرة، ثم فجر ونقاش وتصويت. عند تعادل الأصوات تُعاد الجولة بين المتعادلين، فإن تعادلوا ثانية لا إعدام. يفوز القرويون بموت كل الذئاب، والذئاب بتساوي العدد.</p><button class="btn go" data-a="hclose">فهمت</button></div>`}
   else{ov.hidden=true;ov.innerHTML=""}
 }
-async function submitAuth(){
-  const email=String($("#auth-email")?.value||"").trim().toLowerCase();
-  const password=String($("#auth-password")?.value||"");
-  const name=clean($("#auth-name")?.value||"");
-  const confirm=String($("#auth-confirm")?.value||"");
-  const signup=authMode==="signup";
-  authMessage="";
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMessage="أدخل بريداً إلكترونياً صحيحاً.";render();return}
-  if(password.length<8){authMessage="كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.";render();return}
-  if(signup&&!name){authMessage="اكتب اسم اللاعب الذي سيظهر داخل اللعبة.";render();return}
-  if(signup&&password!==confirm){authMessage="كلمتا المرور غير متطابقتين.";render();return}
-  authBusy=true;render();
-  try{
-    const result=signup?await window.LunarisRooms.signUp(email,password,name):await window.LunarisRooms.signIn(email,password);
-    if(!result.session){
-      authMessage="تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم ارجع وسجّل الدخول.";
-      authBusy=false;render();return;
-    }
-    const profile=await window.LunarisRooms.saveProfile(name||result.user?.user_metadata?.display_name||email.split("@")[0]);
-    myName=profile?.display_name||name||email.split("@")[0];profileAvatar=profile?.avatar_url||"";
-    try{localStorage.setItem("lg_name",myName)}catch{}
-    err="";authMessage="";authBusy=false;scr="lobby";render();
-  }catch(error){
-    const message=String(error?.message||"");
-    authMessage=/invalid login credentials/i.test(message)?"البريد الإلكتروني أو كلمة المرور غير صحيحة.":/user already registered|already been registered|email_exists/i.test(message)?"هذا البريد مسجّل بالفعل. انتقل إلى تسجيل الدخول.":/email not confirmed/i.test(message)?"يجب تأكيد بريدك الإلكتروني أولاً.":/password/i.test(message)&&/weak|short/i.test(message)?"كلمة المرور ضعيفة؛ استخدم 8 أحرف على الأقل.":"تعذّر إكمال العملية. تحقق من البيانات وحاول مجدداً.";
-    authBusy=false;render();
-  }
-}
-async function forgotAuthPassword(){
-  const email=String($("#auth-email")?.value||"").trim().toLowerCase();
-  if(!email){authMessage="اكتب بريدك الإلكتروني أولاً.";render();return}
-  authBusy=true;authMessage="";render();
-  try{await window.LunarisRooms.resetPassword(email);authMessage="إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور."}
-  catch(error){authMessage="تعذّر إرسال رسالة الاستعادة. تحقق من البريد وحاول مجدداً."}
-  authBusy=false;render();
-}
-async function restoreAccount(){
-  try{
-    const account=await window.LunarisRooms.getCurrentProfile();
-    if(account?.user&&!account.user.is_anonymous){
-      myName=account.profile?.display_name||account.user.user_metadata?.display_name||account.user.email?.split("@")[0]||"لاعب";
-      try{const saved=await window.LunarisRooms.saveProfile(myName);myName=saved?.display_name||myName;profileAvatar=saved?.avatar_url||account.profile?.avatar_url||""}catch(error){profileAvatar=account.profile?.avatar_url||"";console.warn("Profile bootstrap failed",error)}
-      try{localStorage.setItem("lg_name",myName)}catch{}
-      scr="lobby";
-    }else if(location.hash.includes("error_description")){
-      authMessage="تعذّر تأكيد البريد الإلكتروني. افتح الرابط الأحدث في رسالة التأكيد.";
-    }
-  }catch(error){console.warn("Account restore failed",error)}
-  render();
-}
-async function logoutAccount(){
-  try{
-    if(remote){try{await window.LunarisRooms.request("leave")}catch{}}
-    await window.LunarisRooms.signOut();
-    G=null;ROST=[];remote=false;HOST=true;settings=false;help=false;
-    myName="";profileAvatar="";try{localStorage.removeItem("lg_name")}catch{}
-    authMode="signin";authMessage="";authBusy=false;err="";scr="login";render();
-  }catch(error){err="تعذّر تسجيل الخروج. حاول مرة أخرى.";settings=true;render()}
-}
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,t=el.dataset.t;if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))sfx.tap();
   switch(a){
     case"auth-mode":authMode=authMode==="signin"?"signup":"signin";authMessage="";render();break;
-    case"auth-forgot":forgotAuthPassword();break;
+    case"auth-forgot":authController.forgot();break;
     case"rename":scr="login";err="";render();break;
     case"play":err="";scr="play";roomsLoading=false;render();refreshPlayRooms();break;
     case"refresh-rooms":refreshPlayRooms();break;
@@ -252,7 +201,7 @@ document.addEventListener("click",e=>{
     case"rok":reveal=false;render();loop();break;
     case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}render();break;
     case"help":help=true;render();break;case"hclose":help=false;render();break;
-    case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":logoutAccount();break;
+    case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":authController.logout();break;
     case"again":if(remote){leave();G=null;scr="lobby";err="";render();break}G=null;scr="lobby";render();break;
     case"pick":pick=pick===t?null:t;render();break;
     case"confirm":{const k=pr().prompt.kind,ty={guard:"GUARD",seer:"SEER",hunter:"HUNTER_SHOOT"}[k];if(pick&&ty)act({type:ty,actor:ME,target:pick});break}
@@ -265,7 +214,7 @@ document.addEventListener("click",e=>{
     case"tovote":say=null;if(remote){window.LunarisRooms.request("skip").catch(e=>{err="تعذر تقديم التصويت";render()});break}if(HOST)skip.add(ME);break;
   }
 });
-document.addEventListener("submit",e=>{const id=e.target.id;if(id==="auth-form"){e.preventDefault();if(!authBusy)submitAuth();return}if(id==="wf"||id==="df"){e.preventDefault();if(!remote)return;const i=e.target.querySelector("input"),x=i.value.trim();if(!x)return;window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}
+document.addEventListener("submit",e=>{const id=e.target.id;if(id==="auth-form"){e.preventDefault();if(!authBusy)authController.submit();return}if(id==="wf"||id==="df"){e.preventDefault();if(!remote)return;const i=e.target.querySelector("input"),x=i.value.trim();if(!x)return;window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}
 if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!G)return;
   if(remote){window.LunarisRooms.request("chat",{text:x,channel:"public"}).catch(()=>{});i.value="";return}
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
@@ -274,5 +223,5 @@ const sv=()=>{try{return JSON.parse(localStorage.getItem("lg_stats")||"{}")}catc
 
 const __render=render;let lk="";render=function(){__render();const k=G?"game":scr;document.body.dataset.scr=k;document.body.dataset.ph=G?pr().phase:"";if(k!==lk){lk=k;app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")}};
 
-render();restoreAccount();setInterval(()=>{const e=$("#tm");if(e){const s=G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):-1;e.textContent=s>=0?s+" ث":"";e.style.background=s>=0&&s<=10?"#9a2f2f":"";e.style.color=s>=0&&s<=10?"#fff":""}},500);setInterval(()=>{if(remote&&window.LunarisRooms?.ready)window.LunarisRooms.request("heartbeat").catch(()=>{})},5000);render();
+render();authController.restore();setInterval(()=>{const e=$("#tm");if(e){const s=G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):-1;e.textContent=s>=0?s+" ث":"";e.style.background=s>=0&&s<=10?"#9a2f2f":"";e.style.color=s>=0&&s<=10?"#fff":""}},500);setInterval(()=>{if(remote&&window.LunarisRooms?.ready)window.LunarisRooms.request("heartbeat").catch(()=>{})},5000);render();
 })();
