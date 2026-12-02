@@ -30,7 +30,7 @@ async function init(stateCb,statusCb){
 
  return user;
 }
-async function request(event,payload={}){
+async function request(event,payload={},attempt=0){
  if(!client||!ready)throw new Error("not_connected");
  const {data,error}=await client.auth.getSession();
  if(error||!data.session?.access_token)throw new Error("session_expired");
@@ -39,6 +39,10 @@ async function request(event,payload={}){
   body:JSON.stringify({event,payload}),cache:"no-store"
  });
  const result=await response.json().catch(()=>({ok:false,error:"bad_response"}));
+ if(response.status===409 && result?.error==="conflict" && attempt<2){
+   await new Promise(resolve=>window.setTimeout(resolve,120*(attempt+1)));
+   return request(event,payload,attempt+1);
+ }
  if(!response.ok||result.ok===false)throw new Error(result.error||"request_failed");
  return result;
 }
