@@ -1,5 +1,5 @@
 name: Deploy Lunaris to GitHub Pages
-# Redeploy trigger: 2026-12-02
+# Publish latest default-avatar updates
 
 on:
   push:
