@@ -11,7 +11,7 @@ const obj = (v: unknown): Record<string, any> => v && typeof v === "object" && !
 const cleanName = (v: unknown) => String(v ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 14) || "لاعب";
 const shortCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
 const dbCode = (s: string) => s + "-LUN";
-const allowed = new Set(["create","join","leave","settings","start","action","chat","list","heartbeat","resume"]);
+const allowed = new Set(["create","join","leave","settings","start","action","chat","list","heartbeat","resume","skip"]);
 const BOT_NAMES = ["ليلى","عمر","سلمى","يوسف","نور","خالد","هدى","زياد","مريم","كريم","رنا","طارق","جود","ماجد","دانة","فارس","ريم","بدر"];
 const choose = <T>(items:T[]):T|null => items.length ? items[Math.floor(Math.random()*items.length)] : null;
 async function currentUser(req: Request) {
@@ -42,6 +42,7 @@ function privateState(room: any, userId: string) {
     view,
     chat: messages.filter((m: any) => m.channel === "public").slice(-30),
     wolfChat: view?.me?.role === "wolf" && view.me.alive ? messages.filter((m: any) => m.channel === "wolves").slice(-30) : [],
+    skipVotes: room.skipVotes || [],
     deadChat: view?.me && !view.me.alive ? messages.filter((m: any) => m.channel === "dead").slice(-30) : []
   };
 }
@@ -177,7 +178,7 @@ Deno.serve(async req => {
       const room = { code, shortCode:visible, status:"LOBBY", hostId:user.id,
         members:[{id:user.id,name:cleanName(payload.name),avatar:String(payload.avatar||"🐺").slice(0,8),left:false}],
         settings:{discussionSec:Math.max(30,Math.min(300,Number(payload.discussionSec)||120)),voteSec:Math.max(15,Math.min(120,Number(payload.voteSec)||45)),publicVotes:payload.publicVotes===true,revealRoles:payload.revealRoles!==false,public:payload.public===true,fillBots:payload.fillBots===true,playerCount:Math.max(6,Math.min(18,Number(payload.playerCount)||8))},
-        game:null,chat:[],createdAt:new Date().toISOString() };
+        game:null,chat:[],skipVotes:[],createdAt:new Date().toISOString() };
       const v=await save(room,0,"room_created");
       if(v===null)return json({ok:false,error:"code_collision"},409);
       await presence(user.id,code); await publish(room); return json({ok:true,code:visible,host:true});
@@ -215,6 +216,7 @@ Deno.serve(async req => {
         discussionMs:room.settings.discussionSec*1000,voteMs:room.settings.voteSec*1000,
         publicVotes:room.settings.publicVotes,revealRoles:room.settings.revealRoles
       }});
+      room.skipVotes=[];
       room.status="PLAYING";
     } else if(event==="action") {
       if(room.status!=="PLAYING" || !room.game)return json({ok:false,error:"game_not_started"},409);
@@ -227,6 +229,17 @@ Deno.serve(async req => {
       if(!result.ok)return json({ok:false,error:result.error},400);
       room.game=result.state;
       if(room.game.phase==="GAME_OVER")room.status="FINISHED";
+    } else if(event==="skip") {
+      if(room.status!=="PLAYING" || room.game?.phase!=="DISCUSSION")return json({ok:false,error:"wrong_phase"},409);
+      const player=room.game.players.find((p:any)=>p.id===user.id);
+      if(!player || !player.alive)return json({ok:false,error:"not_allowed"},403);
+      room.skipVotes=[...new Set([...(room.skipVotes||[]),user.id])];
+      const eligible=room.members.filter((m:any)=>!m.left && room.game.players.some((p:any)=>p.id===m.id && p.alive)).map((m:any)=>m.id);
+      if(eligible.length && eligible.every((id:string)=>room.skipVotes.includes(id))) {
+        const result=applyAction(room.game,{type:"TIMEOUT",actor:room.hostId},Math.max(Date.now(),room.game.deadline||Date.now()));
+        if(result.ok)room.game=result.state;
+        room.skipVotes=[];
+      }
     } else if(event==="chat") {
       const text=String(payload.text||"").trim().slice(0,120);
       const channel=payload.channel==="wolves"?"wolves":payload.channel==="dead"?"dead":"public";
