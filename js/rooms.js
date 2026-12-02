@@ -50,11 +50,6 @@ async function request(event,payload={},attempt=0){
  if(!response.ok||result.ok===false)throw new Error(result.error||"request_failed");
  return result;
 }
-async function stop(){
- 
- if(channel&&client)await client.removeChannel(channel);
- channel=null;ready=false;client=null;user=null;
-}
 async function getCurrentProfile(){
  await setupClient();
  const {data,error}=await client.auth.getSession();
@@ -100,5 +95,5 @@ async function resetPassword(email){
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)throw error;
 }
-window.LunarisRooms={init,request,stop,getCurrentProfile,signUp,signIn,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
+window.LunarisRooms={init,request,getCurrentProfile,signUp,signIn,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
 })();
