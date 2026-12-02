@@ -153,8 +153,6 @@ const line=(v,e)=>{switch(e.kind){
   case"revote":return`تعادلت الأصوات: إعادة التصويت بين ${e.candidates.map(nm).join(" و")}.`;
   case"no_execution":return"لا إعدام اليوم.";case"hunter_skipped":return"الصياد لم يطلق رصاصته.";
   case"game_over":return`انتهت اللعبة: فاز ${e.winner==="wolves"?"الذئاب":"القرويون"}.`;default:return""}};
-const grid=(ids,sel,a)=>`<div class="grid">${ids.map(id=>`<button class="t" data-a="${a}" data-t="${id}" aria-pressed="${sel===id}">${nm(id)}</button>`).join("")}</div>`;
-const ok=(l,x="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"} ${x}>${l}</button>`;
 async function loadVaultAssets(){
  const token=++vaultLoadToken,category=vaultTab==="avatars"?"avatar":"cover";
  vaultLoading=true;vaultError="";vaultAssets=[];render();
@@ -310,8 +308,6 @@ if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("i
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
 /* ===== Lunaris UI layer (engine untouched) ===== */
 const sv=()=>{try{return JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{return{}}};
-function plate(){return`<div class="plate"><span class="pav">${esc((myName||"ل").trim().slice(0,1))}</span><div><b>${esc(myName)}</b></div></div>`}
-function avOf(id){return String(G.players.find(p=>p.id===id)?.name||"؟").trim().slice(0,1)}
 
 const __render=render;let lk="";render=function(){__render();const k=G?"game":scr;document.body.dataset.scr=k;document.body.dataset.ph=G?pr().phase:"";if(k!==lk){lk=k;app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")}};
 
