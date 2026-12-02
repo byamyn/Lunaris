@@ -704,6 +704,9 @@ body[data-scr="lobby"] .lobby-top .hn{
   line-height:1.05;
 }
 body[data-scr="lobby"] .lobby-top .hn small{
+  display:block;
+  width:max-content;
+  max-width:100%;
   margin-top:2px;
   font-size:.58rem;
   line-height:1;
@@ -736,7 +739,15 @@ body[data-scr="lobby"] .lobby-feedback p{margin:0}
   direction:rtl;
 }
 .settings-panel h2{margin:0 0 8px;color:#e5d4b8;font-size:1.15rem;text-align:center}
-.settings-panel .settings-action{width:100%;min-height:48px;text-align:center}
+.settings-panel .settings-action{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  min-height:48px;
+  text-align:center;
+}
 .settings-panel .settings-logout{border-color:rgba(154,65,72,.45);color:#d69b9d;background:rgba(90,35,40,.18)}
 .settings-panel .link{min-height:40px}
 
@@ -823,6 +834,7 @@ body[data-scr="lobby"] .dock{
 body[data-scr="lobby"] .dock button{
   flex:none;
   width:56px;
+  min-width:56px;
   min-height:56px;
   padding:6px 0;
   display:flex;
@@ -833,10 +845,16 @@ body[data-scr="lobby"] .dock button{
   border:1px solid rgba(190,164,124,.16);
   border-radius:8px;
   background:rgba(25,25,29,.86);
-  color:#bcb4a8;
+  color:#d2c7b6;
   font-size:.68rem;
+  transition:border-color .16s ease, box-shadow .16s ease, background .16s ease, transform .12s ease;
 }
 body[data-scr="lobby"] .dock button i{
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  color:#d9b97a;
   font-size:1.25rem;
   line-height:1.2;
 }
@@ -851,13 +869,6 @@ body[data-scr="lobby"] .lobby-play{
 
 
 /* ===== Lobby refinement: SVG navigation and player progress ===== */
-body[data-scr="lobby"] .dock button i{
-  display:grid;
-  place-items:center;
-  width:24px;
-  height:24px;
-  color:#d9b97a;
-}
 body[data-scr="lobby"] .dock button i svg,
 .settings-panel .settings-action svg{
   display:block;
@@ -869,12 +880,6 @@ body[data-scr="lobby"] .dock button i svg,
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-body[data-scr="lobby"] .dock button{
-  min-width:56px;
-  min-height:56px;
-  color:#d2c7b6;
-  transition:border-color .16s ease, box-shadow .16s ease, background .16s ease, transform .12s ease;
-}
 body[data-scr="lobby"] .dock button:active,
 body[data-scr="lobby"] .dock button:focus-visible{
   border-color:#d9b97a;
@@ -883,11 +888,6 @@ body[data-scr="lobby"] .dock button:focus-visible{
   box-shadow:0 0 0 1px rgba(217,185,122,.28),0 0 16px rgba(217,185,122,.2);
 }
 body[data-scr="lobby"] .dock button:active{transform:scale(.96)}
-body[data-scr="lobby"] .lobby-top .hn small{
-  display:block;
-  width:max-content;
-  max-width:100%;
-}
 body[data-scr="lobby"] .lobby-top .hn small::after{
   content:"";
   display:block;
@@ -896,12 +896,6 @@ body[data-scr="lobby"] .lobby-top .hn small::after{
   margin-top:4px;
   border-radius:2px;
   background:linear-gradient(to left,#d9b97a var(--xp,0%),rgba(255,255,255,.12) 0);
-}
-.settings-panel .settings-action{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
 }
 .settings-panel .settings-action svg{color:#d9b97a;flex:none}
 .settings-panel .settings-sound[aria-pressed="true"]{border-color:#d9b97a}
