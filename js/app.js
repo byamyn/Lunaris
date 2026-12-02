@@ -56,8 +56,6 @@ async function loop(){
     break
   }}finally{running=false}
 }
-async function initLB(){err="";rooms=[];scr="rooms";render();try{await roomSession.ensureRemote();if(remote){render();return}const r=await window.LunarisRooms.request("list");rooms=(r.rooms||[]).map(x=>({c:x.code,h:x.hostName,n:x.playerCount,cap:x.maxPlayers}));render()}catch(e){err=e.message==="anonymous_auth_disabled"?"فعّل تسجيل الدخول المجهول في Supabase حتى يتمكن اللاعبون من دخول الغرف.":"تعذّر تحميل الغرف العامة";render()}}
-
 async function refreshPlayRooms(){
  if(roomsLoading)return;
  roomsLoading=true;err='';rooms=[];render();
@@ -119,7 +117,6 @@ function home(){
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
   if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv,esc,profileAvatar,myName,err});
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
-  if(scr==="rooms")return window.LunarisRoomsPage.renderList({e,rooms,esc});
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,err});
   if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets});
@@ -153,7 +150,7 @@ document.addEventListener("click",e=>{
     case"rename":scr="login";err="";render();break;
     case"play":err="";scr="play";roomsLoading=false;render();refreshPlayRooms();break;
     case"refresh-rooms":refreshPlayRooms();break;
-    case"rooms":initLB();break;
+    
     case"jr":if(t)roomSession.connect(t,false);break;
     case"prof":err="";scr="prof";render();break;
     case"psave":{const x=clean($("#pn").value);if(x){myName=x;try{localStorage.setItem("lg_name",x)}catch{}err="تم الحفظ"}else err="اكتب اسماً";render();break}
