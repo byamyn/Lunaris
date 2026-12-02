@@ -32,16 +32,23 @@ async function save(room: any, version: number, event = "state_changed") {
   const row = Array.isArray(data) ? data[0] : data;
   return row?.committed === true ? Number(row.version) : null;
 }
+function privateState(room: any, userId: string) {
+  const view = room.game ? viewFor(room.game, userId) : null;
+  const messages = room.chat || [];
+  return {
+    room: { code: room.shortCode, status: room.status, hostId: room.hostId, members: room.members.filter((x: any) => !x.left), settings: room.settings },
+    view,
+    chat: messages.filter((m: any) => m.channel === "public").slice(-30),
+    wolfChat: view?.me?.role === "wolf" && view.me.alive ? messages.filter((m: any) => m.channel === "wolves").slice(-30) : [],
+    deadChat: view?.me && !view.me.alive ? messages.filter((m: any) => m.channel === "dead").slice(-30) : []
+  };
+}
 async function publish(room: any) {
   if (!room) return;
   await Promise.all((room.members || []).filter((m: any) => !m.left).map(async (m: any) => {
     const channel = admin.channel("user:" + m.id, { config: { private: true } });
     try {
-      await channel.send({ type: "broadcast", event: "lunaris-state", payload: {
-        room: { code: room.shortCode, status: room.status, hostId: room.hostId, members: room.members.filter((x: any) => !x.left), settings: room.settings },
-        view: room.game ? viewFor(room.game, m.id) : null,
-        chat: (room.chat || []).slice(-30)
-      }});
+      await channel.send({ type: "broadcast", event: "lunaris-state", payload: privateState(room, m.id) });
     } finally { await admin.removeChannel(channel); }
   }));
 }
@@ -74,10 +81,8 @@ async function sendState(userId: string, room: any | null) {
   const member = room.members.find((m: any) => m.id === userId && !m.left);
   if (!member) return publishEmpty(userId);
   const channel = admin.channel("user:" + userId, { config: { private: true } });
-  try { await channel.send({ type:"broadcast", event:"lunaris-state", payload:{
-    room:{code:room.shortCode,status:room.status,hostId:room.hostId,members:room.members.filter((m:any)=>!m.left),settings:room.settings},
-    view:room.game?viewFor(room.game,userId):null, chat:(room.chat||[]).slice(-30)
-  }}); } finally { await admin.removeChannel(channel); }
+  try { await channel.send({ type:"broadcast", event:"lunaris-state", payload:privateState(room,userId) }); }
+  finally { await admin.removeChannel(channel); }
 }
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -170,9 +175,13 @@ Deno.serve(async req => {
       room.game=result.state;
       if(room.game.phase==="GAME_OVER")room.status="FINISHED";
     } else if(event==="chat") {
-      const text=String(payload.text||"").trim().slice(0,240);
+      const text=String(payload.text||"").trim().slice(0,120);
+      const channel=payload.channel==="wolves"?"wolves":payload.channel==="dead"?"dead":"public";
       if(!text)return json({ok:false,error:"empty_message"},400);
-      room.chat=[...(room.chat||[]),{id:crypto.randomUUID(),userId:user.id,name:member.name,text,at:Date.now()}].slice(-60);
+      const player=room.game?.players?.find((p:any)=>p.id===user.id);
+      if(channel==="wolves" && (!player || !player.alive || player.role!=="wolf"))return json({ok:false,error:"not_allowed"},403);
+      if(channel==="dead" && (!player || player.alive))return json({ok:false,error:"not_allowed"},403);
+      room.chat=[...(room.chat||[]),{id:crypto.randomUUID(),userId:user.id,name:member.name,text,channel,at:Date.now()}].slice(-120);
     } else if(event==="leave") {
       if(room.game && room.status==="PLAYING") {
         const result=applyAction(room.game,{type:"LEAVE",actor:user.id},Date.now());
