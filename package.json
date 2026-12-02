@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit -p api/tsconfig.json",
     "test": "node --check supabase/functions/_shared/engine.js && node --check js/rooms.js && node --check js/app.js",
     "build": "npm run typecheck && npm test",
-    "prepare:vercel": "node scripts/prepare-vercel-public.mjs"
+    "prepare:vercel": "node scripts/prepare-vercel-public.mjs",
+    "prepare:github-pages": "npm run prepare:vercel && node scripts/prepare-github-pages.mjs"
   },
   "engines": {
     "node": ">=22 <23"
