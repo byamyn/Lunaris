@@ -8,6 +8,7 @@ const NAMES=["ليلى","عمر","سلمى","يوسف","نور","خالد","هد
 let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false,remoteView=null,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
+let authMode="signin",authBusy=false,authMessage="";
 let HOST=true,RM=null,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,bct=0,net=false,nt=0,LB=null,myAv="🐺",rooms=[],lbOn=0,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[];try{myName=localStorage.getItem("lg_name")||"";myAv=localStorage.getItem("lg_av")||"🐺"}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const AV=["🐺","🦉","🦊","🐻","🦌","🐗","🦅","🌙"];
@@ -172,8 +173,32 @@ const grid=(ids,sel,a)=>`<div class="grid">${ids.map(id=>`<button class="t" data
 const ok=(l,x="")=>`<button class="btn go" data-a="confirm" ${pick?"":"disabled"} ${x}>${l}</button>`;
 function home(){
   const e=err?`<p class="mute sm" style="color:var(--blood)">${esc(err)}</p>`:"";
-  if(scr==="login")return`<section class="hero"><div><h1>Lunaris</h1><p>اجلسوا حول النار… أحدكم ذئب.</p></div>
-<div class="card"><label for="n">اسمك</label><input id="n" type="text" maxlength="14" value="${esc(myName)}" placeholder="مثال: ليلى" autocomplete="off">${avRow()}<button class="btn go" data-a="login">دخول</button><button class="link" data-a="help">شرح الأدوار والقواعد</button><p class="mute sm" style="margin:8px 0 0;text-align:center">${stats()}</p></div></section>`;
+  if(scr==="login"){const signup=authMode==="signup";return`<section class="auth-screen">
+  <div class="auth-intro">
+    <span class="auth-kicker">LUNARIS · PLAYER ACCESS</span>
+    <h1>الليلة تبدأ<br><em>بخطوة واحدة</em></h1>
+    <p>أنشئ حسابك واحتفظ بهويتك وتقدّمك في عالم Lunaris. حساب واحد يرافقك في كل مباراة.</p>
+    <div class="auth-rule"><span></span><b>ادخل إلى ساحة اللعب</b></div>
+    <div class="auth-meta"><span>PRIVATE ROOMS</span><i></i><span>STRATEGY</span><i></i><span>18 PLAYERS</span></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-card-head"><span class="auth-step">ACCOUNT / 01</span><span class="auth-status"><i></i> اتصال آمن</span></div>
+    <h2>${signup?"إنشاء حساب جديد":"تسجيل الدخول"}</h2>
+    <p class="auth-sub">${signup?"أنشئ حسابك للانضمام إلى مجتمع اللاعبين.":"أدخل بيانات حسابك للعودة إلى ساحة اللعب."}</p>
+    <form id="auth-form" class="auth-form" novalidate>
+      ${signup?`<label for="auth-name">اسم اللاعب</label><input id="auth-name" name="name" type="text" maxlength="14" autocomplete="nickname" placeholder="الاسم الذي سيظهر للاعبين" required>`: ""}
+      <label for="auth-email">البريد الإلكتروني</label>
+      <input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr" required>
+      <label for="auth-password">كلمة المرور</label>
+      <input id="auth-password" name="password" type="password" minlength="8" autocomplete="${signup?"new-password":"current-password"}" placeholder="8 أحرف على الأقل" dir="ltr" required>
+      ${signup?`<label for="auth-confirm">تأكيد كلمة المرور</label><input id="auth-confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" dir="ltr" required>`: `<button class="auth-forgot" type="button" data-a="auth-forgot">نسيت كلمة المرور؟</button>`}
+      <button class="btn go auth-submit" type="submit" ${authBusy?"disabled":""}>${authBusy?"جارٍ التحقق…":signup?"إنشاء الحساب":"دخول إلى حسابي"}</button>
+      <p class="auth-feedback" role="status" aria-live="polite">${esc(authMessage)}</p>
+    </form>
+    <div class="auth-switch"><span>${signup?"لديك حساب بالفعل؟":"ليس لديك حساب؟"}</span><button type="button" data-a="auth-mode">${signup?"تسجيل الدخول":"إنشاء حساب"}</button></div>
+    <div class="auth-foot">LUNARIS <span>·</span> THE VILLAGE NEVER SLEEPS</div>
+  </div>
+</section>`}
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob"><div class="hud"><span class="pav">${myAv}</span><div class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></div><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></div>
 <div class="logo"><i class="mn"></i><h1>Lunaris</h1><p>اجلسوا حول النار… أحدكم ذئب</p></div>${e}
 <div class="cta"><button class="btn go play" data-a="rooms">⚔ العب الآن</button><div class="row join"><input id="k" maxlength="4" autocomplete="off" placeholder="رمز الغرفة" style="direction:ltr;text-transform:uppercase;text-align:center"><button class="btn" data-a="join">انضم</button></div></div>
@@ -268,10 +293,61 @@ function render(){
   else if(help){ov.hidden=false;ov.innerHTML=`<div class="card" style="width:min(440px,100%)"><h2>الأدوار والقواعد</h2>${Object.keys(ROLE).map(r=>`<details><summary>${ROLE[r]}</summary><p class="mute">${DESC[r]}</p></details>`).join("")}<p class="mute sm">الليل: حارس ← عرّافة ← ذئاب ← ساحرة، ثم فجر ونقاش وتصويت. عند تعادل الأصوات تُعاد الجولة بين المتعادلين، فإن تعادلوا ثانية لا إعدام. يفوز القرويون بموت كل الذئاب، والذئاب بتساوي العدد.</p><button class="btn go" data-a="hclose">فهمت</button></div>`}
   else{ov.hidden=true;ov.innerHTML=""}
 }
+async function submitAuth(){
+  const email=String($("#auth-email")?.value||"").trim().toLowerCase();
+  const password=String($("#auth-password")?.value||"");
+  const name=clean($("#auth-name")?.value||"");
+  const confirm=String($("#auth-confirm")?.value||"");
+  const signup=authMode==="signup";
+  authMessage="";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMessage="أدخل بريداً إلكترونياً صحيحاً.";render();return}
+  if(password.length<8){authMessage="كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.";render();return}
+  if(signup&&!name){authMessage="اكتب اسم اللاعب الذي سيظهر داخل اللعبة.";render();return}
+  if(signup&&password!==confirm){authMessage="كلمتا المرور غير متطابقتين.";render();return}
+  authBusy=true;render();
+  try{
+    const result=signup?await window.LunarisRooms.signUp(email,password,name):await window.LunarisRooms.signIn(email,password);
+    if(!result.session){
+      authMessage="تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم ارجع وسجّل الدخول.";
+      authBusy=false;render();return;
+    }
+    const profile=await window.LunarisRooms.saveProfile(name||result.user?.user_metadata?.display_name||email.split("@")[0]);
+    myName=profile?.display_name||name||email.split("@")[0];
+    try{localStorage.setItem("lg_name",myName)}catch{}
+    err="";authMessage="";authBusy=false;scr="lobby";render();
+  }catch(error){
+    const message=String(error?.message||"");
+    authMessage=/invalid login credentials/i.test(message)?"البريد الإلكتروني أو كلمة المرور غير صحيحة.":/user already registered|already been registered|email_exists/i.test(message)?"هذا البريد مسجّل بالفعل. انتقل إلى تسجيل الدخول.":/email not confirmed/i.test(message)?"يجب تأكيد بريدك الإلكتروني أولاً.":/password/i.test(message)&&/weak|short/i.test(message)?"كلمة المرور ضعيفة؛ استخدم 8 أحرف على الأقل.":"تعذّر إكمال العملية. تحقق من البيانات وحاول مجدداً.";
+    authBusy=false;render();
+  }
+}
+async function forgotAuthPassword(){
+  const email=String($("#auth-email")?.value||"").trim().toLowerCase();
+  if(!email){authMessage="اكتب بريدك الإلكتروني أولاً.";render();return}
+  authBusy=true;authMessage="";render();
+  try{await window.LunarisRooms.resetPassword(email);authMessage="إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور."}
+  catch(error){authMessage="تعذّر إرسال رسالة الاستعادة. تحقق من البريد وحاول مجدداً."}
+  authBusy=false;render();
+}
+async function restoreAccount(){
+  try{
+    const account=await window.LunarisRooms.getCurrentProfile();
+    if(account?.user&&!account.user.is_anonymous){
+      myName=account.profile?.display_name||account.user.user_metadata?.display_name||account.user.email?.split("@")[0]||"لاعب";
+      if(!account.profile){try{const saved=await window.LunarisRooms.saveProfile(myName);myName=saved?.display_name||myName}catch(error){console.warn("Profile bootstrap failed",error)}}
+      try{localStorage.setItem("lg_name",myName)}catch{}
+      scr="lobby";
+    }else if(location.hash.includes("error_description")){
+      authMessage="تعذّر تأكيد البريد الإلكتروني. افتح الرابط الأحدث في رسالة التأكيد.";
+    }
+  }catch(error){console.warn("Account restore failed",error)}
+  render();
+}
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,t=el.dataset.t;if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))sfx.tap();
   switch(a){
-    case"login":{const x=clean($("#n").value);if(!x){err="اكتب اسمك أولاً";render();break}myName=x;err="";try{localStorage.setItem("lg_name",x)}catch{}scr="lobby";render();break}
+    case"auth-mode":authMode=authMode==="signin"?"signup":"signin";authMessage="";render();break;
+    case"auth-forgot":forgotAuthPassword();break;
     case"rename":scr="login";err="";render();break;
     case"rooms":initLB();break;
     case"jr":if(t)connect(t,false);break;
@@ -308,7 +384,7 @@ document.addEventListener("click",e=>{
     case"tovote":say=null;if(remote){window.LunarisRooms.request("skip").catch(e=>{err="تعذر تقديم التصويت";render()});break}if(HOST)skip.add(ME);else if(RM)RM.emit("act",{type:"SKIP"});break;
   }
 });
-document.addEventListener("submit",e=>{const id=e.target.id;if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||(!RM&&!remote))return;if(remote){window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
+document.addEventListener("submit",e=>{const id=e.target.id;if(id==="auth-form"){e.preventDefault();if(!authBusy)submitAuth();return}if(id==="wf"||id==="df"){e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||(!RM&&!remote))return;if(remote){window.LunarisRooms.request("chat",{text:x,channel:id==="wf"?"wolves":"dead"}).catch(()=>{});i.value="";return}(id==="wf"?wc:dc).push({n:myName,t:x});RM.emit(id==="wf"?"wchat":"dchat",{n:myName,t:x});i.value="";render();return}
 if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("input"),x=i.value.trim();if(!x||!G)return;
   if(remote){window.LunarisRooms.request("chat",{text:x,channel:"public"}).catch(()=>{});i.value="";return}
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
@@ -327,5 +403,5 @@ function ring(v){const n=v.players.length,mode=seatMode(v),mi=v.players.findInde
 const __game=game;game=function(){let h=__game();if(G&&pr().phase==="GAME_OVER"){const v=pr(),ls=[...v.log.map(e=>line(v,e)).filter(Boolean),...notes.map(x=>"تصويت: "+x)];h=h.replace('<div class="act full">','<div class="act full"><details class="card"><summary>📜 ملخص الليالي والتصويت</summary><ul class="log" style="max-height:30dvh">'+ls.map(l=>`<li>${l}</li>`).join("")+'</ul></details>')}return h};
 const __render=render;let lk="";render=function(){__render();const k=G?"game":scr;document.body.dataset.scr=k;document.body.dataset.ph=G?pr().phase:"";if(k!==lk){lk=k;app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")}};
 
-syncSnd();setInterval(()=>{const e=$("#tm");if(e){const s=G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):-1;e.textContent=s>=0?s+" ث":"";e.style.background=s>=0&&s<=10?"#9a2f2f":"";e.style.color=s>=0&&s<=10?"#fff":""}},500);setInterval(()=>{if(remote&&window.LunarisRooms?.ready)window.LunarisRooms.request("heartbeat").catch(()=>{});else if(HOST&&G)bc()},5000);render();
+syncSnd();render();restoreAccount();setInterval(()=>{const e=$("#tm");if(e){const s=G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):-1;e.textContent=s>=0?s+" ث":"";e.style.background=s>=0&&s<=10?"#9a2f2f":"";e.style.color=s>=0&&s<=10?"#fff":""}},500);setInterval(()=>{if(remote&&window.LunarisRooms?.ready)window.LunarisRooms.request("heartbeat").catch(()=>{});else if(HOST&&G)bc()},5000);render();
 })();

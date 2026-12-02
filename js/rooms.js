@@ -1,13 +1,18 @@
 (()=>{"use strict";
 let client=null,channel=null,user=null,ready=false,publishableKey="",projectUrl="",onState=()=>{},onStatus=()=>{};
-async function init(stateCb,statusCb){
- onState=stateCb||(()=>{});onStatus=statusCb||(()=>{});
- if(ready)return user;
+async function setupClient(){
+ if(client)return;
  const cfgRes=await fetch("/api/config",{cache:"no-store"});
  if(!cfgRes.ok)throw new Error("تعذر تحميل إعدادات الاتصال");
  const cfg=await cfgRes.json();projectUrl=cfg.url;publishableKey=cfg.publishableKey;
  if(!window.supabase?.createClient)throw new Error("مكتبة الاتصال غير محملة");
- client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ client.auth.onAuthStateChange((_event,next)=>{user=next?.user||null;if(next?.access_token)client.realtime.setAuth(next.access_token)});
+}
+async function init(stateCb,statusCb){
+ onState=stateCb||(()=>{});onStatus=statusCb||(()=>{});
+ if(ready)return user;
+ await setupClient();
  let sessionResult=await client.auth.getSession();
  if(sessionResult.error)throw sessionResult.error;
  if(!sessionResult.data.session){
@@ -18,7 +23,6 @@ async function init(stateCb,statusCb){
  const session=sessionResult.data.session;
  if(!session?.access_token)throw new Error("auth_session_missing");
  user=session.user;client.realtime.setAuth(session.access_token);
- client.auth.onAuthStateChange((_event,next)=>{if(next?.access_token)client.realtime.setAuth(next.access_token)});
  channel=client.channel("user:"+user.id,{config:{private:true}});
  channel.on("broadcast",{event:"lunaris-state"},msg=>onState(msg?.payload||{}));
  await new Promise((resolve,reject)=>{
@@ -51,5 +55,50 @@ async function stop(){
  if(channel&&client)await client.removeChannel(channel);
  channel=null;ready=false;client=null;user=null;
 }
-window.LunarisRooms={init,request,stop,get user(){return user},get ready(){return ready}};
+async function getCurrentProfile(){
+ await setupClient();
+ const {data,error}=await client.auth.getSession();
+ if(error)throw error;
+ const current=data.session?.user||null;
+ if(!current)return null;
+ user=current;
+ if(current.is_anonymous)return {user:current,profile:null};
+ const {data:profile,error:profileError}=await client.from("profiles").select("display_name,avatar_url").eq("id",current.id).maybeSingle();
+ if(profileError)throw profileError;
+ return {user:current,profile};
+}
+async function signUp(email,password,displayName){
+ await setupClient();
+ const {data:sessionData}=await client.auth.getSession();
+ if(sessionData.session?.user?.is_anonymous)await client.auth.signOut();
+ const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:displayName}}});
+ if(error)throw error;
+ user=data.user||null;
+ return data;
+}
+async function signIn(email,password){
+ await setupClient();
+ const {data:sessionData}=await client.auth.getSession();
+ if(sessionData.session?.user?.is_anonymous)await client.auth.signOut();
+ const {data,error}=await client.auth.signInWithPassword({email,password});
+ if(error)throw error;
+ user=data.user||null;
+ return data;
+}
+async function saveProfile(displayName){
+ await setupClient();
+ const {data:authData,error:authError}=await client.auth.getUser();
+ if(authError)throw authError;
+ if(!authData.user||authData.user.is_anonymous)throw new Error("authenticated_account_required");
+ const safeName=String(displayName||"Player").replace(/[<>]/g,"").trim().slice(0,14)||"Player";
+ const {data,error}=await client.from("profiles").upsert({id:authData.user.id,display_name:safeName},{onConflict:"id"}).select("display_name,avatar_url").single();
+ if(error)throw error;
+ return data;
+}
+async function resetPassword(email){
+ await setupClient();
+ const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+ if(error)throw error;
+}
+window.LunarisRooms={init,request,stop,getCurrentProfile,signUp,signIn,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
 })();
