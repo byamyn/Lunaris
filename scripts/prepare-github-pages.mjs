@@ -43,6 +43,7 @@ await rewrite("index.html", [
   ['src="/js/controllers/room-session.js?v=refactor-room-session-1"', 'src="js/controllers/room-session.js?v=refactor-room-session-1"'],
   ['src="/js/controllers/vault.js?v=refactor-vault-controller-1"', 'src="js/controllers/vault.js?v=refactor-vault-controller-1"'],
   ['src="/js/controllers/form-events.js?v=refactor-form-events-1"', 'src="js/controllers/form-events.js?v=refactor-form-events-1"'],
+  ['src="/js/controllers/click-events.js?v=refactor-click-events-1"', 'src="js/controllers/click-events.js?v=refactor-click-events-1"'],
   ['src="/js/core/stats.js?v=refactor-stats-1"', 'src="js/core/stats.js?v=refactor-stats-1"'],
   ['src="/js/pages/dialogs.js?v=refactor-dialogs-1"', 'src="js/pages/dialogs.js?v=refactor-dialogs-1"'],
   ['src="/js/pages/overlay.js?v=refactor-overlay-1"', 'src="js/pages/overlay.js?v=refactor-overlay-1"'],
