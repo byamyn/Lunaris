@@ -8,7 +8,7 @@ const NAMES=["ليلى","عمر","سلمى","يوسف","نور","خالد","هد
 let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
-let authMode="signin",authBusy=false,authMessage="";
+let authMode="signin",authBusy=false,authMessage="",settings=false;
 let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,myAv="🐺",rooms=[],sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[];try{myName=localStorage.getItem("lg_name")||"";myAv=localStorage.getItem("lg_av")||"🐺"}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const AV=["🐺","🦉","🦊","🐻","🦌","🐗","🦅","🌙"];
@@ -166,7 +166,7 @@ function home(){
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob">
 <header class="lobby-top">
   <div class="hud"><span class="pav">${myAv}</span><div class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></div><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></div>
-  <button class="lobby-settings" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
+  <button class="lobby-settings" type="button" data-a="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
 </header>
 <div class="lobby-feedback">${e}</div>
 <button class="btn go play lobby-play" data-a="rooms">⚔ العب الآن</button>
@@ -260,7 +260,7 @@ function render(){
   const ni=document.querySelector("#f input,#wf input,#df input");if(ni){ni.value=val;if(foc)ni.focus()}
   const m=$("#m");if(m)m.scrollTop=m.scrollHeight;
   if(reveal&&G){const v=pr();if(!ov.querySelector(".flip")){ov.hidden=false;ov.innerHTML=`<div style="width:min(440px,100%)"><button class="flip" data-a="flip" aria-label="اضغط لكشف دورك"><div class="fi"><div class="fc f">اضغط لكشف دورك<br>🌙</div><div class="fc b ${v.me.role==="wolf"?"wf":""}"><div class="big">${ROLE[v.me.role]}</div><p>${DESC[v.me.role]}</p>${v.me.role==="wolf"?`<p class="sm">زميلك: ${v.players.filter(p=>p.role==="wolf"&&p.id!==ME).map(p=>esc(p.name)).join("، ")||"لا أحد"}</p>`:""}</div></div></button><button class="btn go" data-a="rok" id="rok" hidden>ابدأ الليلة الأولى</button></div>`}}
-  else if(help){ov.hidden=false;ov.innerHTML=`<div class="card" style="width:min(440px,100%)"><h2>الأدوار والقواعد</h2>${Object.keys(ROLE).map(r=>`<details><summary>${ROLE[r]}</summary><p class="mute">${DESC[r]}</p></details>`).join("")}<p class="mute sm">الليل: حارس ← عرّافة ← ذئاب ← ساحرة، ثم فجر ونقاش وتصويت. عند تعادل الأصوات تُعاد الجولة بين المتعادلين، فإن تعادلوا ثانية لا إعدام. يفوز القرويون بموت كل الذئاب، والذئاب بتساوي العدد.</p><button class="btn go" data-a="hclose">فهمت</button></div>`}
+  else if(settings){ov.hidden=false;ov.innerHTML=`<div class="card settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title"><h2 id="settings-title">الإعدادات</h2><button class="btn settings-action" data-a="snd">${mute?"🔇 تشغيل الصوت":"🔊 كتم الصوت"}</button><button class="btn settings-action" data-a="settings-help">📖 القواعد والأدوار</button><button class="btn settings-action settings-logout" data-a="logout">تسجيل الخروج</button><button class="link" data-a="settings-close">إغلاق</button></div>`}\n  else if(help){ov.hidden=false;ov.innerHTML=`<div class="card" style="width:min(440px,100%)"><h2>الأدوار والقواعد</h2>${Object.keys(ROLE).map(r=>`<details><summary>${ROLE[r]}</summary><p class="mute">${DESC[r]}</p></details>`).join("")}<p class="mute sm">الليل: حارس ← عرّافة ← ذئاب ← ساحرة، ثم فجر ونقاش وتصويت. عند تعادل الأصوات تُعاد الجولة بين المتعادلين، فإن تعادلوا ثانية لا إعدام. يفوز القرويون بموت كل الذئاب، والذئاب بتساوي العدد.</p><button class="btn go" data-a="hclose">فهمت</button></div>`}
   else{ov.hidden=true;ov.innerHTML=""}
 }
 async function submitAuth(){
@@ -313,6 +313,15 @@ async function restoreAccount(){
   }catch(error){console.warn("Account restore failed",error)}
   render();
 }
+async function logoutAccount(){
+  try{
+    if(remote){try{await window.LunarisRooms.request("leave")}catch{}}
+    await window.LunarisRooms.signOut();
+    G=null;ROST=[];remote=false;remoteStarted=false;HOST=true;joined=false;settings=false;help=false;
+    myName="";try{localStorage.removeItem("lg_name")}catch{}
+    authMode="signin";authMessage="";authBusy=false;err="";scr="login";render();
+  }catch(error){err="تعذّر تسجيل الخروج. حاول مرة أخرى.";settings=true;render()}
+}
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,t=el.dataset.t;if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))sfx.tap();
   switch(a){
@@ -340,8 +349,8 @@ document.addEventListener("click",e=>{
     case"sh":sheet=sheet===t?"":t;render();break;case"shx":sheet="";render();break;
     case"flip":el.classList.add("open");$("#rok").hidden=false;break;
     case"rok":reveal=false;render();loop();break;
-    case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}syncSnd();break;
-    case"help":help=true;render();break;case"hclose":help=false;render();break;
+    case"snd":mute=!mute;try{localStorage.setItem("lg_mute",mute?"1":"0")}catch{}syncSnd();render();break;
+    case"help":help=true;render();break;case"hclose":help=false;render();break;\n    case"settings":settings=true;render();break;case"settings-close":settings=false;render();break;case"settings-help":settings=false;help=true;render();break;case"logout":logoutAccount();break;
     case"again":if(remote){leave();G=null;scr="lobby";err="";render();break}G=null;scr="lobby";render();break;
     case"pick":pick=pick===t?null:t;render();break;
     case"confirm":{const k=pr().prompt.kind,ty={guard:"GUARD",seer:"SEER",hunter:"HUNTER_SHOOT"}[k];if(pick&&ty)act({type:ty,actor:ME,target:pick});break}
