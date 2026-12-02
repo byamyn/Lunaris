@@ -1687,3 +1687,30 @@ body[data-scr="lobby"] .dock button span {
   width:100%;
   text-align:center;
 }
+
+
+/* Slightly enlarge the player profile card in the lobby header. */
+body[data-scr="lobby"] .lobby-top .hud{
+  max-width: min(58%, 250px);
+  padding:5px 9px;
+  gap:8px;
+  border-radius:10px;
+}
+body[data-scr="lobby"] .lobby-top .pav{
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  font-size:19px;
+}
+body[data-scr="lobby"] .lobby-top .hn{
+  font-size:.8rem;
+  line-height:1.12;
+}
+body[data-scr="lobby"] .lobby-top .hn small{
+  margin-top:3px;
+  font-size:.62rem;
+}
+@media(max-width:360px){
+  body[data-scr="lobby"] .lobby-top .hud{max-width:60%;padding:4px 7px;gap:6px}
+  body[data-scr="lobby"] .lobby-top .pav{width:32px;height:32px;flex-basis:32px}
+}
