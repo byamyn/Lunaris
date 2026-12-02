@@ -4,10 +4,10 @@ const { createGame, applyAction, viewFor, canGuardTarget } = window.LunarisEngin
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const { ROLE, DESC, NAMES, RI } = window.LunarisConfig;
 let ME="me",app=$("#app"),ov=$("#ov");
-let remote=false,remoteStarted=false;
+let remote=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false,profileAvatar="";
-let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
+let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
 const isH=id=>!String(id).startsWith("bot_");
@@ -118,15 +118,15 @@ function post(n,x){chat.push({n,t:x})}
 function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botReply(x,n)}
 function rs(){sheet="";lastVN="";pph="";chat=[];wc=[];dc=[];heat={};talked=-1;pick=null;ballots={};voteNote=null;notes=[];suspects=new Set();seerSus=null;prevDead=new Set();lastPh=null;rec=false;fresh=[];skip=new Set()}
 const clean=s=>String(s||"").replace(/[<>&"']/g,"").trim().slice(0,14);
-function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;remoteStarted=false;HOST=true;joined=false;return}HOST=true;joined=false}
+function leave(){if(remote){void window.LunarisRooms.request("leave").catch(()=>{});G=null;ROST=[];remote=false;;HOST=true;;return}HOST=true;}
 async function ensureRemote(){
  if(remote&&window.LunarisRooms?.ready)return;
  await window.LunarisRooms.init(data=>{applyRemoteState(data)},connected=>{net=!connected;render()});
  ME=window.LunarisRooms.user.id;
- if(!remote){remote=true;try{const resumed=await window.LunarisRooms.request("resume");code=resumed.code||code;remoteStarted=true;scr="wait";}catch{remote=false}}
+ if(!remote){remote=true;try{const resumed=await window.LunarisRooms.request("resume");code=resumed.code||code;;scr="wait";}catch{remote=false}}
 }
 async function connect(c,host){
- try{await ensureRemote();if(remote){render();return}remote=true;remoteStarted=false;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
+ try{await ensureRemote();if(remote){render();return}remote=true;;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
   const event=host?"create":"join";
   const payload=host?{name:myName,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code:c,name:myName};
   const result=await window.LunarisRooms.request(event,payload);code=result.code||c;
@@ -135,11 +135,11 @@ async function connect(c,host){
 function applyRemoteState(data){
  if(!remote)return;
  const room=data.room||null;
- if(!room){G=null;ROST=[];HOST=true;remoteStarted=false;scr="lobby";render();return}
+ if(!room){G=null;ROST=[];HOST=true;;scr="lobby";render();return}
  code=room.code;HOST=room.hostId===ME;ROST=(room.members||[]).map(m=>({id:m.id,name:m.name}));
  cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0};
  const next=data.view||null;
- if(next&&!G){rs();reveal=true;remoteStarted=true}
+ if(next&&!G){rs();reveal=true;}
  if(next){G=next;scr="game"}else{G=null;scr="wait"}
  skip=new Set(data.skipVotes||[]);chat=(data.chat||[]).map(m=>({n:m.name,t:m.text}));wc=(data.wolfChat||[]).map(m=>({n:m.name,t:m.text}));dc=(data.deadChat||[]).map(m=>({n:m.name,t:m.text}));
  render();
@@ -252,7 +252,7 @@ async function logoutAccount(){
   try{
     if(remote){try{await window.LunarisRooms.request("leave")}catch{}}
     await window.LunarisRooms.signOut();
-    G=null;ROST=[];remote=false;remoteStarted=false;HOST=true;joined=false;settings=false;help=false;
+    G=null;ROST=[];remote=false;;HOST=true;;settings=false;help=false;
     myName="";profileAvatar="";try{localStorage.removeItem("lg_name")}catch{}
     authMode="signin";authMessage="";authBusy=false;err="";scr="login";render();
   }catch(error){err="تعذّر تسجيل الخروج. حاول مرة أخرى.";settings=true;render()}
