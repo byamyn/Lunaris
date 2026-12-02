@@ -13,6 +13,7 @@ const shortCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n 
 const dbCode = (s: string) => s + "-LUN";
 const allowed = new Set(["create","join","leave","settings","start","action","chat","list","heartbeat","resume","skip"]);
 const BOT_NAMES = ["ليلى","عمر","سلمى","يوسف","نور","خالد","هدى","زياد","مريم","كريم","رنا","طارق","جود","ماجد","دانة","فارس","ريم","بدر"];
+const secureRandom = () => { const value = new Uint32Array(1); crypto.getRandomValues(value); return value[0] / 4294967296; };
 const choose = <T>(items:T[]):T|null => items.length ? items[Math.floor(Math.random()*items.length)] : null;
 async function currentUser(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -214,7 +215,7 @@ Deno.serve(async req => {
       const botNames=BOT_NAMES.filter(name=>!used.has(name)).sort(()=>Math.random()-.5);
       const gamePlayers=players.map((m:any)=>({id:m.id,name:m.name}));
       for(let i=0;gamePlayers.length<desired;i++)gamePlayers.push({id:"bot_"+i,name:botNames[i]||("ضيف "+(i+1))});
-      room.game=createGame({players:gamePlayers,now:Date.now(),rng:Math.random,settings:{
+      room.game=createGame({players:gamePlayers,now:Date.now(),rng:secureRandom,settings:{
         discussionMs:room.settings.discussionSec*1000,voteMs:room.settings.voteSec*1000,
         publicVotes:room.settings.publicVotes,revealRoles:room.settings.revealRoles
       }});
