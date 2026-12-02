@@ -26,7 +26,7 @@ async function init(stateCb,statusCb){
     else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){onStatus(false);if(!ready)reject(new Error("realtime_unavailable"));}
    });
  });
- heartbeat=window.setInterval(()=>{if(ready)request("heartbeat").catch(()=>{});},12000);
+
  return user;
 }
 async function request(event,payload={}){
