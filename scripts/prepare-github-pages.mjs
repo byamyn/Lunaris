@@ -33,6 +33,7 @@ await rewrite("index.html", [
   ['src="/js/pages/profile.js?v=refactor-pages-1"', 'src="js/pages/profile.js?v=refactor-pages-1"'],
   ['src="/js/pages/vault.js?v=refactor-pages-1"', 'src="js/pages/vault.js?v=refactor-pages-1"'],
   ['src="/js/pages/auth.js?v=refactor-auth-1"', 'src="js/pages/auth.js?v=refactor-auth-1"'],
+  ['src="/js/pages/home.js?v=refactor-home-1"', 'src="js/pages/home.js?v=refactor-home-1"'],
   ['src="/js/app.js?v=refactor-pages-1"', 'src="js/app.js?v=refactor-pages-1"'],
 ]);
 await rewrite("styles.css", [
