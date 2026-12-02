@@ -9,9 +9,9 @@ let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false,remoteStarted=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,running=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false;
-let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,myAv="🐺",rooms=[],sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[];try{myName=localStorage.getItem("lg_name")||"";myAv=localStorage.getItem("lg_av")||"🐺"}catch{}
+let HOST=true,ROST=[],scr="login",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",joined=false,net=false,rooms=[],sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[];try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
-const AV=["🐺","🦉","🦊","🐻","🦌","🐗","🦅","🌙"];
+
 const isH=id=>!String(id).startsWith("bot_");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.floor(Math.random()*a.length)];
 const pr=()=>remote?G:viewFor(G,ME),nm=id=>esc(G.players.find(p=>p.id===id).name),rl=id=>G.players.find(p=>p.id===id).role;
@@ -98,7 +98,7 @@ async function loop(){
   }}finally{running=false}
 }
 async function initLB(){err="";rooms=[];scr="rooms";render();try{await ensureRemote();if(remote){render();return}const r=await window.LunarisRooms.request("list");rooms=(r.rooms||[]).map(x=>({c:x.code,h:x.hostName,n:x.playerCount,cap:x.maxPlayers}));render()}catch(e){err=e.message==="anonymous_auth_disabled"?"فعّل تسجيل الدخول المجهول في Supabase حتى يتمكن اللاعبون من دخول الغرف.":"تعذّر تحميل الغرف العامة";render()}}
-const avRow=()=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">${AV.map((x,i)=>`<button class="avb${x===myAv?" on":""}" data-a="av" data-t="${i}" aria-label="صورة ${i+1}">${x}</button>`).join("")}</div>`;
+
 function post(n,x){chat.push({n,t:x})}
 function hear(x,n){if(!G)return;for(const p of G.players)if(!isH(p.id)&&p.alive&&x.includes(p.name))accuse(p.id,2);botReply(x,n)}
 function rs(){sheet="";lastVN="";pph="";chat=[];wc=[];dc=[];heat={};talked=-1;pick=null;ballots={};voteNote=null;notes=[];suspects=new Set();seerSus=null;prevDead=new Set();lastPh=null;rec=false;fresh=[];skip=new Set()}
@@ -113,7 +113,7 @@ async function ensureRemote(){
 async function connect(c,host){
  try{await ensureRemote();if(remote){render();return}remote=true;remoteStarted=false;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
   const event=host?"create":"join";
-  const payload=host?{name:myName,avatar:myAv,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code:c,name:myName,avatar:myAv};
+  const payload=host?{name:myName,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code:c,name:myName};
   const result=await window.LunarisRooms.request(event,payload);code=result.code||c;
  }catch(e){console.error("Lunaris room connection failed",e);remote=false;G=null;err=e.message==="room_not_found"?"لم يتم العثور على الغرفة بهذا الرمز":e.message==="anonymous_auth_disabled"?"يجب تفعيل الدخول المجهول في Supabase أولاً":"تعذّر الاتصال بالغرفة: "+e.message;scr="lobby";render()}
 }
@@ -121,7 +121,7 @@ function applyRemoteState(data){
  if(!remote)return;
  const room=data.room||null;
  if(!room){G=null;ROST=[];HOST=true;remoteStarted=false;scr="lobby";render();return}
- code=room.code;HOST=room.hostId===ME;ROST=(room.members||[]).map(m=>({id:m.id,name:m.name,a:m.avatar||"🐺"}));
+ code=room.code;HOST=room.hostId===ME;ROST=(room.members||[]).map(m=>({id:m.id,name:m.name}));
  cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0};
  const next=data.view||null;
  if(next&&!G){rs();reveal=true;remoteStarted=true}
@@ -165,7 +165,7 @@ function home(){
 </section>`}
   if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1,xp=((st.p||0)%3)/3*100;return`<section class="hero lob">
 <header class="lobby-top">
-  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${myAv}</span><span class="hn"><b>${esc(myName)}</b><small style="--xp:${xp}%">المستوى ${lv}</small></span></button>
+  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small style="--xp:${xp}%">المستوى ${lv}</small></span></button>
   <button class="lobby-settings" type="button" data-a="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg></button>
 </header>
 <div class="lobby-feedback">${e}</div>
@@ -179,7 +179,7 @@ function home(){
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
     const p=s.p||0,w=s.w||0;
-    return`<section class="hero"><div><h1>${myAv} ${esc(myName)}</h1></div><div class="card">${e}<label for="pn">الاسم</label><input id="pn" maxlength="14" value="${esc(myName)}" autocomplete="off">${avRow()}<button class="btn go" data-a="psave">حفظ</button>
+    return`<section class="hero"><div><h1>${esc(myName)}</h1></div><div class="card">${e}<label for="pn">الاسم</label><input id="pn" maxlength="14" value="${esc(myName)}" autocomplete="off"><button class="btn go" data-a="psave">حفظ</button>
 <h3 style="margin-top:14px">إحصائياتك (على هذا الجهاز)</h3><ul class="pl"><li><b>المباريات</b><span class="tag">${p}</span></li><li><b>الانتصارات</b><span class="tag g">${w}</span></li><li><b>نسبة الفوز</b><span class="tag">${p?Math.round(w*100/p)+"٪":"—"}</span></li></ul>
 <h3 style="margin-top:12px">آخر المباريات</h3>${h.length?`<ul class="pl">${h.slice(0,8).map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute sm">لا مباريات بعد.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`}
   if(scr==="hist"){let h=[];try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]")}catch{}
@@ -195,7 +195,7 @@ function home(){
 <button class="btn go" data-a="mk2">إنشاء الغرفة</button><button class="link" data-a="back">رجوع</button></div></section>`}
   const n=ROST.length,tot=cfg.fill?Math.max(cfg.n,n):n,okk=tot>=6&&tot<=18;
   return`<section class="hero"><div><h1>غرفة الانتظار</h1>${remote?`<p>رمز الغرفة: <b style="letter-spacing:4px;direction:ltr;display:inline-block">${esc(code.toUpperCase())}</b></p>`:"<p>تدرّب ضد البوتات</p>"}</div>
-<div class="card">${e}<h3>اللاعبون (${n})</h3><ul class="pl">${ROST.map((r,i)=>`<li><b>${r.a||"🐺"} ${esc(r.name)}</b><span class="tag ${i?"":"g"}">${i?(r.id===ME?"أنت · جاهز":"🟢 متصل · جاهز"):"👑 المضيف"}</span></li>`).join("")}</ul>
+<div class="card">${e}<h3>اللاعبون (${n})</h3><ul class="pl">${ROST.map((r,i)=>`<li><b>${esc(r.name)}</b><span class="tag ${i?"":"g"}">${i?(r.id===ME?"أنت · جاهز":"🟢 متصل · جاهز"):"👑 المضيف"}</span></li>`).join("")}</ul>
 <p class="mute sm">النقاش ${cfg.d} ث · التصويت ${cfg.v} ث · ${cfg.pv?"علني":"سري"} · ${cfg.rr?"تُكشف هوية الخارج":"هوية الخارج مخفية"}${cfg.fill?" · يكمّل البوتات حتى "+tot:""}</p>
 ${HOST?`<button class="btn go" data-a="go" ${okk?"":"disabled"}>ابدأ المباراة</button>${okk?"":'<p class="mute sm">يلزم ٦ لاعبين على الأقل (أو فعّل البوتات).</p>'}`:'<p class="mute">بانتظار المضيف ليبدأ المباراة…</p>'}${remote?'<div class="row"><button class="btn" data-a="copy">نسخ الرمز</button><button class="btn" data-a="share">مشاركة</button></div>':""}<button class="link" data-a="exit">خروج</button></div></section>`}
 function nightH(v){const p=v.prompt;
@@ -331,7 +331,6 @@ document.addEventListener("click",e=>{
     case"rooms":initLB();break;
     case"jr":if(t)connect(t,false);break;
     case"prof":err="";scr="prof";render();break;
-    case"av":{const q=$("#n")||$("#pn"),tv=q?q.value:null;myAv=AV[+t]||myAv;try{localStorage.setItem("lg_av",myAv)}catch{}render();const z=$("#n")||$("#pn");if(z&&tv!=null)z.value=tv;break}
     case"psave":{const x=clean($("#pn").value);if(x){myName=x;try{localStorage.setItem("lg_name",x)}catch{}err="تم الحفظ"}else err="اكتب اسماً";render();break}
     case"copy":try{navigator.clipboard.writeText(code.toUpperCase());err="تم نسخ الرمز"}catch{err="الرمز: "+code.toUpperCase()}render();break;
     case"share":{const tx="انضم إلى غرفتي في Lunaris برمز "+code.toUpperCase();try{navigator.share?navigator.share({title:"Lunaris",text:tx}):navigator.clipboard.writeText(tx)}catch{}break}
@@ -370,8 +369,8 @@ if(e.target.id!=="f")return;e.preventDefault();const i=e.target.querySelector("i
   post(myName,x);if(HOST)hear(x,myName);i.value="";render()});
 /* ===== Lunaris UI layer (engine untouched) ===== */
 const sv=()=>{try{return JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{return{}}};
-function plate(){return`<div class="plate"><span class="pav">${myAv}</span><div><b>${esc(myName)}</b></div></div>`}
-function avOf(id){const r=ROST.find(x=>x.id===id);if(r&&r.a)return r.a;if(id===ME)return myAv;let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return AV[h%AV.length]}
+function plate(){return`<div class="plate"><span class="pav">${esc((myName||"ل").trim().slice(0,1))}</span><div><b>${esc(myName)}</b></div></div>`}
+function avOf(id){return String(G.players.find(p=>p.id===id)?.name||"؟").trim().slice(0,1)}
 const RI={wolf:"🐺",villager:"🧑‍🌾",seer:"🔮",witch:"🧪",hunter:"🏹",guard:"🛡"};
 function ring(v){const n=v.players.length,mode=seatMode(v),mi=v.players.findIndex(p=>p.id===ME),R=37,sp=2*Math.PI*R/n,d=Math.min(16,sp*.8),nw=Math.min(26,sp*1.1),fs=n>12?.56:n>9?.64:.74;
   const vc={};if(v.votes)for(const t of Object.values(v.votes))vc[t]=(vc[t]||0)+1;
