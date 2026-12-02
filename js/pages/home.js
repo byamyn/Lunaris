@@ -23,4 +23,8 @@ function renderPublicRooms({rooms,roomsLoading,esc}) {
 function renderPlay({e,rooms,roomsLoading,esc}) {
  return `<section class="hero"><div><h1>ابدأ اللعب</h1></div><div class="card play-options">${e}<button class="btn go" data-a="mk">فتح غرفة</button><div class="play-divider"><span>أو</span></div><label for="join-code">رمز الغرفة</label><div class="row"><input id="join-code" type="text" maxlength="4" minlength="4" inputmode="text" autocomplete="off" placeholder="أدخل الرمز" dir="ltr" style="text-align:center;letter-spacing:5px;text-transform:uppercase"><button class="btn" data-a="join" style="width:auto;margin:0">انضمام</button></div><div class="public-rooms">${renderPublicRooms({rooms,roomsLoading,esc})}</div><button class="link" data-a="back">رجوع</button></div></section>`;
 }
-window.LunarisHomePage=Object.freeze({renderLobby,renderPlay});
+
+function renderHistory({history,ROLE}) {
+ return `<section class="hero"><div><h1>سجل المباريات</h1></div><div class="card">${history.length?`<ul class="pl">${history.map(x=>`<li><b>${new Date(x.t).toLocaleDateString("ar")} · ${ROLE[x.r]||"—"}</b><span class="tag ${x.w?"g":"w"}">${x.w?"فوز":"خسارة"}</span></li>`).join("")}</ul>`:'<p class="mute">لا مباريات بعد.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
+}
+window.LunarisHomePage=Object.freeze({renderLobby,renderPlay,renderHistory});
