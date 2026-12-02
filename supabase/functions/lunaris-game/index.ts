@@ -58,13 +58,15 @@ async function findRoom(userId: string, rooms: any[]) {
   return rooms.find(x => x.room?.members?.some((m: any) => m.id === userId && !m.left)) || null;
 }
 function advance(room: any, now: number) {
-  if (!room.game) return;
+  if (!room.game) return false;
+  const before = JSON.stringify(room.game);
   for (let i=0; i<20 && room.game.deadline !== null && room.game.deadline <= now; i++) {
     const result = applyAction(room.game, { type: "TIMEOUT", actor: room.hostId }, now);
     if (!result.ok) break;
     room.game = result.state;
   }
   if (room.game.phase === "GAME_OVER") room.status = "FINISHED";
+  return before !== JSON.stringify(room.game);
 }
 async function sendState(userId: string, room: any | null) {
   if (!room) return publishEmpty(userId);
@@ -86,6 +88,11 @@ Deno.serve(async req => {
   if (!allowed.has(event)) return json({ok:false,error:"bad_request"},400);
   if (JSON.stringify(payload).length > 16000) return json({ok:false,error:"payload_too_large"},413);
   try {
+    const { data: allowedRequest, error: limitError } = await admin.rpc("consume_room_command_limit", {
+      p_user_id: user.id, p_limit: 80, p_window_ms: 10_000, p_bucket: "lunaris_edge"
+    });
+    if (limitError) throw limitError;
+    if (allowedRequest !== true) return json({ok:false,error:"rate_limited"},429);
     const rooms = await loadRooms();
     let found = await findRoom(user.id, rooms);
     if (event === "list") {
@@ -98,7 +105,14 @@ Deno.serve(async req => {
       }))});
     }
     if (event === "heartbeat") {
-      if (found) { await presence(user.id, found.code); advance(found.room,Date.now()); const v=await save(found.room,found.version,"heartbeat"); if(v===null)return json({ok:false,error:"conflict"},409); await publish(found.room); }
+      if (found) {
+        await presence(user.id, found.code);
+        if (advance(found.room,Date.now())) {
+          const v=await save(found.room,found.version,"phase_timeout");
+          if(v===null)return json({ok:false,error:"conflict"},409);
+          await publish(found.room);
+        }
+      }
       return json({ok:true});
     }
     if (event === "create") {
