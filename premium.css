@@ -25,26 +25,14 @@ html, body {
 }
 
 body { background-color: #08090d; }
-#bg {
-  filter: saturate(.34) brightness(.35) contrast(1.08);
-  transform: scale(1.025);
-}
-body:not(.game) #bg { filter: saturate(.42) brightness(.52) contrast(1.06); }
-body.game #bg { filter: blur(9px) saturate(.28) brightness(.22); }
-#shade {
-  background:
-    radial-gradient(ellipse at 50% 22%, rgba(49, 40, 29, .16), transparent 52%),
-    linear-gradient(180deg, rgba(7, 8, 12, .12), rgba(7, 8, 12, .72) 76%, rgba(8, 9, 13, .88));
-}
-body.game #shade { background: rgba(6, 7, 10, .76); }
-body.game.night #shade { background: rgba(4, 5, 9, .84); }
-body[data-ph="DAWN"] #shade {
-  background: linear-gradient(180deg, rgba(99, 57, 40, .2), rgba(7, 8, 12, .84));
-}
-body[data-ph="VOTE"] #shade,
-body[data-ph="REVOTE"] #shade {
-  background: radial-gradient(ellipse at 50% 45%, rgba(83, 28, 34, .18), rgba(6, 7, 10, .8));
-}
+
+
+
+
+
+
+
+
 
 #app {
   max-width: 720px;
@@ -195,11 +183,8 @@ body[data-scr="wait"] .hero h1 + p b {
 .tag.g { color: #b7b39c; border-color: rgba(154, 167, 143, .28); }
 .mute { color: #a39c90; }
 .sm { font-size: .82rem; }
-body:not(.game) #shade::before {
-  opacity: .42;
-  height: 18%;
-}
-body:not(.game) #shade::after { opacity: .22; }
+
+
 
 .gs {
   gap: 12px;
@@ -374,13 +359,8 @@ body[data-scr="login"] #app{
   min-height:100svh;
   padding:24px 18px calc(24px + env(safe-area-inset-bottom));
 }
-body[data-scr="login"] #bg{
-  filter:brightness(.22) saturate(.25);
-  transform:none;
-}
-body[data-scr="login"] #shade{
-  background:rgba(5,7,11,.76);
-}
+
+
 body[data-scr="login"] .auth-screen{
   display:flex;
   align-items:center;
@@ -512,15 +492,8 @@ body[data-scr="login"] .auth-switch{
 
 
 /* ===== Authentication screen: premium multiplayer identity ===== */
-body[data-scr="login"] #bg {
-  filter: saturate(.42) brightness(.29) contrast(1.08);
-  transform: scale(1.035);
-}
-body[data-scr="login"] #shade {
-  background:
-    radial-gradient(ellipse at 50% 18%, rgba(170,135,86,.13), transparent 46%),
-    linear-gradient(180deg, rgba(5,7,12,.48), rgba(5,7,12,.88) 76%, #08090d);
-}
+
+
 body[data-scr="login"] .auth-screen {
   width:100%;
   min-height:calc(100svh - 48px - env(safe-area-inset-bottom));
@@ -866,11 +839,7 @@ body[data-scr="lobby"] .lobby-top .hn small::after{
 
 
 /* Lobby vignette: retain the central artwork while grounding the screen edges */
-body[data-scr="lobby"] #shade{
-  background:
-    radial-gradient(ellipse at center,rgba(3,5,9,0) 42%,rgba(3,5,9,.38) 100%),
-    linear-gradient(180deg,rgba(5,9,22,.06) 22%,rgba(5,9,22,.72) 100%);
-}
+
 
 /* Play entry: create or join a room */
 body[data-scr="play"] .play-options{
@@ -1562,3 +1531,7 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){
   body[data-scr="lobby"] .dock button{transition:none}
 }
+
+/* Keep the supplied background image clear and free of decorative overlays. */
+#bg { filter:none !important; transform:none !important; transition:none !important; }
+#shade { display:none !important; }
