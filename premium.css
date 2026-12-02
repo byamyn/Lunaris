@@ -1555,3 +1555,32 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
   background:radial-gradient(ellipse at 50% 62%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);
 }
 #app{z-index:2}
+
+
+/* Lobby menu: centered labels and clearer gold-accented surfaces. */
+body[data-scr="lobby"] .dock button{
+  justify-content:center;
+  background:linear-gradient(110deg,rgba(25,24,22,.88),rgba(38,32,24,.84));
+  border-color:rgba(217,185,122,.62);
+  box-shadow:
+    0 6px 20px rgba(0,0,0,.28),
+    0 0 14px rgba(217,185,122,.12),
+    inset 0 0 18px rgba(217,185,122,.055);
+}
+body[data-scr="lobby"] .dock button span{
+  text-align:center;
+}
+body[data-scr="lobby"] .dock .lobby-play{
+  background:linear-gradient(110deg,rgba(55,42,25,.94),rgba(35,29,22,.92));
+  box-shadow:
+    0 7px 22px rgba(0,0,0,.3),
+    0 0 19px rgba(217,185,122,.2),
+    inset 0 0 20px rgba(217,185,122,.1);
+}
+body[data-scr="lobby"] .dock button:hover,
+body[data-scr="lobby"] .dock button:focus-visible{
+  box-shadow:
+    0 0 0 1px rgba(217,185,122,.25),
+    0 0 20px rgba(217,185,122,.24),
+    0 8px 24px rgba(0,0,0,.34);
+}
