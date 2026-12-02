@@ -12,7 +12,7 @@ const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
 const isH=id=>!String(id).startsWith("bot_");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.floor(Math.random()*a.length)];
-const pr=()=>remote?G:viewFor(G,ME),nm=id=>esc(G.players.find(p=>p.id===id).name),rl=id=>G.players.find(p=>p.id===id).role;
+const pr=()=>remote?G:viewFor(G,ME),nm=id=>esc(G.players.find(p=>p.id===id).name);
 const alive=()=>G.players.filter(p=>p.alive),aids=()=>alive().map(p=>p.id),bots=r=>alive().filter(p=>!isH(p.id)&&(!r||p.role===r));
 const sfx = window.LunarisAudio.create(() => mute);
 function stat(w){try{const hh=JSON.parse(localStorage.getItem("lg_hist")||"[]");hh.unshift({t:Date.now(),r:G?G.players.find(p=>p.id===ME).role:"",w:!!w});localStorage.setItem("lg_hist",JSON.stringify(hh.slice(0,30)));const s=JSON.parse(localStorage.getItem("lg_stats")||"{}");s.p=(s.p||0)+1;if(w)s.w=(s.w||0)+1;localStorage.setItem("lg_stats",JSON.stringify(s))}catch{}}
@@ -89,6 +89,11 @@ const roomSession=window.LunarisRoomSession.create({
  setSkip:value=>{skip=value},setChat:value=>{chat=value},setWolfChat:value=>{wc=value},setDeadChat:value=>{dc=value},
  resetGame:rs,setReveal:value=>{reveal=value},render
 });
+const vaultController=window.LunarisVaultController.create({
+ getTab:()=>vaultTab,getToken:()=>vaultLoadToken,setToken:value=>{vaultLoadToken=value},
+ setLoading:value=>{vaultLoading=value},setError:value=>{vaultError=value},
+ setAssets:value=>{vaultAssets=value},render
+});
 function act(a){if(remote){void window.LunarisRooms.request("action",{action:a}).catch(e=>{err="تعذر تنفيذ الحركة: "+e.message;render()});pick=null;wsave=false;return}const k=a.type+(a.target||"");if(k===lastK&&Date.now()-lastT<700)return;lastK=k;lastT=Date.now();pick=null;wsave=false;if(HOST&&dispatch(a)){render();loop()}}
 
 /* ───── views ───── */
@@ -98,20 +103,6 @@ const line=(v,e)=>{switch(e.kind){
   case"revote":return`تعادلت الأصوات: إعادة التصويت بين ${e.candidates.map(nm).join(" و")}.`;
   case"no_execution":return"لا إعدام اليوم.";case"hunter_skipped":return"الصياد لم يطلق رصاصته.";
   case"game_over":return`انتهت اللعبة: فاز ${e.winner==="wolves"?"الذئاب":"القرويون"}.`;default:return""}};
-async function loadVaultAssets(){
- const token=++vaultLoadToken,category=vaultTab==="avatars"?"avatar":"cover";
- vaultLoading=true;vaultError="";vaultAssets=[];render();
- try{
-  const items=await window.LunarisRooms.listAssets(category);
-  if(token!==vaultLoadToken)return;
-  vaultAssets=items;
- }catch(error){
-  if(token!==vaultLoadToken)return;
-  vaultError=error.message||"تعذر تحميل الصور.";
- }finally{
-  if(token===vaultLoadToken){vaultLoading=false;render()}
- }
-}
 function home(){
   const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
@@ -157,8 +148,8 @@ document.addEventListener("click",e=>{
     case"copy":try{navigator.clipboard.writeText(code.toUpperCase());err="تم نسخ الرمز"}catch{err="الرمز: "+code.toUpperCase()}render();break;
     case"share":{const tx="انضم إلى غرفتي في Lunaris برمز "+code.toUpperCase();try{navigator.share?navigator.share({title:"Lunaris",text:tx}):navigator.clipboard.writeText(tx)}catch{}break}
     case"hist":scr="hist";render();break;
-    case"vault":vaultTab="avatars";scr="vault";render();loadVaultAssets();break;
-    case"vault-tab":if(t==="avatars"||t==="covers"){vaultTab=t;loadVaultAssets()}break;
+    case"vault":vaultTab="avatars";scr="vault";render();vaultController.loadVaultAssets();break;
+    case"vault-tab":if(t==="avatars"||t==="covers"){vaultTab=t;vaultController.loadVaultAssets()}break;
     case"back":scr="lobby";err="";render();break;
     case"mk":err="";scr="create";render();break;
     case"mk2":{cfg={n:+$("#cn").value,d:+$("#cd").value,v:+$("#cv").value,pv:+$("#cp").value,rr:1,fill:+$("#cf").value,pub:+$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];err="";roomSession.connect(c,true);break}
