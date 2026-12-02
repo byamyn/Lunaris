@@ -109,11 +109,12 @@ Deno.serve(async req => {
     if (event === "heartbeat") {
       if (found) {
         await presence(user.id, found.code);
-        if (advance(found.room,Date.now())) {
+        const changed = advance(found.room,Date.now());
+        if (changed) {
           const v=await save(found.room,found.version,"phase_timeout");
           if(v===null)return json({ok:false,error:"conflict"},409);
-        }
-        await publish(found.room);
+          await publish(found.room);
+        } else await sendState(user.id, found.room);
       }
       return json({ok:true});
     }
