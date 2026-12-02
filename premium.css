@@ -649,3 +649,54 @@ body[data-scr="login"] #bg{filter:saturate(.58) brightness(.58)}
  .auth-submit{margin-top:16px}
  .auth-foot{margin-top:16px;padding-top:10px}
 }
+
+
+/* ===== Lunaris: immersive player gateway ===== */
+body[data-scr="login"] #app{width:min(1240px,100%);max-width:none;min-height:100svh;padding:clamp(18px,4vw,54px) clamp(16px,5vw,64px);display:flex;align-items:center}
+body[data-scr="login"] #bg{filter:saturate(.48) brightness(.34) contrast(1.12);transform:scale(1.035)}
+body[data-scr="login"] #shade{background:radial-gradient(ellipse at 76% 35%,rgba(133,101,58,.16),transparent 42%),linear-gradient(90deg,rgba(4,6,10,.74),rgba(4,6,10,.9)),linear-gradient(180deg,rgba(3,5,9,.25),rgba(3,5,9,.82))}
+.auth-screen{width:100%;min-height:min(790px,calc(100svh - 36px));display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);align-items:center;gap:clamp(32px,7vw,100px);direction:rtl}
+.auth-world{position:relative;min-height:590px;display:flex;flex-direction:column;justify-content:space-between;padding:8px 2px 18px;overflow:hidden}
+.auth-world:before{content:"";position:absolute;inset:9% 4% 8% 0;z-index:-1;background:radial-gradient(ellipse at 48% 43%,rgba(179,139,79,.13),transparent 46%),linear-gradient(90deg,transparent,rgba(6,8,12,.12));pointer-events:none}
+.auth-world-top{display:flex;align-items:center;gap:13px;color:#d7c19a;direction:ltr;justify-content:flex-end}
+.auth-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(206,174,119,.65);transform:rotate(45deg);font:600 17px "Cinzel",Georgia,serif;color:#e2c58f}
+.auth-world-name{font:600 .8rem "Cinzel",Georgia,serif;letter-spacing:.3em}
+.auth-world-line{height:1px;width:clamp(30px,8vw,110px);background:linear-gradient(90deg,transparent,rgba(201,166,106,.7))}
+.auth-moon{position:absolute;top:14%;left:15%;width:clamp(150px,23vw,270px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 34%,#e7dfca 0,#b9b09b 43%,#827c70 69%,#393b3b 100%);opacity:.15;filter:blur(.3px);box-shadow:0 0 70px 22px rgba(191,173,137,.13),0 0 180px 70px rgba(191,173,137,.08)}
+.auth-moon:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 72% 35%,rgba(15,17,21,.88) 0 39%,transparent 40%);transform:translate(18%,-3%)}
+.auth-world-copy{position:relative;max-width:610px;margin-block:auto;padding:80px 0 70px}
+.auth-kicker{display:inline-flex;align-items:center;gap:12px;color:#c9a66a;font-size:.78rem;letter-spacing:.04em}
+.auth-kicker:before{content:"";width:30px;height:1px;background:#a9874f}
+.auth-world-copy h1{margin:25px 0 20px;color:#eee3ce;font-size:clamp(2.8rem,6vw,5.2rem);line-height:1.35;font-weight:800;text-shadow:0 8px 36px #000}
+.auth-world-copy h1 em{font-style:normal;color:#d2ad70}
+.auth-world-copy p{max-width:440px;margin:0;color:rgba(232,224,209,.72);font-size:1rem;line-height:2.1}
+.auth-world-footer{display:flex;align-items:center;gap:16px;color:rgba(211,188,148,.7);font-size:.78rem}
+.auth-world-footer i{width:3px;height:3px;border-radius:50%;background:#bd995c}
+.auth-card{position:relative;width:100%;padding:clamp(25px,3.4vw,38px);background:linear-gradient(150deg,rgba(19,22,28,.97),rgba(7,10,15,.97));border:1px solid rgba(197,158,92,.34);border-radius:7px;box-shadow:0 28px 90px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(18px);overflow:hidden}
+.auth-card:before,.auth-card:after{content:"";position:absolute;width:26px;height:26px;pointer-events:none}
+.auth-card:before{top:10px;right:10px;border-top:1px solid #b8965b;border-right:1px solid #b8965b}
+.auth-card:after{bottom:10px;left:10px;border-bottom:1px solid #b8965b;border-left:1px solid #b8965b}
+.auth-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
+.auth-step{font:600 .61rem "Cinzel",Georgia,serif;color:#c7a56b;letter-spacing:.12em}
+.auth-status{display:flex;align-items:center;gap:7px;margin-top:4px;color:#9eaa9e;font-size:.69rem;white-space:nowrap}
+.auth-status i{width:6px;height:6px;border-radius:50%;background:#a7b98d;box-shadow:0 0 9px rgba(167,185,141,.65)}
+.auth-card h2{margin:11px 0 0;color:#f1e6d1;font-size:1.65rem;font-weight:800}
+.auth-sub{margin:7px 0 0;color:#9da3a6;font-size:.84rem;line-height:1.8}
+.auth-form label{display:block;margin:15px 0 7px;color:#d4c7b1;font-size:.84rem;font-weight:600}
+.auth-form input{width:100%;min-height:52px;padding:10px 14px;border:1px solid rgba(190,164,119,.26);border-radius:4px;background:rgba(3,8,14,.76);color:#f6eddd;outline:none;transition:border-color .2s,box-shadow .2s;text-align:left;direction:ltr;font-family:"IBM Plex Sans Arabic",sans-serif}
+.auth-form input::placeholder{color:#69737b}
+.auth-form input:focus{border-color:#c9a363;box-shadow:0 0 0 3px rgba(194,157,93,.13)}
+.auth-form input#auth-name{text-align:right;direction:rtl}
+.auth-forgot{display:block;margin:10px 0 0 auto;padding:4px 0;border:0;background:none;color:#c5a36b;font-size:.78rem;cursor:pointer}
+.auth-submit{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:55px;margin-top:23px;border:1px solid #d2ae6b;border-radius:4px;background:linear-gradient(180deg,#d3b16f,#a98042);color:#1b1710;font-weight:800;box-shadow:0 7px 20px rgba(0,0,0,.24)}
+.auth-submit span{font-size:1.15rem;transition:transform .2s}
+.auth-submit:hover span{transform:translateX(-4px)}
+.auth-submit:disabled{opacity:.62;cursor:wait}
+.auth-feedback{min-height:24px;margin:10px 0 0;color:#d8b879;font-size:.79rem;line-height:1.7}
+.auth-switch{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:17px;color:#9ca3a8;font-size:.82rem}
+.auth-switch button{padding:5px;border:0;background:none;color:#e2bd7c;font:inherit;font-weight:700;cursor:pointer}
+.auth-foot{margin-top:25px;padding-top:15px;border-top:1px solid rgba(190,164,119,.15);color:rgba(205,181,139,.5);font:500 .55rem "Cinzel",Georgia,serif;letter-spacing:.18em;text-align:center;direction:ltr}
+.auth-foot span{padding:0 8px;color:#bd995c}
+@media(max-width:760px){body[data-scr="login"] #app{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}.auth-screen{min-height:calc(100svh - 40px);grid-template-columns:1fr;gap:15px;align-content:center;max-width:480px;margin:auto}.auth-world{min-height:0;padding:0 2px 2px}.auth-world-top{gap:10px}.auth-mark{width:27px;height:27px;font-size:14px}.auth-world-name{font-size:.68rem}.auth-moon{top:2px;left:7%;width:112px;opacity:.11}.auth-world-copy{padding:19px 0 15px}.auth-kicker{font-size:.7rem}.auth-world-copy h1{margin:8px 0 5px;font-size:clamp(1.9rem,8vw,2.55rem);line-height:1.28}.auth-world-copy p{max-width:390px;font-size:.79rem;line-height:1.75}.auth-world-footer{gap:10px;font-size:.67rem}.auth-card{padding:22px 19px}.auth-card-head{margin-bottom:14px}.auth-card h2{font-size:1.4rem}.auth-sub{font-size:.78rem}.auth-form label{margin-top:11px}.auth-form input{min-height:49px}.auth-submit{min-height:51px;margin-top:17px}.auth-foot{margin-top:16px;padding-top:11px}}
+@media(max-height:720px) and (max-width:760px){.auth-world-copy{padding:10px 0}.auth-world-copy h1{font-size:1.8rem}.auth-world-copy p{display:none}.auth-card{padding:17px 18px}.auth-card-head{margin-bottom:8px}.auth-form label{margin-top:8px}.auth-form input{min-height:45px}.auth-submit{min-height:47px;margin-top:12px}.auth-foot{display:none}}
+@media(prefers-reduced-motion:reduce){.auth-submit span{transition:none}}
