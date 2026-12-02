@@ -104,10 +104,7 @@ function render(){
   if(G&&!wl){wl=1;try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch{}}if(!G)wl=0;
   const ni=document.querySelector("#f input,#wf input,#df input");if(ni){ni.value=val;if(foc)ni.focus()}
   const m=$("#m");if(m)m.scrollTop=m.scrollHeight;
-  if(reveal&&G){const v=pr();if(!ov.querySelector(".flip")){ov.hidden=false;ov.innerHTML=window.LunarisDialogs.renderRoleReveal({role:v.me.role,roleName:ROLE[v.me.role],description:DESC[v.me.role],wolfNames:v.me.role==="wolf"?v.players.filter(p=>p.role==="wolf"&&p.id!==ME).map(p=>esc(p.name)).join("، ")||"لا أحد":""});}}
-  else if(settings){ov.hidden=false;ov.innerHTML=window.LunarisDialogs.renderSettings({mute});}
-  else if(help){ov.hidden=false;ov.innerHTML=window.LunarisDialogs.renderHelp({roles:Object.keys(ROLE).map(r=>({name:ROLE[r],description:DESC[r]}))});}
-  else{ov.hidden=true;ov.innerHTML=""}
+  window.LunarisOverlay.render({ov,reveal,G,pr,ROLE,DESC,ME,esc,settings,help,mute});
 }
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,t=el.dataset.t;if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))sfx.tap();
