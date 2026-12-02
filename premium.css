@@ -1555,9 +1555,11 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
 }
 @media(max-width:700px){
   body[data-scr="lobby"] .dock{
-    left:12px;
+    left:50%;
+    right:auto;
     bottom:calc(16px + env(safe-area-inset-bottom));
     width:min(78vw,300px);
+    transform:translateX(-50%);
     gap:8px;
   }
   body[data-scr="lobby"] .dock button{
@@ -1586,7 +1588,7 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
   }
 }
 @media(max-width:380px){
-  body[data-scr="lobby"] .dock{left:9px;width:min(80vw,270px);gap:7px}
+  body[data-scr="lobby"] .dock{left:50%;right:auto;width:min(80vw,270px);transform:translateX(-50%);gap:7px}
   body[data-scr="lobby"] .dock button{min-height:52px;padding:6px 9px;font-size:.84rem;gap:8px}
   body[data-scr="lobby"] .dock .lobby-play{min-height:58px;font-size:.92rem}
 }
