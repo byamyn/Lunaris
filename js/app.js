@@ -174,10 +174,18 @@ function home(){
   const e=err?`<p class="mute sm" style="color:var(--blood)">${esc(err)}</p>`:"";
   if(scr==="login")return`<section class="hero"><div><h1>Lunaris</h1><p>اجلسوا حول النار… أحدكم ذئب.</p></div>
 <div class="card"><label for="n">اسمك</label><input id="n" type="text" maxlength="14" value="${esc(myName)}" placeholder="مثال: ليلى" autocomplete="off">${avRow()}<button class="btn go" data-a="login">دخول</button><button class="link" data-a="help">شرح الأدوار والقواعد</button><p class="mute sm" style="margin:8px 0 0;text-align:center">${stats()}</p></div></section>`;
-  if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1;return`<section class="hero lob"><div class="hud"><span class="pav">${myAv}</span><div class="hn"><b>${esc(myName)}</b><small>⭐ المستوى ${lv}</small></div><span class="chip">🎮 ${st.p||0}</span><span class="chip">🏆 ${st.w||0}</span></div>
+  if(scr==="lobby"){const st=sv(),lv=Math.floor((st.p||0)/3)+1,xp=Math.round(((st.p||0)%3)/3*100);return`<section class="hero lob lobby-screen">
+<div class="lobby-topbar"><button class="lobby-profile" data-a="prof" aria-label="الملف الشخصي"><span class="lobby-avatar"><span class="pav">${myAv}</span><i class="lobby-level">${lv}</i></span><span class="lobby-player"><b>${esc(myName)}</b><span class="lobby-xp"><i style="width:${xp}%"></i></span><small>${st.p||0} مباراة · ${st.w||0} انتصار</small></span></button></div>
 <div class="logo"><i class="mn"></i><h1>Lunaris</h1><p>اجلسوا حول النار… أحدكم ذئب</p></div>${e}
-<div class="cta"><button class="btn go play" data-a="rooms">⚔ العب الآن</button><div class="row join"><input id="k" maxlength="4" autocomplete="off" placeholder="رمز الغرفة" style="direction:ltr;text-transform:uppercase;text-align:center"><button class="btn" data-a="join">انضم</button></div></div>
-<nav class="dock"><button data-a="mk"><i>🏕</i>غرفة</button><button data-a="prof"><i>🛡</i>ملفي</button><button data-a="hist"><i>📖</i>السجل</button><button data-a="solo"><i>🐺</i>تدرّب</button><button data-a="help"><i>❓</i>القواعد</button></nav></section>`}
+<nav class="lobby-rail" aria-label="اختصارات اللعبة">
+<button data-a="mk"><span class="rail-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 12 4l9 16zM12 4v16M9 20l3-6 3 6"/></svg></span><b>غرفة</b></button>
+<button data-a="solo"><span class="rail-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="9.5" cy="6.5" r="2"/><circle cx="14.5" cy="6.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg></span><b>تدرّب</b></button>
+<button data-a="codesheet" aria-expanded="false"><span class="rail-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v4M21 12v3"/></svg></span><b>رمز</b></button>
+<button data-a="help"><span class="rail-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.6a2.7 2.7 0 1 1 3.8 2.4c-.8.4-1.1 1-1.1 1.8M12 17v.4"/></svg></span><b>القواعد</b></button>
+</nav>
+<div class="lobby-playzone"><button class="btn go lobby-play" data-a="rooms"><small>مباراة سريعة</small>⚔ العب</button></div>
+<div class="lobby-code-sheet" id="lobby-code-sheet" aria-label="الانضمام برمز غرفة"><input id="k" maxlength="4" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة" style="direction:ltr;text-transform:uppercase;text-align:center"><button class="btn go" data-a="join">انضم</button><button class="lobby-code-close" data-a="codesheet" aria-label="إغلاق">×</button></div>
+</section>`}
   if(scr==="rooms")return`<section class="hero"><div><h1>اختيار غرفة</h1></div><div class="card">${e}${rooms.length?`<ul class="pl">${rooms.map(r=>{const c=String(r.c||"").replace(/[^a-z0-9]/gi,"").slice(0,4),f=(+r.n)>=(+r.cap);return`<li><b>${esc(String(r.h||"").slice(0,14))} · ${Number(r.n)||0}/${Number(r.cap)||0}</b>${f?'<span class="tag">ممتلئة</span>':`<button class="btn" style="width:auto;margin:0;min-height:44px" data-a="jr" data-t="${c}">انضم</button>`}</li>`}).join("")}</ul>`:'<p class="mute">لا توجد غرف عامة الآن. أنشئ غرفتك أو انضم برمز.</p>'}<button class="link" data-a="back">رجوع</button></div></section>`;
   if(scr==="prof"){let h=[],s={};try{h=JSON.parse(localStorage.getItem("lg_hist")||"[]");s=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
     const p=s.p||0,w=s.w||0;
@@ -282,6 +290,7 @@ document.addEventListener("click",e=>{
     case"share":{const tx="انضم إلى غرفتي في Lunaris برمز "+code.toUpperCase();try{navigator.share?navigator.share({title:"Lunaris",text:tx}):navigator.clipboard.writeText(tx)}catch{}break}
     case"hist":scr="hist";render();break;
     case"back":scr="lobby";err="";render();break;
+    case"codesheet":{const panel=$("#lobby-code-sheet"),trigger=document.querySelector('.lobby-rail [data-a="codesheet"]');if(panel){const opened=panel.classList.toggle("open");if(trigger)trigger.setAttribute("aria-expanded",String(opened));if(opened)setTimeout(()=>$("#k")?.focus(),260)}break}
     case"mk":err="";scr="create";render();break;
     case"mk2":{cfg={n:+$("#cn").value,d:+$("#cd").value,v:+$("#cv").value,pv:+$("#cp").value,rr:+$("#cr").value,fill:+$("#cf").value,pub:+$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];err="";connect(c,true);break}
     case"join":{const c=($("#k").value||"").trim().toLowerCase();if(!/^[a-z0-9]{4}$/i.test(c)){err="الرمز من ٤ أحرف أو أرقام";render();break}err="";connect(c,false);break}
