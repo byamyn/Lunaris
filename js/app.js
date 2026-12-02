@@ -139,7 +139,7 @@ async function ensureRemote(){
 async function connect(c,host){
  try{await ensureRemote();if(remote){render();return}remote=true;remoteStarted=false;G=null;ROST=[];HOST=host;code=c;err="";scr="wait";render();
   const event=host?"create":"join";
-  const payload=host?{name:myName,avatar:myAv,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub}:{code:c,name:myName,avatar:myAv};
+  const payload=host?{name:myName,avatar:myAv,discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code:c,name:myName,avatar:myAv};
   const result=await window.LunarisRooms.request(event,payload);code=result.code||c;
  }catch(e){console.error("Lunaris room connection failed",e);remote=false;G=null;err=e.message==="room_not_found"?"لم يتم العثور على الغرفة بهذا الرمز":e.message==="anonymous_auth_disabled"?"يجب تفعيل الدخول المجهول في Supabase أولاً":"تعذّر الاتصال بالغرفة: "+e.message;scr="lobby";render()}
 }
@@ -148,7 +148,7 @@ function applyRemoteState(data){
  const room=data.room||null;
  if(!room){G=null;ROST=[];HOST=true;remoteStarted=false;scr="lobby";render();return}
  code=room.code;HOST=room.hostId===ME;ROST=(room.members||[]).map(m=>({id:m.id,name:m.name,a:m.avatar||"🐺"}));
- cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0};
+ cfg={...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0};
  const next=data.view||null;
  if(next&&!G){rs();reveal=true;remoteStarted=true}
  if(next){G=next;scr="game"}else{G=null;scr="wait"}
