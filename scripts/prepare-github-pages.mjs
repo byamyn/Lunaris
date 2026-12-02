@@ -4,6 +4,11 @@ import { join } from "node:path";
 const root = process.cwd();
 const output = join(root, "public");
 const vercelOrigin = "https://lunaris-byamyn.vercel.app";
+const supabaseUrl = process.env.SUPABASE_URL;
+const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+if (!supabaseUrl || !publishableKey) {
+  throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY GitHub Actions secret");
+}
 
 async function rewrite(path, replacements) {
   const file = join(output, path);
@@ -29,8 +34,10 @@ await rewrite("styles.css", [
   ['url("/assets/lunaris-background.jpg")', 'url("assets/lunaris-background.jpg")'],
 ]);
 await rewrite("js/rooms.js", [
-  ['fetch("/api/config"', `fetch("${vercelOrigin}/api/config"`],
+  ['fetch("/api/config"', 'fetch("config.json"'],
   ['redirectTo:window.location.origin', `redirectTo:"${vercelOrigin}"`],
 ]);
+
+await writeFile(join(output, "config.json"), JSON.stringify({ url: supabaseUrl, publishableKey }));
 
 console.log("Prepared GitHub Pages frontend in ./public");
