@@ -11,4 +11,6 @@ for (const file of ["index.html", "styles.css", "premium.css", "js", "assets"]) 
   await cp(join(root, file), join(output, file), { recursive: true });
 }
 
+await cp(join(root, "supabase/functions/_shared/engine.js"), join(output, "js/engine.js"));
+
 console.log("Prepared Lunaris static frontend in ./public");
