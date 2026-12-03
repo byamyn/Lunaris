@@ -1742,3 +1742,52 @@ body[data-scr="create"] .create-actions .link{width:100%;min-height:39px;margin:
  body[data-scr="create"] .create-field select{padding-inline:6px;font-size:.76rem!important}
  body[data-scr="create"] .create-card{padding:11px!important;gap:11px}
 }
+
+
+/* Room waiting lobby — player roster, invite code and match rules */
+body[data-scr="wait"] #app{max-width:680px;min-height:100dvh;height:auto;overflow:visible;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body[data-scr="wait"] .hero.wait-hub{justify-content:flex-start;gap:12px;min-height:100dvh;padding:clamp(10px,2.5vh,20px) 0 14px}
+body[data-scr="wait"] .wait-heading{text-align:center;margin-bottom:2px}
+body[data-scr="wait"] .wait-kicker{display:block;margin-bottom:5px;color:#b45be9;font:600 .64rem/1.4 system-ui,sans-serif;letter-spacing:.2em}
+body[data-scr="wait"] .wait-heading h1{display:block;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#f4eff8;font-size:clamp(1.55rem,6vw,2rem)}
+body[data-scr="wait"] .wait-heading p{margin:4px 0 0;color:#aaa1b4;font-size:.8rem}
+body[data-scr="wait"] .wait-code-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(160,32,240,.4);border-radius:10px;background:linear-gradient(120deg,rgba(31,12,45,.82),rgba(5,5,10,.95))}
+body[data-scr="wait"] .wait-code-panel>div:first-child{display:flex;flex-direction:column;gap:3px}
+body[data-scr="wait"] .wait-code-panel small{color:#a99fb1;font-size:.72rem}
+body[data-scr="wait"] .wait-room-code{color:#f4e8ff;font:700 1.5rem/1.2 ui-monospace,monospace;letter-spacing:.24em}
+body[data-scr="wait"] .wait-code-actions{display:flex;gap:6px}
+body[data-scr="wait"] .wait-code-actions .btn{width:auto;min-height:37px;margin:0;padding:5px 11px;font-size:.77rem}
+body[data-scr="wait"] .wait-roster-card{width:100%;margin:0;padding:14px;border:1px solid rgba(160,32,240,.28);border-radius:10px;background:linear-gradient(155deg,rgba(10,10,17,.96),rgba(3,4,9,.94))}
+body[data-scr="wait"] .wait-roster-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+body[data-scr="wait"] .wait-roster-heading>div,.wait-section-heading{display:flex;align-items:center;gap:9px}
+body[data-scr="wait"] .wait-section-index{color:#b45be9;font:600 .67rem/1 system-ui,sans-serif;letter-spacing:.12em}
+body[data-scr="wait"] .wait-roster-heading h2,body[data-scr="wait"] .wait-section-heading h2{margin:0;color:#eee7f4;font-size:.94rem;font-weight:600}
+body[data-scr="wait"] .wait-count{padding:4px 9px;border:1px solid rgba(160,32,240,.35);border-radius:20px;color:#d7b1ef;font-size:.76rem;font-variant-numeric:tabular-nums}
+body[data-scr="wait"] .wait-player-list{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+body[data-scr="wait"] .wait-player{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 0;border-bottom:1px solid rgba(160,32,240,.13)}
+body[data-scr="wait"] .wait-player:last-child{border-bottom:0;padding-bottom:2px}
+body[data-scr="wait"] .wait-player-avatar{display:grid;place-items:center;flex:none;width:35px;height:35px;border:1px solid rgba(160,32,240,.43);border-radius:8px;background:rgba(160,32,240,.1);color:#e1c1f4;font-size:.9rem;font-weight:700}
+body[data-scr="wait"] .wait-player-name{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+body[data-scr="wait"] .wait-player-name b{overflow:hidden;color:#f1eaf5;font-size:.85rem;text-overflow:ellipsis;white-space:nowrap}
+body[data-scr="wait"] .wait-player-name small{color:#8f8798;font-size:.67rem}
+body[data-scr="wait"] .wait-player-state{flex:none;color:#aaa0b3;font-size:.69rem}
+body[data-scr="wait"] .wait-player-state.is-host{color:#d4a6f0}
+body[data-scr="wait"] .wait-fill-note{margin:10px 0 0;padding-top:9px;border-top:1px solid rgba(160,32,240,.13);color:#a79bae;font-size:.7rem}
+body[data-scr="wait"] .wait-empty{padding:14px 0;color:#a79bae;text-align:center;font-size:.8rem}
+body[data-scr="wait"] .wait-rules-panel{padding:12px 13px;border:1px solid rgba(160,32,240,.2);border-radius:9px;background:rgba(0,0,0,.25)}
+body[data-scr="wait"] .wait-section-heading{margin-bottom:10px}
+body[data-scr="wait"] .wait-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body[data-scr="wait"] .wait-rule{display:flex;flex-direction:column;gap:4px;padding:9px 10px;border:1px solid rgba(160,32,240,.14);border-radius:7px;background:rgba(160,32,240,.045)}
+body[data-scr="wait"] .wait-rule small{color:#94899f;font-size:.68rem}
+body[data-scr="wait"] .wait-rule b{color:#e9dff0;font-size:.8rem;font-weight:600}
+body[data-scr="wait"] .wait-footer{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:3px}
+body[data-scr="wait"] .wait-start{width:100%;min-height:50px;margin:0;border-radius:8px}
+body[data-scr="wait"] .wait-start:disabled{opacity:.42;cursor:not-allowed}
+body[data-scr="wait"] .wait-warning,body[data-scr="wait"] .wait-host-note{margin:1px 0 3px;color:#b5a9bd;font-size:.73rem;text-align:center}
+body[data-scr="wait"] .wait-exit{width:100%;min-height:38px;margin:0;border:0;background:transparent;color:#a79bae}
+@media(max-width:380px){
+ body[data-scr="wait"] .wait-code-panel{padding:10px;gap:7px}
+ body[data-scr="wait"] .wait-code-actions .btn{padding-inline:8px}
+ body[data-scr="wait"] .wait-roster-card{padding:11px}
+ body[data-scr="wait"] .wait-rule-grid{gap:6px}
+}
