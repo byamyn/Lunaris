@@ -1843,3 +1843,31 @@ body[data-scr="game"] .game-actions .msgs{max-height:18dvh}
  body[data-scr="game"] .game-tabs .tb{min-height:37px}
 }
 @media(prefers-reduced-motion:reduce){body[data-scr="game"] .seat .stump.can{animation:none}}
+
+
+/* Voting and ballot report presentation */
+body[data-scr="game"] .vote-stage{display:flex;flex-direction:column;gap:8px}
+body[data-scr="game"] .vote-stage-head,.vote-result-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body[data-scr="game"] .vote-stage-index{color:#b66bdd;font:600 .6rem/1.2 system-ui,sans-serif;letter-spacing:.16em}
+body[data-scr="game"] .vote-stage-state{padding:4px 8px;border:1px solid rgba(160,32,240,.32);border-radius:20px;background:rgba(160,32,240,.08);color:#d9b7eb;font-size:.67rem}
+body[data-scr="game"] .vote-stage h2{margin:0;font-size:1.08rem}
+body[data-scr="game"] .vote-stage p{margin:0;line-height:1.55}
+body[data-scr="game"] .vote-selection{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px dashed rgba(160,32,240,.3);border-radius:7px;background:rgba(0,0,0,.3)}
+body[data-scr="game"] .vote-selection small{color:#97899f;font-size:.7rem}
+body[data-scr="game"] .vote-selection b{color:#c9bdcf;font-size:.8rem}
+body[data-scr="game"] .vote-selection.has-selection{border-style:solid;border-color:rgba(160,32,240,.65);background:rgba(160,32,240,.1)}
+body[data-scr="game"] .vote-selection.has-selection b{color:#f0dafa}
+body[data-scr="game"] .vote-abstain{min-height:39px!important;margin-top:0!important;border:1px solid rgba(160,32,240,.3);background:rgba(160,32,240,.07);color:#d8c4e4}
+body[data-scr="game"] .vote-waiting{align-items:center;text-align:center;padding:18px 12px!important}
+body[data-scr="game"] .vote-result-card{margin-bottom:9px;padding:12px!important;border-color:rgba(160,32,240,.4)!important;background:linear-gradient(145deg,rgba(24,10,35,.96),rgba(5,4,9,.98))!important}
+body[data-scr="game"] .vote-result-heading{margin-bottom:10px}
+body[data-scr="game"] .vote-result-heading h3{margin:3px 0 0;font-size:.96rem}
+body[data-scr="game"] .vote-result-count{flex:none;padding:4px 8px;border:1px solid rgba(160,32,240,.25);border-radius:20px;color:#c9a4df;font-size:.65rem}
+body[data-scr="game"] .vote-result-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+body[data-scr="game"] .vote-result-list li{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(160,32,240,.13);color:#e6ddeb;font-size:.78rem;line-height:1.5}
+body[data-scr="game"] .vote-result-list li:last-child{border-bottom:0}
+body[data-scr="game"] .vote-result-number,.event-index{flex:none;color:#ad6bd0;font:600 .63rem/1 ui-monospace,monospace}
+body[data-scr="game"] .vote-result-foot{margin:8px 0 0!important;padding-top:8px;border-top:1px solid rgba(160,32,240,.15);color:#9c8ca6;font-size:.65rem!important}
+body[data-scr="game"] .sheet .log{display:grid;gap:0}
+body[data-scr="game"] .sheet .log li{padding:7px 0;border-bottom:1px solid rgba(160,32,240,.12);color:#d8cedf;font-size:.75rem;line-height:1.5}
+body[data-scr="game"] .sheet .log li:last-child{border-bottom:0}
