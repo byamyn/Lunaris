@@ -736,15 +736,6 @@ body[data-scr="lobby"] .lobby-settings{
   border:1px solid rgba(190,164,124,.35);
   color:#d9b97a;
 }
-body[data-scr="lobby"] .lobby-settings svg{
-  width:22px;
-  height:22px;
-  fill:none;
-  stroke:#d9b97a;
-  stroke-width:1.6;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
 
 
 /* Vertical navigation dock on the right */
@@ -800,20 +791,6 @@ body[data-scr="lobby"] .lobby-play{
   padding:12px 16px;
   font-size:1rem;
 }
-
-
-/* ===== Lobby refinement: SVG navigation and player progress ===== */
-body[data-scr="lobby"] .dock button i svg,
-.settings-panel .settings-action svg{
-  display:block;
-  width:22px;
-  height:22px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.65;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
 body[data-scr="lobby"] .dock button:active,
 body[data-scr="lobby"] .dock button:focus-visible{
   border-color:#d9b97a;
@@ -831,7 +808,6 @@ body[data-scr="lobby"] .lobby-top .hn small::after{
   border-radius:2px;
   background:linear-gradient(to left,#d9b97a var(--xp,0%),rgba(255,255,255,.12) 0);
 }
-.settings-panel .settings-action svg{color:#d9b97a;flex:none}
 .settings-panel .settings-sound[aria-pressed="true"]{border-color:#d9b97a}
 @media(prefers-reduced-motion:reduce){
   body[data-scr="lobby"] .dock button{transition:none}
@@ -1252,15 +1228,6 @@ body[data-scr="vault"] .vault-empty-mark {
   color:#d9b97a;
   background:rgba(217,185,122,.06);
 }
-body[data-scr="vault"] .vault-empty-mark svg {
-  width:27px;
-  height:27px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.35;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
 body[data-scr="vault"] .vault-empty h2 {
   margin:4px 0 0;
   color:#dfcfb5;
@@ -1290,7 +1257,6 @@ body[data-scr="play"] .public-rooms{display:flex;flex-direction:column;gap:8px;m
 body[data-scr="play"] .public-rooms-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 body[data-scr="play"] .public-rooms-head strong{color:#dfcfb5;font-size:.92rem}
 body[data-scr="play"] .public-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:36px;margin:0;padding:5px 10px;font-size:.8rem}
-body[data-scr="play"] .public-refresh svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body[data-scr="play"] .public-rooms-list{margin:0;padding:0;list-style:none}
 body[data-scr="play"] .public-rooms-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:8px 0;border-bottom:1px solid rgba(190,164,124,.12)}
 body[data-scr="play"] .public-rooms-list li:last-child{border-bottom:0;padding-bottom:0}
@@ -1431,10 +1397,6 @@ body[data-scr="lobby"] .dock button i{
   background:rgba(217,185,122,.07);
   color:#d9b97a;
 }
-body[data-scr="lobby"] .dock button i svg{
-  width:25px;
-  height:25px;
-}
 body[data-scr="lobby"] .dock button span{
   direction:rtl;
   min-width:0;
@@ -1478,7 +1440,6 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
   }
   body[data-scr="lobby"] .dock button{min-height:78px;padding:13px 18px;font-size:1.06rem;gap:17px}
   body[data-scr="lobby"] .dock button i{flex-basis:52px;width:52px;height:52px}
-  body[data-scr="lobby"] .dock button i svg{width:28px;height:28px}
   body[data-scr="lobby"] .dock .lobby-play{min-height:86px;font-size:1.16rem}
   body[data-scr="lobby"] .dock .lobby-play::after{flex-basis:52px;width:52px;height:52px}
 }
@@ -1505,7 +1466,6 @@ body[data-scr="lobby"] .dock button:active{transform:translateY(1px)}
     width:36px;
     height:36px;
   }
-  body[data-scr="lobby"] .dock button i svg{width:20px;height:20px}
   body[data-scr="lobby"] .dock .lobby-play{
     min-height:62px;
     padding:8px 11px;
@@ -1586,91 +1546,8 @@ body[data-scr="lobby"] .dock button:focus-visible{
 }
 
 
-/* Profile avatar: gold ornamental frame sized around the portrait window. */
-.profile-heading { gap: 10px; }
-.profile-avatar-frame {
-  position:relative;
-  display:block;
-  flex:0 0 clamp(88px, 26vw, 112px);
-  width:clamp(88px, 26vw, 112px);
-  aspect-ratio:100 / 94;
-  isolation:isolate;
-}
-.profile-avatar-frame .profile-avatar {
-  position:absolute;
-  z-index:0;
-  left:23%;
-  top:22.3%;
-  width:54%;
-  height:51%;
-  max-width:none;
-  flex:none;
-  object-fit:cover;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-}
-.profile-avatar-frame::after {
-  content:"";
-  position:absolute;
-  z-index:1;
-  inset:0;
-  pointer-events:none;
-  background:url("assets/profile-avatar-frame.svg") center / 100% 100% no-repeat;
-}
-@media (max-width:380px) {
-  .profile-avatar-frame { flex-basis:88px; width:88px; }
-}
-
-
-/* Shared ornamental gold frame for interactive controls. */
-:root { --lunaris-control-frame: url("assets/lunaris-control-frame.svg"); }
-button, .btn, .link {
-  position:relative;
-  isolation:isolate;
-  background-image:var(--lunaris-control-frame);
-  background-repeat:no-repeat;
-  background-position:center;
-  background-size:100% 100%;
-  border-color:rgba(190,145,55,.68);
-  border-radius:3px;
-  text-shadow:0 1px 2px rgba(0,0,0,.8);
-}
-button::after, .btn::after, .link::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background:linear-gradient(180deg,rgba(245,207,122,.035),rgba(0,0,0,.12));
-}
-input:not([type="checkbox"]):not([type="radio"]),
-textarea, select {
-  background-image:var(--lunaris-control-frame);
-  background-repeat:no-repeat;
-  background-position:center;
-  background-size:100% 100%;
-  border:1px solid rgba(190,145,55,.66);
-  border-radius:3px;
-  box-shadow:inset 0 0 14px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.2);
-  min-height:42px;
-  padding-inline:clamp(14px,3vw,22px);
-}
-textarea { min-height:88px; padding-block:12px; }
-input:not([type="checkbox"]):not([type="radio"]):focus,
-textarea:focus, select:focus {
-  border-color:#e6bf5a;
-  box-shadow:0 0 0 1px rgba(230,191,90,.24),0 0 14px rgba(217,169,62,.15),inset 0 0 14px rgba(0,0,0,.2);
-}
-button:disabled, .btn:disabled { filter:saturate(.45) brightness(.78); }
-@media (max-width:480px) {
-  input:not([type="checkbox"]):not([type="radio"]), textarea, select {
-    min-height:40px;
-    padding-inline:12px;
-  }
-  textarea { min-height:82px; }
-}
-
+.profile-heading { gap:10px; }
+.profile-avatar { display:block; width:clamp(76px,22vw,96px); height:clamp(76px,22vw,96px); flex:none; object-fit:cover; border:1px solid rgba(217,185,122,.55); border-radius:50%; box-shadow:0 4px 14px rgba(0,0,0,.4); }
 
 /* Lobby navigation: remove decorative icons and center labels. */
 body[data-scr="lobby"] .dock button i,
@@ -1734,8 +1611,6 @@ body[data-scr="lobby"] .lobby-top .hn small{
 @media(prefers-reduced-motion:reduce){.boot-screen span{animation:none;border-color:#d9b97a}}
 
 
-/* ===== Native ornamental control surfaces: visible SVG frame ===== */
-:root { --lunaris-control-frame: url("assets/lunaris-control-frame.svg"); }
 
 button:not(.lobby-settings):not(.hud),
 .btn,
@@ -1746,7 +1621,7 @@ button:not(.lobby-settings):not(.hud),
   border:0 !important;
   border-radius:0;
   background-color:#17130f !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   background-repeat:no-repeat !important;
   background-position:center !important;
   background-size:100% 100% !important;
@@ -1766,7 +1641,7 @@ button:not(.lobby-settings):not(.hud):hover:not(:disabled),
 .btn:hover:not(:disabled),
 .link:hover {
   background-color:#292016 !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   box-shadow:0 0 16px rgba(217,169,62,.18),0 6px 16px rgba(0,0,0,.32);
 }
 button:not(.lobby-settings):not(.hud):focus-visible,
@@ -1786,7 +1661,7 @@ select {
   padding:10px clamp(22px,5vw,32px);
   color:#f2eadb;
   background-color:#100e0c !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   background-repeat:no-repeat !important;
   background-position:center !important;
   background-size:100% 100% !important;
@@ -1807,7 +1682,7 @@ body[data-scr="lobby"] .dock button {
   border:0 !important;
   border-radius:0;
   background-color:#211a12 !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   background-size:100% 100% !important;
   box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 12px rgba(217,185,122,.1);
 }
@@ -1815,12 +1690,12 @@ body[data-scr="lobby"] .dock button::before { content:none !important; }
 body[data-scr="lobby"] .dock button:hover,
 body[data-scr="lobby"] .dock button:focus-visible {
   background-color:#332619 !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
 }
 body[data-scr="lobby"] .dock .lobby-play {
   min-height:76px;
   background-color:#382817 !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   box-shadow:0 7px 22px rgba(0,0,0,.34),0 0 18px rgba(217,185,122,.18);
 }
 body[data-scr="lobby"] .lobby-top .hud,
@@ -1906,7 +1781,7 @@ body[data-scr="lobby"] .dock .lobby-play {
 }
 
 
-/* ===== Authentication controls: SVG is the control surface ===== */
+
 body[data-scr="login"] .auth-form input:not([type="checkbox"]),
 body[data-scr="login"] .auth-form .auth-forgot,
 body[data-scr="login"] .auth-form .auth-submit,
@@ -1915,7 +1790,7 @@ body[data-scr="login"] .auth-switch button {
   border:0 !important;
   border-radius:0 !important;
   background-color:transparent !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   background-repeat:no-repeat !important;
   background-position:center !important;
   background-size:100% 100% !important;
@@ -1974,8 +1849,6 @@ body[data-scr="login"] .auth-switch button:hover {
 }
 
 
-/* Unified SVG surfaces for all framed interactive controls */
-:root { --lunaris-control-frame: url("assets/lunaris-control-frame.svg"); }
 
 button:not(.lobby-settings):not(.hud),
 .btn,
@@ -1989,7 +1862,7 @@ select {
   border:0 !important;
   border-radius:0 !important;
   background-color:#17130f !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   background-repeat:no-repeat !important;
   background-position:center !important;
   background-size:100% 100% !important;
@@ -2007,7 +1880,7 @@ button:not(.lobby-settings):not(.hud):hover:not(:disabled),
 .btn:hover:not(:disabled),
 .link:hover {
   background-color:#292016 !important;
-  background-image:var(--lunaris-control-frame) !important;
+  background-image:none !important;
   filter:brightness(1.08);
   box-shadow:0 0 14px rgba(217,169,62,.16) !important;
 }
@@ -2065,14 +1938,14 @@ input:not([type="checkbox"]):not([type="radio"]):-webkit-autofill:focus {
 }
 
 
-/* Explicit SVG backgrounds for form fields (including authentication fields). */
+
 input:not([type="checkbox"]):not([type="radio"]),
 textarea,
 select,
 body[data-scr="login"] .auth-form input:not([type="checkbox"]):not([type="radio"]) {
   -webkit-appearance:none !important;
   appearance:none !important;
-  background:#100e0c url("assets/lunaris-control-frame.svg") center / 100% 100% no-repeat !important;
+  background:#100e0c none center / 100% 100% no-repeat !important;
   border:0 !important;
   border-radius:0 !important;
   box-shadow:none !important;
@@ -2096,7 +1969,7 @@ textarea::placeholder {
   }
 }
 
-/* Form fields use a native dark surface; the ornamental SVG is buttons-only. */
+
 input:not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
@@ -2106,3 +1979,8 @@ select {
   border-radius:8px !important;
   box-shadow:inset 0 2px 10px rgba(0,0,0,.35) !important;
 }
+
+button:not(.lobby-settings):not(.hud), .btn, .link {box-sizing:border-box;-webkit-appearance:none;appearance:none;border:1px solid rgba(190,145,55,.62);border-radius:8px;background-color:rgba(25,23,22,.96);background-image:none!important;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+button:not(.lobby-settings):not(.hud):hover:not(:disabled),.btn:hover:not(:disabled),.link:hover{background-color:#30271d;background-image:none!important;box-shadow:0 0 14px rgba(217,169,62,.16),0 6px 16px rgba(0,0,0,.32)}
+input:not([type="checkbox"]):not([type="radio"]),textarea,select{box-sizing:border-box;color:#f2eadb!important;background:rgba(3,6,16,.94)!important;background-image:none!important;border:1px solid rgba(190,145,55,.62)!important;border-radius:8px!important;box-shadow:inset 0 2px 10px rgba(0,0,0,.35)!important}
+body[data-scr="login"] .auth-form input:not([type="checkbox"]){background-image:none!important}
