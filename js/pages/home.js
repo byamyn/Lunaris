@@ -41,7 +41,27 @@ function renderPlay({e,rooms,roomsLoading,esc}) {
 }
 
 function renderEvents() {
- return `<section class="hero"><div><h1>أحداث اللعبة</h1></div><div class="card events-page"><p class="mute">لا توجد أحداث معلنة حالياً.</p><button class="link" data-a="back">رجوع</button></div></section>`;
+ return `<section class="hero events-screen">
+  <header class="events-heading">
+   <span class="events-kicker">LUNARIS · CHRONICLE</span>
+   <h1>أحداث اللعبة</h1>
+   <p>لوحة أخبار وفعاليات Lunaris</p>
+  </header>
+  <section class="events-feed" aria-label="آخر أحداث اللعبة">
+   <div class="events-feed-head">
+    <div><span class="events-section-kicker">THE BULLETIN</span><h2>آخر المستجدات</h2></div>
+    <span class="events-live-mark" aria-label="التحديثات"></span>
+   </div>
+   <div class="events-empty">
+    <div class="events-empty-mark" aria-hidden="true"><span></span><i></i></div>
+    <div class="events-empty-copy">
+     <h3>لا توجد أحداث حالياً</h3>
+     <p>ستظهر هنا إعلانات اللعبة والفعاليات القادمة.</p>
+    </div>
+   </div>
+  </section>
+  <button class="link events-back" type="button" data-a="back">العودة إلى الردهة</button>
+ </section>`;
 }
 
 function renderHistory({history,ROLE}) {
