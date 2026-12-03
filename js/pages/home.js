@@ -4,13 +4,13 @@ function renderLobby({sv,esc,profileAvatar,myName,err}) {
  return `<section class="hero lob">
 <header class="lobby-top">
   <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${profileAvatar?`<img src="${esc(profileAvatar)}" alt="" loading="lazy">`:esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small style="--xp:${xp}%">المستوى ${lv}</small></span></button>
-  <button class="lobby-settings" type="button" data-a="settings" aria-label="الإعدادات" title="الإعدادات">⋮</button>
 </header>
 <div class="lobby-feedback">${e}</div>
 <nav class="dock" aria-label="التنقل الرئيسي">
   <button class="btn go play lobby-play" type="button" data-a="play">العب الآن</button>
   <button type="button" data-a="vault"><i aria-hidden="true">▣</i><span>الخزنة</span></button>
   <button type="button" data-a="solo"><i aria-hidden="true">♟</i><span>تدرّب</span></button>
+  <button type="button" data-a="settings"><i aria-hidden="true">⚙</i><span>الإعدادات</span></button>
 </nav></section>`;
 }
 function renderPublicRooms({rooms,roomsLoading,esc}) {
