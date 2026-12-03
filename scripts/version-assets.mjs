@@ -1,16 +1,15 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 
-const root = process.cwd();
-const output = join(root, "public");
+const output = join(process.cwd(), "public");
 const htmlFiles = ["index.html", "admin.html"];
-const assetPattern = /\\b(href|src)=(["'])([^"']+\\.(?:css|js)(?:\\?[^"']*)?)\\2/gi;
+const assetPattern = /\b(href|src)=(["'])([^"']+\.(?:css|js)(?:\?[^"']*)?)\2/gi;
 
 function localAssetPath(reference) {
-  if (/^(?:[a-z]+:|\\/\\/|#|data:)/i.test(reference)) return null;
+  if (/^(?:[a-z]+:|\/\/|#|data:)/i.test(reference)) return null;
   const pathname = reference.split("?")[0].split("#")[0];
-  return join(output, pathname.replace(/^\\//, ""));
+  return join(output, pathname.replace(/^\//, ""));
 }
 
 for (const htmlFile of htmlFiles) {
@@ -30,9 +29,7 @@ for (const htmlFile of htmlFiles) {
     const updated = base + "?" + params.toString() + (fragment ? "#" + fragment : "");
     replacements.push([reference, updated]);
   }
-  for (const [from, to] of replacements) {
-    html = html.replaceAll(from, to);
-  }
+  for (const [from, to] of replacements) html = html.replaceAll(from, to);
   await writeFile(filePath, html);
 }
 
