@@ -1029,6 +1029,27 @@ body[data-scr="lobby"] .dock button:active { transform:translateY(1px); }
 }
 
 
+/* Keep the lobby profile card anchored at the upper-left corner. */
+body[data-scr="lobby"] .hero.lob {
+  position:relative;
+}
+body[data-scr="lobby"] .lobby-top {
+  position:absolute;
+  top:calc(10px + env(safe-area-inset-top));
+  left:12px;
+  right:auto;
+  z-index:6;
+  display:flex;
+  justify-content:flex-start;
+  width:auto;
+  margin:0;
+  direction:ltr;
+}
+body[data-scr="lobby"] .lobby-top .hud {
+  margin:0;
+  direction:rtl;
+}
+
 /* Slightly enlarge the player profile card in the lobby header. */
 body[data-scr="lobby"] .lobby-top .hud{
   max-width: min(58%, 250px);
