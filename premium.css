@@ -1715,3 +1715,30 @@ body[data-scr="play"] .play-back{align-self:center;width:auto;min-height:40px;ma
  body[data-scr="play"] .play-join-panel,body[data-scr="play"] .play-public-panel{padding:10px}
 }
 @media(prefers-reduced-motion:reduce){body[data-scr="play"] .play-action{transition:none}}
+
+
+/* Room setup screen — grouped mobile-first controls */
+body[data-scr="create"] #app{max-width:680px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+body[data-scr="create"] .hero.create-hub{gap:12px;padding-top:clamp(8px,2vh,18px);padding-bottom:14px}
+body[data-scr="create"] .create-heading{text-align:center}
+body[data-scr="create"] .create-kicker{display:block;margin-bottom:5px;color:#b45be9;font:600 .65rem/1.4 system-ui,sans-serif;letter-spacing:.2em}
+body[data-scr="create"] .create-heading h1{display:block;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#f4eff8;font-size:clamp(1.55rem,6vw,2rem)}
+body[data-scr="create"] .create-heading p{margin:4px 0 0;color:#aaa1b4;font-size:.82rem}
+body[data-scr="create"] .create-card{display:flex;flex-direction:column;gap:14px;padding:clamp(13px,3.5vw,19px)!important;border:1px solid rgba(160,32,240,.34)!important;border-radius:12px!important;background:linear-gradient(155deg,rgba(10,10,17,.96),rgba(3,4,9,.94))!important}
+body[data-scr="create"] .create-group{padding-bottom:13px;border-bottom:1px solid rgba(160,32,240,.17)}
+body[data-scr="create"] .create-group-title{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+body[data-scr="create"] .create-group-title span{color:#b45be9;font:600 .68rem/1 system-ui,sans-serif;letter-spacing:.12em}
+body[data-scr="create"] .create-group-title h2{margin:0;color:#eee7f4;font-size:.94rem;font-weight:600}
+body[data-scr="create"] .create-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body[data-scr="create"] .create-field{display:flex;flex-direction:column;min-width:0;gap:4px}
+body[data-scr="create"] .create-field label{margin:0!important;color:#e1d8e9;font-size:.82rem!important;font-weight:600}
+body[data-scr="create"] .create-field select{width:100%;min-width:0;min-height:45px;height:auto;padding:8px 9px;border:1px solid rgba(160,32,240,.29);border-radius:7px;background:rgba(0,0,0,.52);font-size:.83rem!important}
+body[data-scr="create"] .create-field small{color:#91899a;font-size:.66rem;line-height:1.4}
+body[data-scr="create"] .create-actions{display:flex;flex-direction:column;gap:5px;padding-top:1px}
+body[data-scr="create"] .create-actions .btn{width:100%;min-height:49px;margin:0;border-radius:8px}
+body[data-scr="create"] .create-actions .link{width:100%;min-height:39px;margin:0;border:0;background:transparent}
+@media(max-width:350px){
+ body[data-scr="create"] .create-fields{gap:7px}
+ body[data-scr="create"] .create-field select{padding-inline:6px;font-size:.76rem!important}
+ body[data-scr="create"] .create-card{padding:11px!important;gap:11px}
+}
