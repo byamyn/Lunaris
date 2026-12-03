@@ -6,12 +6,14 @@ function renderLobby({sv,esc,profileAvatar,myName,err}) {
   <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${profileAvatar?`<img src="${esc(profileAvatar)}" alt="" loading="lazy">`:esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small style="--xp:${xp}%">المستوى ${lv}</small></span></button>
 </header>
 <div class="lobby-feedback">${e}</div>
-<nav class="dock" aria-label="التنقل الرئيسي">
-  <button class="btn go play lobby-play" type="button" data-a="play">العب الآن</button>
+<div class="lobby-world" aria-hidden="true"></div>
+<nav class="dock lobby-rail" aria-label="التنقل الرئيسي">
   <button type="button" data-a="vault"><i aria-hidden="true">▣</i><span>الخزنة</span></button>
   <button type="button" data-a="solo"><i aria-hidden="true">♟</i><span>تدرّب</span></button>
   <button type="button" data-a="settings"><i aria-hidden="true">⚙</i><span>الإعدادات</span></button>
-</nav></section>`;
+</nav>
+<button class="btn go play lobby-play" type="button" data-a="play">العب الآن</button>
+</section>`;
 }
 function renderPublicRooms({rooms,roomsLoading,esc}) {
  const head='<div class="public-rooms-head"><strong>الغرف العامة</strong><button class="btn public-refresh" type="button" data-a="refresh-rooms" '+(roomsLoading?'disabled':'')+'>'+(roomsLoading?'جارٍ التحديث…':'↻ تحديث')+'</button></div>';
