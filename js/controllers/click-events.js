@@ -20,6 +20,7 @@ function bind(ctx){
     case"copy":try{navigator.clipboard.writeText(ctx.code.toUpperCase());ctx.err="تم نسخ الرمز"}catch{ctx.err="الرمز: "+ctx.code.toUpperCase()}ctx.render();break;
     case"share":{const tx="انضم إلى غرفتي في Lunaris برمز "+ctx.code.toUpperCase();try{navigator.share?navigator.share({title:"Lunaris",text:tx}):navigator.clipboard.writeText(tx)}catch{}break}
     case"hist":ctx.scr="hist";ctx.render();break;
+    case"events":ctx.err="";ctx.scr="events";ctx.render();break;
     case"vault":ctx.vaultTab="avatars";ctx.scr="vault";ctx.render();ctx.vaultController.loadVaultAssets();break;
     case"vault-tab":if(t==="avatars"||t==="covers"||t==="frames"){ctx.vaultTab=t;ctx.vaultController.loadVaultAssets()}break;
     case"back":ctx.scr="lobby";ctx.err="";ctx.render();break;
