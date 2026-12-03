@@ -22,7 +22,22 @@ function renderPublicRooms({rooms,roomsLoading,esc}) {
  return head+'<ul class="pl public-rooms-list">'+list+'</ul>';
 }
 function renderPlay({e,rooms,roomsLoading,esc}) {
- return `<section class="hero"><div><h1>ابدأ اللعب</h1></div><div class="card play-options">${e}<button class="btn go" data-a="mk">فتح غرفة</button><button class="btn" type="button" data-a="solo">تدرّب</button><div class="play-divider"><span>أو</span></div><label for="join-code">رمز الغرفة</label><div class="row"><input id="join-code" type="text" maxlength="4" minlength="4" inputmode="text" autocomplete="off" placeholder="أدخل الرمز" dir="ltr" style="text-align:center;letter-spacing:5px;text-transform:uppercase"><button class="btn" data-a="join" style="width:auto;margin:0">انضمام</button></div><div class="public-rooms">${renderPublicRooms({rooms,roomsLoading,esc})}</div><button class="link" data-a="back">رجوع</button></div></section>`;
+ return `<section class="hero play-hub">
+  <header class="play-heading"><span class="play-kicker">LUNARIS · MULTIPLAYER</span><h1>اختر طريقة اللعب</h1></header>
+  ${e}
+  <div class="play-options play-layout">
+   <div class="play-action-grid">
+    <button class="play-action play-create" type="button" data-a="mk"><span class="play-action-mark" aria-hidden="true">＋</span><span class="play-action-copy"><b>إنشاء غرفة</b><small>أنشئ جلسة وادعُ أصدقاءك</small></span><span class="play-action-arrow" aria-hidden="true">←</span></button>
+    <button class="play-action play-training" type="button" data-a="solo"><span class="play-action-mark" aria-hidden="true">◇</span><span class="play-action-copy"><b>التدريب</b><small>العب وتدرّب ضد البوتات</small></span><span class="play-action-arrow" aria-hidden="true">←</span></button>
+   </div>
+   <section class="play-join-panel" aria-labelledby="join-title">
+    <div class="play-section-heading"><span class="play-section-index">01</span><h2 id="join-title">الانضمام إلى غرفة</h2></div>
+    <div class="play-join-row"><input id="join-code" type="text" maxlength="4" minlength="4" inputmode="text" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة" dir="ltr"><button class="btn go" type="button" data-a="join">انضمام</button></div>
+   </section>
+   <section class="public-rooms play-public-panel" aria-label="الغرف العامة">${renderPublicRooms({rooms,roomsLoading,esc})}</section>
+   <button class="link play-back" type="button" data-a="back">العودة إلى الردهة</button>
+  </div>
+ </section>`;
 }
 
 function renderEvents() {
