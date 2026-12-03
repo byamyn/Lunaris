@@ -1972,3 +1972,94 @@ body[data-scr="login"] .auth-switch button:hover {
     height:54px !important; min-height:54px !important; flex-basis:54px !important;
   }
 }
+
+
+/* Unified SVG surfaces for all framed interactive controls */
+:root { --lunaris-control-frame: url("assets/lunaris-control-frame.svg"); }
+
+button:not(.lobby-settings):not(.hud),
+.btn,
+.link,
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  box-sizing:border-box !important;
+  -webkit-appearance:none !important;
+  appearance:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background-color:#17130f !important;
+  background-image:var(--lunaris-control-frame) !important;
+  background-repeat:no-repeat !important;
+  background-position:center !important;
+  background-size:100% 100% !important;
+  box-shadow:none !important;
+}
+
+button:not(.lobby-settings):not(.hud)::after,
+.btn::after,
+.link::after {
+  content:none !important;
+  display:none !important;
+}
+
+button:not(.lobby-settings):not(.hud):hover:not(:disabled),
+.btn:hover:not(:disabled),
+.link:hover {
+  background-color:#292016 !important;
+  background-image:var(--lunaris-control-frame) !important;
+  filter:brightness(1.08);
+  box-shadow:0 0 14px rgba(217,169,62,.16) !important;
+}
+
+button:not(.lobby-settings):not(.hud):focus-visible,
+.btn:focus-visible,
+.link:focus-visible,
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline:2px solid rgba(230,191,90,.58) !important;
+  outline-offset:2px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  color:#f2eadb !important;
+  min-width:0;
+  width:100%;
+  line-height:1.35;
+  padding:10px clamp(14px,4vw,24px);
+}
+
+input:not([type="checkbox"]):not([type="radio"]) { min-height:52px; }
+textarea { min-height:96px; padding-block:14px; resize:vertical; }
+select { min-height:52px; }
+
+input:not([type="checkbox"]):not([type="radio"])::placeholder,
+textarea::placeholder {
+  color:#a99a7d !important;
+  -webkit-text-fill-color:#a99a7d !important;
+  opacity:1;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):-webkit-autofill,
+input:not([type="checkbox"]):not([type="radio"]):-webkit-autofill:hover,
+input:not([type="checkbox"]):not([type="radio"]):-webkit-autofill:focus {
+  -webkit-text-fill-color:#f2eadb !important;
+  -webkit-box-shadow:none !important;
+  box-shadow:none !important;
+  transition:background-color 99999s ease-out 0s;
+}
+
+@media (max-width:700px) {
+  button:not(.lobby-settings):not(.hud), .btn, .link {
+    min-height:48px;
+    padding-block:8px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select {
+    min-height:48px;
+    padding-inline:16px;
+  }
+  textarea { min-height:88px; }
+}
