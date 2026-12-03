@@ -1676,3 +1676,42 @@ body[data-scr="lobby"] .lobby-top .hn small{
     flex-basis:39px;
   }
 }
+
+
+/* Play hub redesign — visual only */
+body[data-scr="play"] #app{max-width:680px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+body[data-scr="play"] .hero.play-hub{justify-content:flex-start;gap:14px;min-height:calc(100dvh - 30px);padding-top:clamp(10px,3vh,24px);padding-bottom:18px}
+body[data-scr="play"] .play-heading{text-align:center;margin-bottom:2px}
+body[data-scr="play"] .play-kicker{display:block;color:rgba(160,32,240,.9);font:600 .66rem/1.4 system-ui,sans-serif;letter-spacing:.24em;margin-bottom:7px}
+body[data-scr="play"] .play-heading h1{display:block;width:max-content;max-width:100%;margin:0 auto;padding:0;border:0;background:none;box-shadow:none;font-size:clamp(1.55rem,6vw,2.1rem);color:#f4eff8}
+body[data-scr="play"] .play-options.play-layout{display:flex;flex-direction:column;gap:13px;width:100%;padding:clamp(13px,3.5vw,20px);border:1px solid rgba(160,32,240,.32);border-radius:13px;background:linear-gradient(155deg,rgba(10,10,17,.94),rgba(3,4,9,.91));box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.035)}
+body[data-scr="play"] .play-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body[data-scr="play"] .play-action{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:91px;padding:12px 10px;border:1px solid rgba(160,32,240,.3);border-radius:9px;background:linear-gradient(145deg,rgba(31,15,43,.78),rgba(8,8,14,.96));color:#f4eff8;text-align:start;cursor:pointer;touch-action:manipulation}
+body[data-scr="play"] .play-create{border-color:rgba(160,32,240,.68);box-shadow:inset 0 0 22px rgba(160,32,240,.09)}
+body[data-scr="play"] .play-action:active{transform:translateY(1px);background:rgba(46,17,63,.9)}
+body[data-scr="play"] .play-action-mark{flex:none;display:grid;place-items:center;width:31px;height:31px;border:1px solid rgba(160,32,240,.55);border-radius:7px;color:#d8a8f4;font-size:1.35rem;line-height:1}
+body[data-scr="play"] .play-action-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+body[data-scr="play"] .play-action-copy b{font-size:.91rem;font-weight:700;white-space:nowrap}
+body[data-scr="play"] .play-action-copy small{color:#a9a1b3;font-size:.68rem;line-height:1.45}
+body[data-scr="play"] .play-action-arrow{color:#bd6af0;font-size:1rem}
+body[data-scr="play"] .play-join-panel{padding:13px;border:1px solid rgba(160,32,240,.22);border-radius:9px;background:rgba(0,0,0,.24)}
+body[data-scr="play"] .play-section-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+body[data-scr="play"] .play-section-index{color:#b45be9;font:600 .68rem/1 system-ui,sans-serif;letter-spacing:.12em}
+body[data-scr="play"] .play-section-heading h2{margin:0;color:#eee7f4;font-size:.96rem;font-weight:600}
+body[data-scr="play"] .play-join-row{display:flex;gap:8px;min-width:0}
+body[data-scr="play"] .play-join-row input{flex:1;min-width:0;min-height:46px;text-align:center;letter-spacing:.32em;text-transform:uppercase;font-family:ui-monospace,monospace;font-size:1.08rem!important;border-color:rgba(160,32,240,.34);background:rgba(0,0,0,.48)}
+body[data-scr="play"] .play-join-row .btn{flex:none;width:104px;min-height:46px;margin:0;padding:8px 12px}
+body[data-scr="play"] .play-public-panel{margin:0;padding:12px 13px;border:1px solid rgba(160,32,240,.22);border-radius:9px;background:rgba(0,0,0,.22)}
+body[data-scr="play"] .public-rooms-head strong{font-size:.95rem}
+body[data-scr="play"] .public-rooms-empty{padding:8px 0}
+body[data-scr="play"] .play-back{align-self:center;width:auto;min-height:40px;margin:0;padding:5px 20px;border:0;background:transparent;color:#aaa1b4}
+@media(max-width:390px){
+ body[data-scr="play"] .play-options.play-layout{padding:11px;gap:10px}
+ body[data-scr="play"] .play-action-grid{gap:7px}
+ body[data-scr="play"] .play-action{min-height:84px;padding:9px 7px;gap:6px}
+ body[data-scr="play"] .play-action-mark{width:27px;height:27px}
+ body[data-scr="play"] .play-action-copy b{font-size:.83rem}
+ body[data-scr="play"] .play-action-copy small{font-size:.62rem}
+ body[data-scr="play"] .play-join-panel,body[data-scr="play"] .play-public-panel{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){body[data-scr="play"] .play-action{transition:none}}
