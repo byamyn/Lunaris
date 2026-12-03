@@ -30,9 +30,29 @@ function renderCreate({e,cfg}) {
 }
 function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc}) {
  const n=ROST.length,tot=cfg.fill?Math.max(cfg.n,n):n,okk=tot>=6&&tot<=18;
- return `<section class="hero"><div><h1>غرفة الانتظار</h1>${remote?`<p>رمز الغرفة: <b style="letter-spacing:4px;direction:ltr;display:inline-block">${esc(code.toUpperCase())}</b></p>`:"<p>تدرّب ضد البوتات</p>"}</div>
-<div class="card">${e}<h3>اللاعبون (${n})</h3><ul class="pl">${ROST.map((r,i)=>`<li><b>${esc(r.name)}</b><span class="tag ${i?"":"g"}">${i?(r.id===ME?"أنت · جاهز":"🟢 متصل · جاهز"):"👑 المضيف"}</span></li>`).join("")}</ul>
-<p class="mute sm">النقاش ${cfg.d} ث · التصويت ${cfg.v} ث · ${cfg.pv?"علني":"سري"} · ${cfg.rr?"تُكشف هوية الخارج":"هوية الخارج مخفية"}${cfg.fill?" · يكمّل البوتات حتى "+tot:""}</p>
-${HOST?`<button class="btn go" data-a="go" ${okk?"":"disabled"}>ابدأ المباراة</button>${okk?"":'<p class="mute sm">يلزم ٦ لاعبين على الأقل (أو فعّل البوتات).</p>'}`:'<p class="mute">بانتظار المضيف ليبدأ المباراة…</p>'}${remote?'<div class="row"><button class="btn" data-a="copy">نسخ الرمز</button><button class="btn" data-a="share">مشاركة</button></div>':""}<button class="link" data-a="exit">خروج</button></div></section>`;
+ const players=ROST.map((r,i)=>`<li class="wait-player"><span class="wait-player-avatar">${esc((r.name||"؟").trim().slice(0,1))}</span><span class="wait-player-name"><b>${esc(r.name)}</b><small>${i===0?"منشئ الغرفة":r.id===ME?"أنت":"لاعب"}</small></span><span class="wait-player-state ${i===0?"is-host":""}">${i===0?"المضيف":r.id===ME?"أنت · جاهز":"متصل · جاهز"}</span></li>`).join("");
+ return `<section class="hero wait-hub">
+  <header class="wait-heading"><span class="wait-kicker">${remote?"MULTIPLAYER LOBBY":"PRACTICE SESSION"}</span><h1>غرفة الانتظار</h1><p>${remote?"الغرفة جاهزة لاستقبال اللاعبين":"جلسة تدريب محلية"}</p></header>
+  ${e}
+  ${remote?`<section class="wait-code-panel"><div><small>رمز الدعوة</small><b class="wait-room-code" dir="ltr">${esc(code.toUpperCase())}</b></div><div class="wait-code-actions"><button class="btn" type="button" data-a="copy">نسخ</button><button class="btn" type="button" data-a="share">مشاركة</button></div></section>`:""}
+  <section class="card wait-roster-card">
+   <div class="wait-roster-heading"><div><span class="wait-section-index">01</span><h2>اللاعبون</h2></div><span class="wait-count">${n} / ${cfg.n}</span></div>
+   <ul class="wait-player-list">${players||'<li class="wait-empty">بانتظار انضمام اللاعبين…</li>'}</ul>
+   ${cfg.fill?`<p class="wait-fill-note">سيتم إكمال المقاعد المتبقية بالبوتات عند بدء المباراة</p>`:""}
+  </section>
+  <section class="wait-rules-panel">
+   <div class="wait-section-heading"><span class="wait-section-index">02</span><h2>قواعد الجلسة</h2></div>
+   <div class="wait-rule-grid">
+    <div class="wait-rule"><small>النقاش</small><b>${cfg.d} ثانية</b></div>
+    <div class="wait-rule"><small>التصويت</small><b>${cfg.v} ثانية</b></div>
+    <div class="wait-rule"><small>النتائج</small><b>${cfg.pv?"علنية":"سرية"}</b></div>
+    <div class="wait-rule"><small>هوية الخارج</small><b>${cfg.rr?"تُكشف":"مخفية"}</b></div>
+   </div>
+  </section>
+  <footer class="wait-footer">
+   ${HOST?`<button class="btn go wait-start" type="button" data-a="go" ${okk?"":"disabled"}>ابدأ المباراة</button>${okk?"":'<p class="wait-warning">يلزم ٦ لاعبين على الأقل أو تفعيل إكمال المقاعد بالبوتات</p>'}`:'<p class="wait-host-note">بانتظار المضيف ليبدأ المباراة…</p>'}
+   <button class="link wait-exit" type="button" data-a="exit">مغادرة الغرفة</button>
+  </footer>
+ </section>`;
 }
 window.LunarisRoomsPage=Object.freeze({renderCreate,renderWait});
