@@ -7,7 +7,7 @@ let ME="me",app=$("#app"),ov=$("#ov");
 let remote=false;
 let running=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
-let authMode="signin",authBusy=false,authMessage="",settings=false,profileAvatar="";
+let authMode="signin",authBusy=false,authMessage="",settings=false,profileAvatar="",profileCover="",profileCoverLoading=false;
 let HOST=true,ROST=[],scr="boot",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
@@ -81,13 +81,14 @@ function act(a){if(remote){void window.LunarisRooms.request("action",{action:a})
 
 /* ───── views ───── */
 function home(){
+  if(scr==="prof"&&!profileCover&&!profileCoverLoading){profileCoverLoading=true;window.LunarisRooms.listAssets("cover").then(items=>{const item=items.find(x=>x.asset_key==="default-profile-cover");profileCover=item?.imageUrl||""}).catch(()=>{}).finally(()=>{profileCoverLoading=false;if(scr==="prof")render()})}
   const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
   if(scr==="boot")return '<div class="boot-screen" role="status" aria-label="جارٍ التحقق من الجلسة"><span></span></div>';
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
   if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv:stats.readSummary,esc,profileAvatar,myName,err});
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
-  if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,err});
+  if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,profileCover,err});
   if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets});
   if(scr==="hist")return window.LunarisHomePage.renderHistory({history:stats.readHistory(),ROLE})
   return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
