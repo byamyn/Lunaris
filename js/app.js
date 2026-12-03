@@ -90,7 +90,8 @@ function home(){
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,profileCover,err});
   if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets});
-  if(scr==="hist")return window.LunarisHomePage.renderHistory({history:stats.readHistory(),ROLE})
+  if(scr==="hist")return window.LunarisHomePage.renderHistory({history:stats.readHistory(),ROLE});
+  if(scr==="events")return window.LunarisHomePage.renderEvents()
   return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
 }
 function game(){return window.LunarisGamePage.render({G,ME,ROLE,RI,chat,notes,voteNote,sheet,pick,say,fresh,remote,skip,pr,nm,esc,pendN:gameLoop.pendN,wc,dc,wsave})}
