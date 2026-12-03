@@ -1437,10 +1437,9 @@ body[data-scr="prof"] .profile-data-value {
   flex:1;
 }
 body[data-scr="prof"] .profile-data-value input {
-  flex:1 1 0; width:1%; min-width:0;
-  min-height:34px; height:34px; padding:3px 7px;
-  border:0; border-bottom:1px solid rgba(190,164,124,.4); border-radius:0;
-  background:transparent; box-shadow:none; text-align:right;
+  flex:1 1 0;
+  width:1%;
+  min-width:0;
   min-height:34px;
   height:34px;
   padding:3px 7px;
@@ -1510,15 +1509,15 @@ body[data-scr="prof"] .profile-data-value .btn {
   .profile-data-row > span { font-size:.78rem; }
   .profile-data-row > b { font-size:.94rem; }
   .profile-data-value { gap:4px; }
-  .profile-data-value input { padding-inline:4px; font-size:.82rem; }
-  .profile-data-value .btn { padding-inline:7px; font-size:.78rem; }
+  body[data-scr="prof"] .profile-data-value input { padding-inline:4px; font-size:.82rem; }
+  body[data-scr="prof"] .profile-data-value .btn { padding-inline:7px; font-size:.78rem; }
   .profile-card-footer .pl { grid-template-columns:1fr; }
 }
 @media (max-width:350px) {
   .profile-card-main { grid-template-columns:92px minmax(0,1fr); gap:8px; }
   .profile-portrait { min-height:140px; }
   .profile-data-row > span { font-size:.72rem; }
-  .profile-data-value .btn { padding-inline:5px; }
+  body[data-scr="prof"] .profile-data-value .btn { padding-inline:5px; }
 }
 
 
