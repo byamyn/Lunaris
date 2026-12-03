@@ -24,7 +24,12 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-body { background-color: #08090d; }
+body {
+  background-color:#08090d;
+  min-width:0;
+  min-height:100dvh;
+  overflow-x:hidden;
+}
 
 
 
@@ -35,8 +40,15 @@ body { background-color: #08090d; }
 
 
 #app {
-  max-width: 720px;
-  padding: 18px 18px calc(30px + env(safe-area-inset-bottom));
+  position:relative;
+  z-index:2;
+  width:100%;
+  max-width:720px;
+  min-width:0;
+  min-height:100dvh;
+  height:auto;
+  margin:0 auto;
+  padding:18px clamp(12px,3.5vw,24px) calc(20px + env(safe-area-inset-bottom));
 }
 #app.enter { animation: premiumEnter .34s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes premiumEnter {
@@ -45,13 +57,15 @@ body { background-color: #08090d; }
 }
 
 .hero {
-  min-height: calc(100svh - 44px);
-  justify-content: center;
-  align-items: stretch;
-  gap: 18px;
-  max-width: 540px;
-  margin-inline: auto;
-  padding-block: 22px;
+  width:100%;
+  min-width:0;
+  min-height:calc(100dvh - 36px - env(safe-area-inset-top));
+  justify-content:center;
+  align-items:stretch;
+  gap:18px;
+  max-width:540px;
+  margin-inline:auto;
+  padding-block:clamp(12px,3vh,24px);
 }
 .hero h1, h2, h3, .bar strong, .fc.b .big {
   font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif;
@@ -187,12 +201,10 @@ body[data-scr="wait"] .hero h1 + p b {
 
 
 .gs {
-  gap: 12px;
-  padding-bottom: calc(12px + env(safe-area-inset-bottom));
-}
-body.game #app {
-  max-width: 820px;
-  padding: calc(12px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+  width:100%;
+  min-width:0;
+  gap:12px;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
 }
 .gs > .card:first-child,
 .gs .card {
@@ -349,277 +361,106 @@ summary { color: #d5c3a5; cursor: pointer; }
   }
 }
 
-/* ===== Centered authentication ===== */
-body[data-scr="login"] #app{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  max-width:100%;
-  min-height:100svh;
-  padding:24px 18px calc(24px + env(safe-area-inset-bottom));
+/* ===== Authentication screen ===== */
+body[data-scr="login"] #app {
+  display:flex; align-items:center; justify-content:center; width:100%; max-width:100%;
+  min-height:100svh; padding:24px 18px calc(24px + env(safe-area-inset-bottom));
 }
-
-
-body[data-scr="login"] .auth-screen{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  min-height:calc(100svh - 48px - env(safe-area-inset-bottom));
-  direction:rtl;
-}
-body[data-scr="login"] .auth-card{
-  display:block;
-  box-sizing:border-box;
-  width:min(100%,410px);
-  margin:auto;
-  padding:26px;
-  border:1px solid rgba(190,164,124,.22);
-  border-radius:8px;
-  background:rgba(13,15,20,.96);
-  box-shadow:0 18px 55px rgba(0,0,0,.42);
-  backdrop-filter:blur(12px);
-}
-body[data-scr="login"] .auth-form{
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  justify-content:center;
-  gap:10px;
-  width:100%;
-  margin:0;
-}
-body[data-scr="login"] .auth-form label{
-  display:none !important;
-}
-body[data-scr="login"] .auth-form input:not([type="checkbox"]),
-body[data-scr="login"] .auth-form button,
-body[data-scr="login"] .auth-switch button{
-  -webkit-appearance:none !important;
-  appearance:none !important;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-sizing:border-box;
-  flex:0 0 52px;
-  width:100%;
-  min-width:0;
-  height:52px;
-  min-height:52px;
-  margin:0;
-  padding:0 15px;
-  border-radius:6px;
-  font-family:"IBM Plex Sans Arabic","Cairo",sans-serif;
-  font-size:16px;
-  line-height:1.2;
-}
-body[data-scr="login"] .auth-form input:not([type="checkbox"]){
-  border:1px solid rgba(190,164,124,.32);
-  outline:none;
-  background:#090b10;
-  background-image:none;
-  color:#f2eadb;
-  -webkit-text-fill-color:#f2eadb;
-  box-shadow:none;
-  color-scheme:dark;
-}
-body[data-scr="login"] .auth-form input::placeholder{
-  color:#78818a;
-  -webkit-text-fill-color:#78818a;
-  opacity:1;
-}
-body[data-scr="login"] .auth-form input:focus{
-  border-color:#c6a36b;
-  box-shadow:0 0 0 2px rgba(198,163,107,.14);
-}
-body[data-scr="login"] .auth-form input:-webkit-autofill,
-body[data-scr="login"] .auth-form input:-webkit-autofill:hover,
-body[data-scr="login"] .auth-form input:-webkit-autofill:focus{
-  -webkit-text-fill-color:#f2eadb;
-  box-shadow:0 0 0 1000px #090b10 inset;
-  border:1px solid rgba(190,164,124,.32);
-  caret-color:#f2eadb;
-}
-body[data-scr="login"] .auth-form input[name="email"],
-body[data-scr="login"] .auth-form input[name="password"],
-body[data-scr="login"] .auth-form input[name="confirm"]{
-  text-align:left;
-  direction:ltr;
-}
-body[data-scr="login"] .auth-form input#auth-name{
-  text-align:right;
-  direction:rtl;
-}
-body[data-scr="login"] .auth-forgot,
-body[data-scr="login"] .auth-switch button{
-  border:1px solid rgba(190,164,124,.24);
-  background:#15171d;
-  color:#d6c29e;
-  cursor:pointer;
-}
-body[data-scr="login"] .auth-forgot{
-  order:3;
-}
-body[data-scr="login"] .auth-submit{
-  border:1px solid #c8a56b;
-  background:#b8955e;
-  color:#17130d;
-  font-weight:700;
-  box-shadow:none;
-}
-body[data-scr="login"] .auth-submit span{
-  display:none;
-}
-body[data-scr="login"] .auth-feedback{
-  order:4;
-  min-height:0;
-  margin:0;
-  text-align:center;
-}
-body[data-scr="login"] .auth-switch{
-  display:flex;
-  flex-direction:column;
-  gap:0;
-  width:100%;
-  margin-top:10px;
-}
-@media(max-width:480px){
-  body[data-scr="login"] .auth-card{
-    padding:20px 16px;
-  }
-}
-
-
-/* ===== Authentication screen: premium multiplayer identity ===== */
-
-
 body[data-scr="login"] .auth-screen {
-  width:100%;
+  display:flex; align-items:center; justify-content:center; width:100%;
   min-height:calc(100svh - 48px - env(safe-area-inset-bottom));
-  padding-block:18px;
+  padding-block:18px; direction:rtl;
 }
 body[data-scr="login"] .auth-card {
-  width:min(100%, 420px);
-  padding:clamp(22px, 6vw, 30px);
-  border:1px solid rgba(190,164,124,.3);
-  border-radius:10px;
-  background:linear-gradient(155deg, rgba(23,22,23,.97), rgba(10,11,15,.97) 62%);
-  box-shadow:0 26px 80px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.035);
+  display:block; box-sizing:border-box; width:min(100%,420px); margin:auto;
+  padding:clamp(22px,6vw,30px); border:1px solid rgba(190,164,124,.3); border-radius:10px;
+  background:linear-gradient(155deg,rgba(23,22,23,.97),rgba(10,11,15,.97) 62%);
+  box-shadow:0 26px 80px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.035);
   backdrop-filter:blur(18px);
 }
 body[data-scr="login"] .auth-brand {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:5px;
-  margin:0 0 24px;
-  text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  margin:0 0 24px; text-align:center;
 }
 body[data-scr="login"] .auth-brand-mark {
-  display:grid;
-  place-items:center;
-  width:34px;
-  height:34px;
-  margin-bottom:5px;
-  border:1px solid rgba(216,189,145,.62);
-  border-radius:8px;
-  color:#e5d4b8;
-  transform:rotate(45deg);
+  display:grid; place-items:center; width:34px; height:34px; margin-bottom:5px;
+  border:1px solid rgba(216,189,145,.62); border-radius:8px; color:#e5d4b8; transform:rotate(45deg);
 }
 body[data-scr="login"] .auth-brand-mark::before {
-  content:"L";
-  font-family:"Cinzel", Georgia, serif;
-  font-size:20px;
-  line-height:1;
-  transform:rotate(-45deg);
+  content:"L"; font-family:"Cinzel",Georgia,serif; font-size:20px; line-height:1; transform:rotate(-45deg);
 }
 body[data-scr="login"] .auth-wordmark {
-  color:#ead9bc;
-  font-family:"Cinzel", Georgia, serif;
-  font-size:clamp(1.8rem, 8vw, 2.25rem);
-  font-weight:600;
-  letter-spacing:.2em;
-  line-height:1.15;
-  padding-inline-start:.2em;
+  color:#ead9bc; font-family:"Cinzel",Georgia,serif; font-size:clamp(1.8rem,8vw,2.25rem);
+  font-weight:600; letter-spacing:.2em; line-height:1.15; padding-inline-start:.2em;
   text-shadow:0 4px 22px rgba(0,0,0,.5);
 }
 body[data-scr="login"] .auth-tagline {
-  color:#9b8c76;
-  font-family:"Cinzel", Georgia, serif;
-  font-size:.58rem;
-  letter-spacing:.2em;
-  line-height:1.5;
+  color:#9b8c76; font-family:"Cinzel",Georgia,serif; font-size:.58rem; letter-spacing:.2em; line-height:1.5;
 }
 body[data-scr="login"] .auth-heading {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:3px;
-  margin:0 0 18px;
-  text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:3px; margin:0 0 18px; text-align:center;
 }
 body[data-scr="login"] .auth-heading h1 {
-  margin:0;
-  color:#eee5d6;
-  font-size:1.16rem;
-  font-weight:600;
-  line-height:1.5;
+  margin:0; color:#eee5d6; font-size:1.16rem; font-weight:600; line-height:1.5;
 }
-body[data-scr="login"] .auth-heading span {
-  color:#938b80;
-  font-size:.82rem;
-}
+body[data-scr="login"] .auth-heading span { color:#938b80; font-size:.82rem; }
 body[data-scr="login"] .auth-form {
-  gap:11px;
+  display:flex; flex-direction:column; align-items:stretch; justify-content:center;
+  gap:11px; width:100%; margin:0;
 }
+body[data-scr="login"] .auth-form label { display:none !important; }
 body[data-scr="login"] .auth-form input:not([type="checkbox"]),
 body[data-scr="login"] .auth-form button,
 body[data-scr="login"] .auth-switch button {
-  height:54px;
-  min-height:54px;
-  flex-basis:54px;
-  border-radius:7px;
+  -webkit-appearance:none !important; appearance:none !important; display:flex;
+  align-items:center; justify-content:center; box-sizing:border-box; flex:0 0 54px;
+  width:100%; min-width:0; height:54px; min-height:54px; margin:0; padding:0 15px;
+  border-radius:7px; font-family:"IBM Plex Sans Arabic","Cairo",sans-serif; font-size:16px; line-height:1.2;
 }
 body[data-scr="login"] .auth-form input:not([type="checkbox"]) {
-  border-color:rgba(190,164,124,.28);
-  background:#0a0b10;
+  border:1px solid rgba(190,164,124,.28); outline:none; background:#0a0b10; background-image:none;
+  color:#f2eadb; -webkit-text-fill-color:#f2eadb; box-shadow:none; color-scheme:dark;
 }
-body[data-scr="login"] .auth-form input:not([type="checkbox"]):focus {
-  border-color:#c6a36b;
-  box-shadow:0 0 0 3px rgba(198,163,107,.12), 0 0 18px rgba(198,163,107,.07);
+body[data-scr="login"] .auth-form input::placeholder {
+  color:#78818a; -webkit-text-fill-color:#78818a; opacity:1;
+}
+body[data-scr="login"] .auth-form input:focus {
+  border-color:#c6a36b; box-shadow:0 0 0 3px rgba(198,163,107,.12),0 0 18px rgba(198,163,107,.07);
+}
+body[data-scr="login"] .auth-form input:-webkit-autofill,
+body[data-scr="login"] .auth-form input:-webkit-autofill:hover,
+body[data-scr="login"] .auth-form input:-webkit-autofill:focus {
+  -webkit-text-fill-color:#f2eadb; box-shadow:0 0 0 1000px #090b10 inset;
+  border:1px solid rgba(190,164,124,.32); caret-color:#f2eadb;
+}
+body[data-scr="login"] .auth-form input[name="email"],
+body[data-scr="login"] .auth-form input[name="password"],
+body[data-scr="login"] .auth-form input[name="confirm"] { text-align:left; direction:ltr; }
+body[data-scr="login"] .auth-form input#auth-name { text-align:right; direction:rtl; }
+body[data-scr="login"] .auth-forgot,
+body[data-scr="login"] .auth-switch button {
+  border:1px solid rgba(190,164,124,.2); background:rgba(255,255,255,.025); color:#d0c2aa; cursor:pointer;
 }
 body[data-scr="login"] .auth-forgot {
-  border-color:rgba(190,164,124,.17);
-  background:rgba(255,255,255,.025);
-  color:#c5b18e;
-  font-size:.88rem;
+  order:3; border-color:rgba(190,164,124,.17); color:#c5b18e; font-size:.88rem;
 }
 body[data-scr="login"] .auth-submit {
-  border-color:#d0b17c;
-  background:linear-gradient(180deg,#dfc59b,#b89563);
-  box-shadow:0 7px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.22);
-  font-size:1rem;
-  font-weight:700;
+  border:1px solid #d0b17c; background:linear-gradient(180deg,#dfc59b,#b89563); color:#17130d;
+  box-shadow:0 7px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);
+  font-size:1rem; font-weight:700;
 }
 body[data-scr="login"] .auth-submit:hover:not([disabled]) {
-  background:linear-gradient(180deg,#ead5b0,#c3a174);
-  box-shadow:0 9px 26px rgba(0,0,0,.36);
+  background:linear-gradient(180deg,#ead5b0,#c3a174); box-shadow:0 9px 26px rgba(0,0,0,.36);
 }
+body[data-scr="login"] .auth-submit span { display:none; }
 body[data-scr="login"] .auth-feedback {
-  color:#c4b9a8;
-  font-size:.82rem;
-  line-height:1.65;
+  order:4; min-height:0; margin:0; color:#c4b9a8; font-size:.82rem; line-height:1.65; text-align:center;
 }
 body[data-scr="login"] .auth-switch {
-  margin-top:12px;
+  display:flex; flex-direction:column; gap:0; width:100%; margin-top:12px;
 }
-body[data-scr="login"] .auth-switch button {
-  border-color:rgba(190,164,124,.2);
-  background:rgba(255,255,255,.025);
-  color:#d0c2aa;
-  font-size:.9rem;
-}
+body[data-scr="login"] .auth-switch button { font-size:.9rem; }
+@media(max-width:480px) { body[data-scr="login"] .auth-card { padding:20px 16px; } }
 @media(max-width:390px) {
   body[data-scr="login"] #app { padding-inline:16px; }
   body[data-scr="login"] .auth-card { padding:22px 17px; }
@@ -629,21 +470,6 @@ body[data-scr="login"] .auth-switch button {
   body[data-scr="login"] .auth-card,
   body[data-scr="login"] .auth-brand-mark { transition:none; }
 }
-
-
-
-body[data-scr="lobby"] .lobby-feedback{
-  position:absolute;
-  top:52px;
-  left:0;
-  right:64px;
-  display:flex;
-  justify-content:center;
-  pointer-events:none;
-}
-body[data-scr="lobby"] .lobby-feedback:empty{display:none}
-body[data-scr="lobby"] .lobby-feedback p{margin:0}
-
 
 /* Homepage settings panel */
 .settings-panel{
@@ -673,21 +499,6 @@ body[data-scr="lobby"] .lobby-top .hud:active{transform:translateY(1px)}
 
 /* ===== Responsive layouts and virtual-keyboard behavior ===== */
 html { min-height:100%; scroll-padding-block:12px; }
-body { min-width:0; min-height:100dvh; overflow-x:hidden; }
-#app {
-  width:100%;
-  min-width:0;
-  min-height:100dvh;
-  height:auto;
-  padding-inline:clamp(12px,3.5vw,24px);
-  padding-bottom:calc(20px + env(safe-area-inset-bottom));
-}
-.hero {
-  width:100%;
-  min-width:0;
-  min-height:calc(100dvh - 36px - env(safe-area-inset-top));
-  padding-block:clamp(12px,3vh,24px);
-}
 .hero > *, .hero .card, .auth-card, .gs, .gs > *, #ov > div {
   min-width:0;
   max-width:100%;
@@ -717,7 +528,6 @@ input, textarea, select { min-width:0; scroll-margin-block:14px; }
 .play-options .row input { flex:1 1 130px; }
 .auth-screen { min-width:0; }
 .auth-card { max-height:none; }
-.gs { width:100%; min-width:0; }
 .gs .act, .gs .msgs, .sheet { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 
 @media (max-width:600px) {
@@ -791,38 +601,6 @@ body[data-scr="login"]:has(input:focus) .auth-switch button {
   min-height:48px;
   flex-basis:48px;
 }
-body.game:has(input:focus, textarea:focus) #app {
-  height:auto;
-  min-height:100dvh;
-  overflow-y:auto;
-  overflow-x:hidden;
-  display:block;
-}
-body.game:has(input:focus, textarea:focus) .gs {
-  height:auto;
-  min-height:0;
-}
-body.game:has(input:focus, textarea:focus) .mid {
-  flex:none;
-  min-height:0;
-  padding-block:4px;
-}
-body.game:has(input:focus, textarea:focus) .mid .ring {
-  width:min(68vw,280px);
-  height:auto;
-  max-width:100%;
-}
-body.game:has(input:focus, textarea:focus) .act {
-  max-height:none;
-  overflow:visible;
-}
-body.game:has(input:focus, textarea:focus) .gs .msgs {
-  max-height:22dvh;
-}
-body.game:has(input:focus, textarea:focus) .sheet {
-  max-height:calc(100dvh - 12px);
-}
-
 @media (max-height:560px) {
   .hero { min-height:0; padding-block:10px; }
   body[data-scr="login"] .auth-screen { min-height:0; }
@@ -900,12 +678,18 @@ body.game:has(input:focus, textarea:focus) .gs {
 }
 body.game:has(input:focus, textarea:focus) .mid {
   flex:none;
+  min-height:0;
   overflow:visible;
+  padding-block:4px;
 }
 body.game:has(input:focus, textarea:focus) .mid .ring {
   height:auto;
   width:min(68vw,280px);
+  max-width:100%;
 }
+body.game:has(input:focus, textarea:focus) .act { max-height:none; overflow:visible; }
+body.game:has(input:focus, textarea:focus) .gs .msgs { max-height:22dvh; }
+body.game:has(input:focus, textarea:focus) .sheet { max-height:calc(100dvh - 12px); }
 
 
 /* ===== Room creation settings: keep the complete form reachable on phones ===== */
@@ -1242,7 +1026,6 @@ body[data-scr="lobby"] .dock button:active { transform:translateY(1px); }
   pointer-events:none;
   background:radial-gradient(ellipse at 50% 62%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);
 }
-#app{z-index:2}
 
 
 /* Slightly enlarge the player profile card in the lobby header. */
