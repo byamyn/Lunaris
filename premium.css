@@ -1050,12 +1050,17 @@ body[data-scr="lobby"] .lobby-top .hud {
   direction:rtl;
 }
 
-/* Slightly enlarge the player profile card in the lobby header. */
+/* Keep the enlarged profile card readable without wrapping its name or level. */
 body[data-scr="lobby"] .lobby-top .hud{
-  max-width:min(60%,270px);
+  display:flex;
+  align-items:center;
+  box-sizing:border-box;
+  width:max-content;
+  max-width:calc(100vw - 24px);
   padding:6px 10px;
   gap:9px;
   border-radius:10px;
+  white-space:nowrap;
 }
 body[data-scr="lobby"] .lobby-top .pav{
   width:38px;
@@ -1064,15 +1069,30 @@ body[data-scr="lobby"] .lobby-top .pav{
   font-size:20px;
 }
 body[data-scr="lobby"] .lobby-top .hn{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
   font-size:.84rem;
   line-height:1.14;
+  white-space:nowrap;
+  text-align:right;
+}
+body[data-scr="lobby"] .lobby-top .hn b{
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
 body[data-scr="lobby"] .lobby-top .hn small{
+  display:block;
   margin-top:3px;
   font-size:.64rem;
+  line-height:1.2;
+  white-space:nowrap;
 }
 @media(max-width:360px){
-  body[data-scr="lobby"] .lobby-top .hud{max-width:62%;padding:5px 8px;gap:7px}
+  body[data-scr="lobby"] .lobby-top .hud{max-width:calc(100vw - 24px);padding:5px 8px;gap:7px}
   body[data-scr="lobby"] .lobby-top .pav{width:35px;height:35px;flex-basis:35px}
 }
 
