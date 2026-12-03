@@ -803,7 +803,7 @@ body[data-scr="vault"] .vault-card {
 }
 body[data-scr="vault"] .vault-tabs {
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:8px;
   padding:5px;
   border:1px solid rgba(190,164,124,.18);
@@ -818,7 +818,9 @@ body[data-scr="vault"] .vault-tabs button {
   background:transparent;
   color:#bdb3a3;
   font:inherit;
-  font-size:.92rem;
+  font-size:clamp(.68rem,2.6vw,.92rem);
+  line-height:1.35;
+  padding-inline:5px;
   cursor:pointer;
 }
 body[data-scr="vault"] .vault-tabs button[aria-selected="true"] {
