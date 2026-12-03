@@ -1642,3 +1642,37 @@ body[data-scr="lobby"] .lobby-play{
     bottom:calc(38px + env(safe-area-inset-bottom));
   }
 }
+
+
+/* Lobby profile card: slightly larger and flush to the upper-left corner. */
+body[data-scr="lobby"] .lobby-top{
+  top:calc(6px + env(safe-area-inset-top));
+  left:0;
+}
+body[data-scr="lobby"] .lobby-top .hud{
+  padding:8px 12px;
+  gap:10px;
+  border-radius:11px;
+}
+body[data-scr="lobby"] .lobby-top .pav{
+  width:42px;
+  height:42px;
+  flex-basis:42px;
+}
+body[data-scr="lobby"] .lobby-top .hn{
+  font-size:.9rem;
+}
+body[data-scr="lobby"] .lobby-top .hn small{
+  font-size:.68rem;
+}
+@media(max-width:360px){
+  body[data-scr="lobby"] .lobby-top .hud{
+    padding:7px 10px;
+    gap:8px;
+  }
+  body[data-scr="lobby"] .lobby-top .pav{
+    width:39px;
+    height:39px;
+    flex-basis:39px;
+  }
+}
