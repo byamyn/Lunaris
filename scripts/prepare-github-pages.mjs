@@ -24,12 +24,12 @@ async function rewrite(path, replacements) {
 
 // GitHub Pages serves this repository below /Lunaris/, so use document-relative assets.
 await rewrite("index.html", [
-  ['href="/styles.css?v=svg-controls-unified-2"', 'href="styles.css?v=svg-controls-unified-2"'],
-  ['href="/premium.css?v=svg-controls-unified-2"', 'href="premium.css?v=svg-controls-unified-2"'],
+  ['href="/styles.css?v=svg-controls-responsive-3"', 'href="styles.css?v=svg-controls-responsive-3"'],
+  ['href="/premium.css?v=svg-controls-responsive-3"', 'href="premium.css?v=svg-controls-responsive-3"'],
   ['src="/js/engine.js"', 'src="js/engine.js"'],
   ['src="/js/core/config.js?v=refactor-core-1"', 'src="js/core/config.js?v=refactor-core-1"'],
   ['src="/js/core/audio.js?v=refactor-core-1"', 'src="js/core/audio.js?v=refactor-core-1"'],
-  ['src="/js/core/background-effects.js?v=svg-controls-unified-2"', 'src="js/core/background-effects.js?v=svg-controls-unified-2"'],
+  ['src="/js/core/background-effects.js?v=svg-controls-responsive-3"', 'src="js/core/background-effects.js?v=svg-controls-responsive-3"'],
   ['src="/js/rooms.js?v=default-avatar-1"', 'src="js/rooms.js?v=default-avatar-1"'],
   ['src="/js/pages/profile.js?v=refactor-pages-1"', 'src="js/pages/profile.js?v=refactor-pages-1"'],
   ['src="/js/pages/vault.js?v=refactor-pages-1"', 'src="js/pages/vault.js?v=refactor-pages-1"'],
