@@ -64,7 +64,7 @@ async function getCurrentProfile(){
 }
 async function listAssets(category){
  await setupClient();
- if(category!=="avatar"&&category!=="cover")throw new Error("invalid_asset_category");
+ if(!["avatar","cover","avatar_frame"].includes(category))throw new Error("invalid_asset_category");
  const {data,error}=await client.from("asset_catalog")
   .select("id,category,asset_key,storage_path,title,display_order")
   .eq("category",category).eq("is_active",true)
