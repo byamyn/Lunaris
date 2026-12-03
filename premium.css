@@ -615,6 +615,7 @@ body[data-scr="login"]:has(input:focus) .auth-switch button {
    into an auto-height document; that caused the room screen to be clipped. */
 body.game #app {
   box-sizing:border-box;
+  max-width:820px;
   display:flex;
   flex:1 1 auto;
   flex-direction:column;
