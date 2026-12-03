@@ -234,7 +234,7 @@ body[data-scr="wait"] .hero h1 + p b {
 .mid { padding: 5px 0; }
 .ring {
   background:
-    radial-gradient(circle at 50% 50%, rgba(171, 111, 55, .19), rgba(67, 54, 39, .1) 24%, transparent 49%),
+    radial-gradient(circle at 50% 50%, rgba(160, 32, 240, .19), rgba(67, 54, 39, .1) 24%, transparent 49%),
     radial-gradient(circle, #171812 0, #10110f 58%, rgba(5, 6, 8, 0) 74%);
 }
 .ring::before {
