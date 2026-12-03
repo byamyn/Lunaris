@@ -1631,3 +1631,14 @@ body[data-scr="lobby"] .lobby-world{display:none!important}
     bottom:calc(22px + env(safe-area-inset-bottom));
   }
 }
+
+
+/* Slightly raise the lobby play button on mobile. */
+body[data-scr="lobby"] .lobby-play{
+  bottom:calc(52px + env(safe-area-inset-bottom));
+}
+@media(max-height:560px){
+  body[data-scr="lobby"] .lobby-play{
+    bottom:calc(38px + env(safe-area-inset-bottom));
+  }
+}
