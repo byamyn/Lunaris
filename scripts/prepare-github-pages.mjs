@@ -22,34 +22,13 @@ async function rewrite(path, replacements) {
   await writeFile(file, content);
 }
 
-// GitHub Pages serves this repository below /Lunaris/, so use document-relative assets.
-await rewrite("index.html", [
-  ['href="/styles.css?v=native-controls-1"', 'href="styles.css?v=native-controls-1"'],
-  ['href="/premium.css?v=native-controls-1"', 'href="premium.css?v=native-controls-1"'],
-  ['src="/js/engine.js"', 'src="js/engine.js"'],
-  ['src="/js/core/config.js?v=refactor-core-1"', 'src="js/core/config.js?v=refactor-core-1"'],
-  ['src="/js/core/audio.js?v=refactor-core-1"', 'src="js/core/audio.js?v=refactor-core-1"'],
-  ['src="/js/core/background-effects.js?v=native-controls-1"', 'src="js/core/background-effects.js?v=native-controls-1"'],
-  ['src="/js/rooms.js?v=default-avatar-1"', 'src="js/rooms.js?v=default-avatar-1"'],
-  ['src="/js/pages/profile.js?v=profile-layout-2"', 'src="js/pages/profile.js?v=refactor-pages-1"'],
-  ['src="/js/pages/vault.js?v=refactor-pages-1"', 'src="js/pages/vault.js?v=refactor-pages-1"'],
-  ['src="/js/pages/auth.js?v=refactor-auth-1"', 'src="js/pages/auth.js?v=refactor-auth-1"'],
-  ['src="/js/pages/home.js?v=refactor-home-1"', 'src="js/pages/home.js?v=refactor-home-1"'],
-  ['src="/js/pages/rooms-ui.js?v=refactor-rooms-ui-1"', 'src="js/pages/rooms-ui.js?v=refactor-rooms-ui-1"'],
-  ['src="/js/pages/game-chat.js?v=refactor-game-chat-1"', 'src="js/pages/game-chat.js?v=refactor-game-chat-1"'],
-  ['src="/js/pages/game.js?v=refactor-game-1"', 'src="js/pages/game.js?v=refactor-game-1"'],
-  ['src="/js/core/bots.js?v=refactor-bots-1"', 'src="js/core/bots.js?v=refactor-bots-1"'],
-  ['src="/js/controllers/local-game-loop.js?v=refactor-local-loop-1"', 'src="js/controllers/local-game-loop.js?v=refactor-local-loop-1"'],
-  ['src="/js/controllers/auth.js?v=refactor-auth-controller-1"', 'src="js/controllers/auth.js?v=refactor-auth-controller-1"'],
-  ['src="/js/controllers/room-session.js?v=refactor-room-session-1"', 'src="js/controllers/room-session.js?v=refactor-room-session-1"'],
-  ['src="/js/controllers/vault.js?v=refactor-vault-controller-1"', 'src="js/controllers/vault.js?v=refactor-vault-controller-1"'],
-  ['src="/js/controllers/form-events.js?v=refactor-form-events-1"', 'src="js/controllers/form-events.js?v=refactor-form-events-1"'],
-  ['src="/js/controllers/click-events.js?v=refactor-click-events-2"', 'src="js/controllers/click-events.js?v=refactor-click-events-2"'],
-  ['src="/js/core/stats.js?v=refactor-stats-1"', 'src="js/core/stats.js?v=refactor-stats-1"'],
-  ['src="/js/pages/dialogs.js?v=refactor-dialogs-1"', 'src="js/pages/dialogs.js?v=refactor-dialogs-1"'],
-  ['src="/js/pages/overlay.js?v=refactor-overlay-1"', 'src="js/pages/overlay.js?v=refactor-overlay-1"'],
-  ['src="/js/app.js?v=auth-bootstrap-fix-1"', 'src="js/app.js?v=auth-bootstrap-fix-1"'],
-]);
+// GitHub Pages serves this repository below /Lunaris/, so convert
+// root-relative local asset references without depending on hard-coded versions.
+const indexPath = join(output, "index.html");
+let indexHtml = await readFile(indexPath, "utf8");
+indexHtml = indexHtml.replace(/\b(href|src)=(["'])\/(?!\/)([^"']+)\2/g, (_match, attr, quote, path) => attr + "=" + quote + path + quote);
+await writeFile(indexPath, indexHtml);
+
 await rewrite("styles.css", [
   ['url("/assets/lunaris-background.jpg")', 'url("assets/lunaris-background.jpg")'],
 ]);
