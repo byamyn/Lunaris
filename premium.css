@@ -1448,3 +1448,98 @@ body[data-scr="prof"] .profile-card-content {
   width:100%;
   min-width:0;
 }
+
+
+/* ===== Lunaris Neon Purple identity ===== */
+:root {
+  color-scheme: dark;
+  --ink: #f4eff8;
+  --cream: #f4eff8;
+  --mute: #b7adbf;
+  --ember: #A020F0;
+  --ember-hi: #A020F0;
+  --panel: rgba(8, 5, 12, .94);
+  --raise: rgba(18, 10, 26, .96);
+  --line: rgba(160, 32, 240, .38);
+  --ttl: "IBM Plex Sans Arabic", "Cairo", sans-serif;
+  accent-color: #A020F0;
+}
+html, body, body { background-color: #000000; color: var(--ink); }
+.hero h1, .bar strong, .fc.b .big, .settings-panel h2,
+.profile-card-heading, .profile-footer-title, summary {
+  color: #A020F0 !important;
+}
+.hero .card, .gs > .card, .gs .card, .hud, .sheet,
+#ov > div, #ov .card, .fc, .fc.f, .fc.b,
+.profile-card, .auth-card {
+  border-color: rgba(160, 32, 240, .38) !important;
+}
+.btn, .tb, .dock button, .link, .auth-forgot, .auth-switch button {
+  border-color: rgba(160, 32, 240, .48) !important;
+}
+.btn, .tb, .dock button {
+  background: linear-gradient(180deg, rgba(31, 13, 45, .98), rgba(8, 4, 13, .98)) !important;
+  color: #f4eff8 !important;
+}
+.btn.go, .auth-submit {
+  color: #ffffff !important;
+  border-color: #A020F0 !important;
+  background: #A020F0 !important;
+  box-shadow: 0 0 16px rgba(160, 32, 240, .32) !important;
+}
+.btn.go:hover:not([disabled]), .auth-submit:hover:not([disabled]) {
+  background: #A020F0 !important;
+  box-shadow: 0 0 22px rgba(160, 32, 240, .48) !important;
+}
+.link, .hn small, .tag, .tag.g, .tb:hover, summary {
+  color: #A020F0 !important;
+}
+input, input[type="text"], select, textarea {
+  border-color: rgba(160, 32, 240, .34) !important;
+  accent-color: #A020F0 !important;
+}
+input:focus, select:focus, textarea:focus,
+body[data-scr="login"] .auth-form input:focus {
+  border-color: #A020F0 !important;
+  outline-color: rgba(160, 32, 240, .24) !important;
+  box-shadow: 0 0 0 3px rgba(160, 32, 240, .14), 0 0 18px rgba(160, 32, 240, .12) !important;
+}
+:focus-visible { outline-color: #A020F0 !important; }
+.hud, .profile-card, .auth-card {
+  box-shadow: 0 0 0 1px rgba(160, 32, 240, .08), 0 12px 34px rgba(0,0,0,.48) !important;
+}
+.hud .pav, .profile-portrait, .profile-avatar {
+  border-color: rgba(160, 32, 240, .62) !important;
+}
+#tm, .tag, .profile-data-row, .profile-card-heading i {
+  border-color: rgba(160, 32, 240, .34) !important;
+}
+.ring {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(160, 32, 240, .18), rgba(70, 24, 96, .08) 28%, transparent 52%),
+    radial-gradient(circle, #100817 0, #08040d 58%, rgba(0,0,0,0) 74%) !important;
+}
+.ring::before { border-color: rgba(160, 32, 240, .28) !important; }
+.stones { border-color: rgba(160, 32, 240, .32) !important; }
+.seat .stump { border-color: rgba(160, 32, 240, .58) !important; }
+.seat .stump.can {
+  border-color: #A020F0 !important;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.65), 0 0 15px rgba(160,32,240,.45) !important;
+}
+.seat .stump[aria-pressed="true"] {
+  border-color: #A020F0 !important;
+  box-shadow: 0 0 0 2px #000, 0 0 16px rgba(160,32,240,.52) !important;
+}
+.seat.me .stump, .seat.me .nm { border-color: #A020F0 !important; }
+.seat.me .nm { color: #d9b4f4 !important; }
+.seat.say .stump { box-shadow: 0 0 14px 4px rgba(160,32,240,.42) !important; }
+body[data-scr="login"] .auth-wordmark { color: #A020F0 !important; }
+body[data-scr="login"] .auth-brand-mark { border-color: #A020F0 !important; color: #A020F0 !important; }
+body[data-scr="login"] .auth-form input:not([type="checkbox"]) {
+  border-color: rgba(160,32,240,.36) !important;
+}
+body[data-scr="login"] .auth-submit { background: #A020F0 !important; }
+body[data-scr="lobby"] .dock { border-top-color: rgba(160,32,240,.28) !important; }
+body[data-scr="lobby"] .dock button:active { box-shadow: 0 0 14px rgba(160,32,240,.3) !important; }
+.profile-card-frame { z-index: 0; }
+.profile-card-content { z-index: 1; }
