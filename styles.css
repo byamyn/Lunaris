@@ -4270,3 +4270,24 @@ body[data-scr="lobby"] .lobby-top .hud>.hud-cover{position:absolute!important;in
 body[data-scr="lobby"] .lobby-top .hud::after{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important}
 body[data-scr="lobby"] .lobby-top .hud>.pav,
 body[data-scr="lobby"] .lobby-top .hud>.hn{position:relative!important;z-index:2!important}
+
+
+/* Restore vault vertical scrolling while retaining the viewport-pinned equip button. */
+body[data-scr="vault"] #app{
+  box-sizing:border-box!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;
+}
+body[data-scr="vault"] .vault-action-bar{
+  position:fixed!important;
+  left:50%!important;
+  bottom:calc(14px + env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  z-index:999!important;
+}
