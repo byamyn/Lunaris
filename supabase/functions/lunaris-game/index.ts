@@ -166,6 +166,13 @@ Deno.serve(async (req: Request) => {
           phase: game.phase, day: game.day, deadline: game.deadline, lastResult: game.lastResult || null, turnIndex: Number(game.turnIndex || 0), turnRole: game.phase === "hunter" ? "hunter" : (["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)] || null), winner: game.winner || null,
           players, status: game.status || "active",
           chat: Array.isArray(game.chat) ? game.chat.slice(-80) : [],
+          events: Array.isArray(game.events) ? game.events.slice(-30).map((entry: any) => ({
+            type: String(entry.type || ""), at: Number(entry.at) || 0,
+            day: Number(entry.day || game.day || 1),
+            eliminatedId: entry.eliminatedId || null,
+            killed: Array.isArray(entry.killed) ? entry.killed : [],
+            userId: entry.userId || null
+          })) : [],
           voteBreakdown: game.phase === "result" || game.phase === "end"
             ? (p.settings?.publicVotes ? (game.lastVoteBreakdown || []) : null)
             : null
