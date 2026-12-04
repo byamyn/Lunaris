@@ -531,6 +531,15 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
         } }]
       );
     }
+    if (phase === 'hunter' && previousPhase !== 'hunter' && role === 'hunter') {
+      closePick();
+      showPick('أنت الصياد: اختر من تطلق عليه النار',
+        GP.filter(function (p) { return p.alive && p.id !== 0; }).map(function (p) { return { v: p.id, t: pname(p) }; }),
+        function (id) {
+          window.parent.postMessage({ type: 'lunaris:hunter-action', targetUserId: GP[id].userId }, location.origin);
+          toast('تم إرسال طلقة الصياد');
+        });
+    }
     if (phase === 'turn' && (previousPhase !== 'turn' || previousTurnIndex !== onlineTurnIndex) &&
         state.game.turnRole === role && GP[0].alive) {
       var candidates = GP.filter(function (p) { return p.alive && p.id !== 0; });
