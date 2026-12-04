@@ -3668,3 +3668,37 @@ body[data-scr="lobby"] .lobby-rail button {
   border:1px solid rgba(160,32,240,.48) !important;
   box-shadow:0 0 0 1px rgba(160,32,240,.08),0 3px 8px rgba(0,0,0,.42) !important;
 }
+
+
+/* Lobby player profile card: slightly larger while preserving its compact glass layout. */
+body[data-scr="lobby"] .lobby-top .hud {
+  max-width:min(205px,calc(100vw - 20px));
+  padding:6px 10px;
+  gap:8px;
+}
+body[data-scr="lobby"] .lobby-top .pav {
+  flex-basis:38px;
+  width:38px;
+  height:38px;
+}
+body[data-scr="lobby"] .lobby-top .hn {
+  max-width:134px;
+}
+body[data-scr="lobby"] .lobby-top .hn b {
+  font-size:.82rem;
+}
+body[data-scr="lobby"] .lobby-top .hn small {
+  font-size:.66rem;
+}
+@media(max-width:360px) {
+  body[data-scr="lobby"] .lobby-top .hud {
+    max-width:min(188px,calc(100vw - 20px));
+    padding:5px 8px;
+    gap:7px;
+  }
+  body[data-scr="lobby"] .lobby-top .pav {
+    flex-basis:35px;
+    width:35px;
+    height:35px;
+  }
+}
