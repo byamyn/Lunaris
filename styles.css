@@ -4328,3 +4328,34 @@ body[data-scr="vault"] .vault-equip-button:disabled{
   opacity:.78!important;
   filter:saturate(.72);
 }
+
+
+/* Make the document the vault scroller so the equip sticker stays viewport-fixed
+   on mobile WebViews (fixed descendants of the scrolling #app can drift). */
+html:has(body[data-scr="vault"]),
+body[data-scr="vault"]{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body[data-scr="vault"] #app{
+  display:block!important;
+  height:auto!important;
+  min-height:100dvh!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+}
+body[data-scr="vault"] .vault-screen{
+  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+}
+body[data-scr="vault"] .vault-action-bar{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:calc(18px + env(safe-area-inset-bottom))!important;
+  transform:translate3d(-50%,0,0)!important;
+  z-index:9999!important;
+}
