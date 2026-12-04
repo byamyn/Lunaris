@@ -30,7 +30,8 @@ function renderCreate({e,cfg}) {
 }
 function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc,gameStarted=false}) {
  const n=ROST.length,tot=cfg.fill?Math.max(cfg.n,n):n,okk=tot>=6&&tot<=18;
- const players=ROST.map((r,i)=>`<li class="wait-player"><span class="wait-player-avatar">${esc((r.name||"؟").trim().slice(0,1))}</span><span class="wait-player-name"><b>${esc(r.name)}</b><small>${i===0?"منشئ الغرفة":r.id===ME?"أنت":"لاعب"}</small></span><span class="wait-player-state ${i===0?"is-host":""}">${i===0?"المضيف":r.id===ME?"أنت · جاهز":"متصل · جاهز"}</span></li>`).join("");
+ const characterMarkup=(key)=>key==="lunaris-maid-character"?'<iframe class="wait-character wait-character-frame" src="./assets/Lunaris_maid_transparent.html?embed=1" title="شخصية اللاعب" loading="lazy" scrolling="no" tabindex="-1"></iframe>':'<img class="wait-character" src="./assets/lunaris-lobby-character.webp" alt="" loading="lazy">';
+ const players=ROST.map((r,i)=>`<li class="wait-player"><span class="wait-player-avatar">${characterMarkup(r.characterKey||"lunaris-original-character")}</span><span class="wait-player-name"><b>${esc(r.name)}</b><small>${i===0?"منشئ الغرفة":r.id===ME?"أنت":"لاعب"}</small></span><span class="wait-player-state ${i===0?"is-host":""}">${i===0?"المضيف":r.id===ME?"أنت · جاهز":"متصل · جاهز"}</span></li>`).join("");
  return `<section class="hero wait-hub">
   <header class="wait-heading"><span class="wait-kicker">${remote?"MULTIPLAYER LOBBY":"PRACTICE SESSION"}</span><h1>غرفة الانتظار</h1><p>${remote?"الغرفة جاهزة لاستقبال اللاعبين":"جلسة تدريب محلية"}</p></header>
   ${e}
