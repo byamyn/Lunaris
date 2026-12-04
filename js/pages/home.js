@@ -25,13 +25,17 @@ function renderPublicRooms({rooms,roomsLoading,esc}) {
  const list=rooms.slice(0,5).map(r=>{const c=String(r.c||'').replace(/[^a-z0-9]/gi,'').slice(0,4),full=(+r.n)>=(+r.cap);return '<li><b>'+esc(String(r.h||'').slice(0,14))+' <span class="public-room-count">'+(Number(r.n)||0)+'/'+(Number(r.cap)||0)+'</span></b>'+(full?'<span class="tag">ممتلئة</span>':'<button class="btn public-join" type="button" data-a="jr" data-t="'+c+'">انضم</button>')+'</li>'}).join('');
  return head+'<ul class="pl public-rooms-list">'+list+'</ul>';
 }
-function renderPlay() {
+function renderPlay({e,rooms,roomsLoading,esc}) {
  return `<section class="hero play-hub forest-entry">
-  <header class="play-heading"><span class="play-kicker">LUNARIS · FOREST MODE</span><h1>قرية الغابة</h1><p>ادخل إلى ساحة اللعب الجديدة</p></header>
+  <header class="play-heading"><span class="play-kicker">LUNARIS · MULTIPLAYER</span><h1>قرية الغابة</h1><p>أنشئ غرفة أو انضم إلى لاعبين آخرين</p></header>
+  ${e||""}
   <div class="card forest-entry-card">
-   <div class="forest-entry-art" aria-hidden="true"></div>
-   <div class="forest-entry-copy"><strong>نظام الخريطة الجديد</strong><span>حركة حرة داخل القرية، مهام، أدوار ومراحل المباراة</span><small>نسخة تجريبية محلية · 6 إلى 18 لاعباً آلياً/افتراضياً</small></div>
-   <button class="btn go forest-launch-button" type="button" data-a="forest-start">دخول الخريطة</button>
+   <div class="forest-entry-copy"><strong>الغرف العامة</strong><span>اختر غرفة متاحة للانضمام إليها</span></div>
+   ${renderPublicRooms({rooms:rooms||[],roomsLoading:!!roomsLoading,esc})}
+   <div class="play-room-actions">
+    <button class="btn go forest-launch-button" type="button" data-a="mk">إنشاء غرفة</button>
+    <div class="play-join-row"><input id="join-code" type="text" maxlength="4" inputmode="text" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="btn public-join" type="button" data-a="join">انضمام</button></div>
+   </div>
   </div>
   <button class="link play-back" type="button" data-a="back">العودة إلى الردهة</button>
  </section>`;
