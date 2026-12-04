@@ -49,7 +49,7 @@ function create(d){
   try{
    if(d.getRemote()){try{await rooms.request("leave")}catch{}}
    await rooms.signOut();
-   d.setGame(null);d.setRoster([]);d.setRemote(false);d.setHost(true);d.setSettings(false);d.setHelp(false);
+   d.setRoster([]);d.setRemote(false);d.setHost(true);d.setSettings(false);d.setHelp(false);
    d.setName("");d.setAvatar("");try{localStorage.removeItem("lg_name")}catch{}
    d.setAuthMode("signin");d.setAuthMessage("");d.setAuthBusy(false);d.setError("");d.setScreen("login");d.render();
   }catch(error){d.setError("تعذّر تسجيل الخروج. حاول مرة أخرى.");d.setSettings(true);d.render()}
