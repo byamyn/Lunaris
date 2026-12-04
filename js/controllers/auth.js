@@ -32,7 +32,10 @@ function create(d){
  }
  async function restore(){
   try{
-   const account=await rooms.getCurrentProfile();
+   const account=await Promise.race([
+    rooms.getCurrentProfile(),
+    new Promise((_,reject)=>window.setTimeout(()=>reject(new Error("session_restore_timeout")),10000))
+   ]);
    if(account?.user&&!account.user.is_anonymous){
     let playerName=account.profile?.display_name||account.user.user_metadata?.display_name||account.user.email?.split("@")[0]||"لاعب";
     try{const saved=await rooms.saveProfile(playerName);playerName=saved?.display_name||playerName;d.setAvatar(saved?.avatar_url||account.profile?.avatar_url||"")}
@@ -42,7 +45,11 @@ function create(d){
     d.setScreen("login");
     if(location.hash.includes("error_description"))d.setAuthMessage("تعذّر تأكيد البريد الإلكتروني. افتح الرابط الأحدث في رسالة التأكيد.");
    }
-  }catch(error){console.warn("Account restore failed",error);d.setScreen("login")}
+  }catch(error){
+   console.warn("Account restore failed",error);
+   d.setScreen("login");
+   if(error?.message==="session_restore_timeout")d.setAuthMessage("تعذّر استعادة الجلسة. سجّل الدخول للمتابعة.");
+  }
   d.render();
  }
  async function logout(){
