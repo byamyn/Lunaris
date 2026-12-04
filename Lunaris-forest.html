@@ -29,7 +29,12 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 #pick { display: none; position: absolute; z-index: 5; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 110px); max-height: 50%; overflow: auto; box-sizing: border-box; padding: 12px; background: rgba(8,12,16,.93); border: 1px solid #b8851f; border-radius: 14px; }
 #pick .pt { color: #fff1b8; font-weight: 700; font-size: 16px; text-align: center; margin-bottom: 10px; }
 #pick .pm { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
-#pick .pl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#pick .pl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#pick .pl button { display:flex; align-items:center; gap:9px; min-height:48px; text-align:right; }
+#pick .pick-index { flex:0 0 26px; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:rgba(184,133,31,.18); color:#f0cf7a; font-size:12px; font-weight:800; }
+#pick .pick-name { min-width:0; overflow-wrap:anywhere; }
+#pick .pl button:focus-visible, #pick .pl button:active { background:#b8851f; color:#2a1a04; outline:2px solid #fff1b8; outline-offset:1px; }
+@media(max-width:360px){#pick .pl{grid-template-columns:1fr}}
 #pick button.on { background: #b8851f; color: #2a1a04; }
 #plist { position: absolute; z-index: 4; top: calc(env(safe-area-inset-top, 0px) + 84px); left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; font-size: 11px; }
 .pc { background: rgba(8,12,16,.75); color: #f0e6c8; border: 1px solid #4a4030; border-radius: 8px; padding: 2px 7px; }
@@ -66,15 +71,9 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 <div id="toast"></div>
 <div id="chat"><div class="ch"><span>دردشة النقاش</span><span id="ctime"></span></div><div id="cmsgs"></div><form id="cform"><input id="cin" maxlength="140" autocomplete="off" enterkeyhint="send"><button type="submit">إرسال</button></form></div>
 <button id="act"></button>
-<textarea id="json" readonly></textarea>
 <div class="bar">
-  <button id="bView">الخريطة كاملة</button>
-  <button id="bNight">تخطّي المرحلة (تجربة)</button>
-  <button id="bRole">الدور: قروي</button>
-  <button id="bCount">اللاعبون: 12</button>
-  <button id="bHero">شخصيتي: 1</button>
-  <button id="bDebug">التصادم</button>
-  <button id="bJson">بيانات JSON</button>
+  <button id="bView" type="button">الخريطة كاملة</button>
+  <button id="bRole" type="button">الدور: قروي</button>
 </div>
 
 <!-- ============ الخريطة: بيانات وتصادم / رسم ============ -->
@@ -416,6 +415,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     if (event.origin !== location.origin || event.source !== window.parent) return;
     if (event.data && event.data.type === 'lunaris:state') applyOnlineState(event.data.state);
     if (event.data && event.data.type === 'lunaris:position') applyOnlinePosition(event.data.position);
+    if (event.data && event.data.type === 'lunaris:action-result') toast(event.data.message || (event.data.ok ? 'تم تأكيد القرار' : 'تعذّر تنفيذ القرار'));
   });
   var map = Forest.buildMap(), nav = Forest.buildNav(map), sight = Forest.buildSight(map), view = null;
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -449,7 +449,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   function endJoy(e) { if (joy && joy.id === e.pointerId) joy = null; }
   cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
 
-  var bView = document.getElementById('bView'), bNight = document.getElementById('bNight'), ta = document.getElementById('json'), roomEl = document.getElementById('room');
+  var bView = document.getElementById('bView'), roomEl = document.getElementById('room');
   bView.addEventListener('click', function () { follow = !follow; bView.textContent = follow ? 'الخريطة كاملة' : 'تتبّع اللاعب'; });
   var bannerEl = document.getElementById('banner'), blk = document.getElementById('blk'), pickEl = document.getElementById('pick'), plistEl = document.getElementById('plist');
   function announce(msg, ms) { bannerEl.textContent = msg; bannerEl.style.opacity = 1; clearTimeout(bannerT); bannerT = setTimeout(function () { bannerEl.style.opacity = 0; }, ms || 2800); }
@@ -466,12 +466,13 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   function liveP() { return GP.filter(function (p) { return p.alive; }); }
   function pick1(a) { return a[Math.floor(Math.random() * a.length)]; }
   function label(p) { return pname(p) + (seerKnown[p.id] ? ' (' + (seerKnown[p.id] === 'wolf' ? 'ذئب' : 'بريء') + ')' : '') + (role === 'wolf' && p.role === 'wolf' && p.id !== 0 ? ' (ذئب)' : ''); }
+  function escapePickText(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]; }); }
   function closePick() { pickEl.style.display = 'none'; }
   function showPick(title, items, cb, extras) {
     pickCb = cb; pickItems = items; pickEx = extras || [];
-    var h = '<div class="pt">' + title + '</div>';
-    if (pickEx.length) h += '<div class="pm">' + pickEx.map(function (e, i) { return '<button data-x="' + i + '"' + (e.dis ? ' disabled' : '') + '>' + e.t + '</button>'; }).join('') + '</div>';
-    h += '<div class="pl">' + items.map(function (it, i) { return '<button data-i="' + i + '"' + (it.dis ? ' disabled' : '') + '>' + it.t + '</button>'; }).join('') + '</div>';
+    var h = '<div class="pt">' + escapePickText(title) + '</div>';
+    if (pickEx.length) h += '<div class="pm">' + pickEx.map(function (e, i) { return '<button type="button" data-x="' + i + '"' + (e.dis ? ' disabled' : '') + '>' + escapePickText(e.t) + '</button>'; }).join('') + '</div>';
+    h += '<div class="pl">' + items.map(function (it, i) { return '<button type="button" data-i="' + i + '" aria-label="' + escapePickText(it.t) + '"' + (it.dis ? ' disabled' : '') + '><span class="pick-index">' + (i + 1) + '</span><span class="pick-name">' + escapePickText(it.t) + '</span></button>'; }).join('') + '</div>';
     pickEl.innerHTML = h; pickEl.style.display = 'block';
   }
   pickEl.addEventListener('click', function (e) {
@@ -726,19 +727,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     else if (phase === 'turn') { if (TURN[turnIdx] === 'wolf' && GS.victim < 0) botWolfPick(); closePick(); turnIdx++; if (turnIdx < TURN.length) beginTurn(); else resolveNight(); }
     else if (phase === 'hunter') GS.hf();
   }
-  bNight.addEventListener('click', function () { advance(); });
-  document.getElementById('bJson').addEventListener('click', function () {
-    if (ta.style.display === 'block') { ta.style.display = 'none'; return; }
-    ta.value = JSON.stringify(map); ta.style.display = 'block'; ta.focus(); ta.select();
-  });
-
-  document.getElementById('bCount').addEventListener('click', function () {
-    var c = [6, 8, 10, 12, 15, 18], i = 0; while (i < c.length && c[i] <= PN) i++; PN = c[i % c.length]; this.textContent = 'اللاعبون: ' + PN; newGame();
-  });
-  document.getElementById('bHero').addEventListener('click', function () { myHero = 1 - myHero; this.textContent = 'شخصيتي: ' + (myHero + 1); });
-  document.getElementById('bDebug').addEventListener('click', function () { debug = !debug; this.textContent = debug ? 'إخفاء التصادم' : 'التصادم'; });
-
-  // ---------- مواضع اللاعبين وحركة البوتات (تُستبدل ببيانات الغرفة عند ربط الشبكة) ----------
+remove test event handlers  // ---------- مواضع اللاعبين وحركة البوتات (تُستبدل ببيانات الغرفة عند ربط الشبكة) ----------
   function placeAll() {
     GP.forEach(function (p, i) {
       var s0 = map.spawns[Math.floor(i * map.spawns.length / GP.length)];
@@ -851,7 +840,9 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     var me = GP[0], blackNow = phase === 'black' || (phase === 'turn' && !(me.alive && me.role === TURN[turnIdx])), bt = blackNow ? (phase === 'black' ? 'حلّ الليل... أغمضوا أعينكم' : 'الجميع نائم...') : '';
     if (bt !== blkTxt) { blkTxt = bt; blk.style.display = blackNow ? 'flex' : 'none'; blk.textContent = bt; }
     if (phase === 'day' && !GS.clue && me.alive && role !== 'wolf' && Object.keys(done).length >= 3) { GS.clue = true; var cl = pick1(liveP().filter(function (p) { return p.id !== 0 && p.role !== 'wolf'; })); if (cl) toast('دليل: ' + pname(cl) + ' ليس مستذئبًا'); }
-    var hud = onlineMode ? ({day:'النهار',talk:'النقاش',vote:'التصويت',result:'النتيجة',black:'الليل',turn:'الأدوار الخاصة',end:'انتهت المباراة'}[phase] || 'مباراة متصلة') + ' ' + dayNo + ' · متصل' : phase === 'day' ? 'النهار ' + dayNo + ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث · المهام ' + Object.keys(done).length + '/9' : phase === 'talk' ? 'النقاش · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'vote' ? 'التصويت · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'end' ? 'انتهت اللعبة' : phase === 'result' ? 'النتيجة' : phase === 'hunter' ? 'الصياد' : 'الليلة ' + dayNo;
+    var onlinePhaseLabel = ({day:'النهار',talk:'النقاش',vote:'التصويت',result:'النتيجة',black:'الليل',turn:'الأدوار الخاصة',hunter:'دور الصياد',end:'انتهت المباراة'}[phase] || 'المباراة');
+    var onlineCountdown = phase === 'end' ? '' : ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث متبقية';
+    var hud = onlineMode ? onlinePhaseLabel + ' ' + dayNo + onlineCountdown + ' · متصل' : phase === 'day' ? 'النهار ' + dayNo + ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث · المهام ' + Object.keys(done).length + '/9' : phase === 'talk' ? 'النقاش · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'vote' ? 'التصويت · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'end' ? 'انتهت اللعبة' : phase === 'result' ? 'النتيجة' : phase === 'hunter' ? 'الصياد' : 'الليلة ' + dayNo;
     if (hud !== hudTxt) { hudTxt = hud; tasksEl.textContent = hud; }
     var pl = GP.map(function (p) { return '<span class="pc' + (p.alive ? '' : ' d') + '">' + (p.id === 0 ? 'أنت' : (p.name || (p.id + 1))) + (p.alive ? '' : ' · خارج') + '</span>'; }).join('');
     if (pl !== plTxt) { plTxt = pl; plistEl.innerHTML = pl; }
@@ -936,7 +927,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     view.fireflies(ctx, t, vr);
     // علامات المهام
     map.stations.forEach(function (z) {
-      if (!(z.type === 'task' && !night)) return;
+      if (onlineMode || !(z.type === 'task' && !night)) return;
       var py = z.y - 38 + Math.sin(t * 3 + z.x) * 2.5;
       if (done[z.id]) { ctx.fillStyle = 'rgba(90,200,120,.95)'; ctx.beginPath(); ctx.arc(z.x, py, 7, 0, 6.2832); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(z.x - 3, py); ctx.lineTo(z.x - 1, py + 3); ctx.lineTo(z.x + 4, py - 3); ctx.stroke(); }
       else { ctx.fillStyle = '#ffd86a'; ctx.strokeStyle = '#3a2405'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(z.x, py - 9); ctx.lineTo(z.x + 7, py); ctx.lineTo(z.x, py + 9); ctx.lineTo(z.x - 7, py); ctx.closePath(); ctx.fill(); ctx.stroke(); }
