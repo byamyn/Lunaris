@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
       return {
         room: publicRoom(row),
         game: {
-          phase: game.phase, day: game.day, deadline: game.deadline,
+          phase: game.phase, day: game.day, deadline: game.deadline, turnIndex: Number(game.turnIndex || 0), winner: game.winner || null,
           players, status: game.status || "active"
         },
         self: mine ? {
@@ -301,6 +301,101 @@ Deno.serve(async (req: Request) => {
       const row = await readRoom(input.code);
       if (!(row.payload?.members || []).some((m: any) => m.id === user.id)) return fail("not_a_room_member", 403);
       return json({ ok: true, ...(await gameView(row, user.id)) });
+    }
+
+    if (event === "vote") {
+      const row = await readRoom(input.code);
+      const payload = row.payload || {};
+      const game = payload.game;
+      if (!game || game.phase !== "vote") return fail("voting_not_open", 409);
+      const voter = (game.players || []).find((v: any) => v.userId === user.id);
+      if (!voter) return fail("not_a_room_member", 403);
+      if (voter.alive === false) return fail("player_eliminated", 403);
+      const targetId = input.targetUserId == null ? null : String(input.targetUserId);
+      if (targetId === user.id) return fail("cannot_vote_self");
+      if (targetId && !(game.players || []).some((v: any) => v.userId === targetId && v.alive !== false)) {
+        return fail("invalid_vote_target");
+      }
+      const votes = { ...(game.votes || {}) };
+      if (Object.prototype.hasOwnProperty.call(votes, user.id)) return fail("vote_already_cast", 409);
+      votes[user.id] = targetId;
+      const updated = await saveRoom(row, { ...payload, game: { ...game, votes } }, "player_voted");
+      await publish(updated);
+      return json({ ok: true, ...(await gameView(updated, user.id)) });
+    }
+
+    if (event === "tick") {
+      const row = await readRoom(input.code);
+      const payload = row.payload || {};
+      const game = payload.game;
+      if (!game) return fail("game_not_started", 409);
+      if (!(payload.members || []).some((m: any) => m.id === user.id)) return fail("not_a_room_member", 403);
+      if (Date.now() < Number(game.deadline || 0)) return json({ ok: true, ...(await gameView(row, user.id)) });
+
+      const now = Date.now();
+      const nextGame = { ...game, events: [...(game.events || [])] };
+      const duration = (seconds: number) => now + seconds * 1000;
+      if (game.phase === "day") {
+        nextGame.phase = "talk";
+        nextGame.deadline = duration(Math.max(30, Math.min(300, Number(payload.settings?.discussionSec) || 120)));
+      } else if (game.phase === "talk") {
+        nextGame.phase = "vote";
+        nextGame.votes = {};
+        nextGame.deadline = duration(Math.max(15, Math.min(120, Number(payload.settings?.voteSec) || 45)));
+      } else if (game.phase === "vote") {
+        const alive = (game.players || []).filter((p: any) => p.alive !== false);
+        const counts: Record<string, number> = {};
+        for (const player of alive) {
+          const target = game.votes?.[player.userId];
+          if (target && target !== player.userId && alive.some((p: any) => p.userId === target)) {
+            counts[target] = (counts[target] || 0) + 1;
+          }
+        }
+        const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const tied = ranked.length > 1 && ranked[0][1] === ranked[1][1];
+        const eliminatedId = ranked.length && !tied ? ranked[0][0] : null;
+        const players = (game.players || []).map((p: any) =>
+          eliminatedId && p.userId === eliminatedId ? { ...p, alive: false } : p
+        );
+        nextGame.players = players;
+        nextGame.phase = "result";
+        nextGame.deadline = duration(4);
+        nextGame.events.push({ type: "vote_result", eliminatedId, at: now });
+        const aliveAfter = players.filter((p: any) => p.alive !== false);
+        const wolves = aliveAfter.filter((p: any) => p.role === "wolf").length;
+        if (wolves === 0 || wolves >= aliveAfter.length - wolves) {
+          nextGame.phase = "end";
+          nextGame.status = "finished";
+          nextGame.deadline = Number.MAX_SAFE_INTEGER;
+          nextGame.winner = wolves === 0 ? "villagers" : "wolves";
+        }
+      } else if (game.phase === "result") {
+        nextGame.phase = "black";
+        nextGame.deadline = duration(5);
+      } else if (game.phase === "black") {
+        nextGame.phase = "turn";
+        nextGame.turnIndex = 0;
+        nextGame.deadline = duration(15);
+      } else if (game.phase === "turn") {
+        const nextIndex = Number(game.turnIndex || 0) + 1;
+        if (nextIndex < 4) {
+          nextGame.turnIndex = nextIndex;
+          nextGame.deadline = duration(15);
+        } else {
+          nextGame.phase = "day";
+          nextGame.day = Number(game.day || 1) + 1;
+          nextGame.turnIndex = 0;
+          nextGame.votes = {};
+          nextGame.nightActions = {};
+          nextGame.deadline = duration(75);
+        }
+      } else {
+        return json({ ok: true, ...(await gameView(row, user.id)) });
+      }
+
+      const updated = await saveRoom(row, { ...payload, status: nextGame.phase === "end" ? "FINISHED" : "PLAYING", game: nextGame }, "phase_advanced");
+      await publish(updated);
+      return json({ ok: true, ...(await gameView(updated, user.id)) });
     }
 
     if (event === "move") {
