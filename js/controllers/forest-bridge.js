@@ -8,6 +8,27 @@ function bind({rooms,getCode,getRemote,setError,render}){
   if(current?.contentWindow&&readyFrame===current.contentWindow)
    current.contentWindow.postMessage({type:"lunaris:action-result",action,ok,message},location.origin);
  }
+ async function loadForestState(){
+  const target=frame(),targetWindow=target?.contentWindow;
+  if(!targetWindow)return;
+  readyFrame=targetWindow;busy=true;pending=null;
+  try{
+   const state=await rooms.request("state",{code:getCode()});
+   if(frame()?.contentWindow!==targetWindow)return;
+   if(!state?.game||!state?.self?.role){
+    targetWindow.postMessage({type:"lunaris:load-error",message:"لم تصل بيانات المباراة الصحيحة من الخادم. ارجع إلى غرفة الانتظار ثم أعد الدخول."},location.origin);
+    return;
+   }
+   deliver(state);
+  }catch(error){
+   if(frame()?.contentWindow===targetWindow)
+    targetWindow.postMessage({type:"lunaris:load-error",message:"تعذّر تحميل المباراة: "+error.message},location.origin);
+  }finally{
+   busy=false;
+   const latest=frame()?.contentWindow;
+   if(latest&&latest!==targetWindow){readyFrame=latest;void loadForestState();}
+  }
+ }
  function deliver(state){
   if(state?.type==="position"){
    const current=frame();
@@ -29,18 +50,7 @@ function bind({rooms,getCode,getRemote,setError,render}){
   if(data.type==="lunaris:forest-ready"){
    readyFrame=event.source;
    if(busy)return;
-   busy=true;
-   pending=null;
-   try{
-    const state=await rooms.request("state",{code:getCode()});
-    if(!state?.game||!state?.self?.role){
-     current.contentWindow.postMessage({type:"lunaris:load-error",message:"لم تصل بيانات المباراة الصحيحة من الخادم. ارجع إلى غرفة الانتظار ثم أعد الدخول."},location.origin);
-     return;
-    }
-    deliver(state);
-   }catch(error){
-    current.contentWindow.postMessage({type:"lunaris:load-error",message:"تعذّر تحميل المباراة: "+error.message},location.origin);
-   }finally{busy=false}
+   void loadForestState();
    return;
   }
   if(data.type==="lunaris:tick"&&getRemote()&&!tickBusy){
