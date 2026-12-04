@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
       return {
         room: publicRoom(row),
         game: {
-          phase: game.phase, day: game.day, deadline: game.deadline, turnIndex: Number(game.turnIndex || 0), turnRole: ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)] || null, winner: game.winner || null,
+          phase: game.phase, day: game.day, deadline: game.deadline, lastResult: game.lastResult || null, turnIndex: Number(game.turnIndex || 0), turnRole: ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)] || null, winner: game.winner || null,
           players, status: game.status || "active"
         },
         self: mine ? {
@@ -416,6 +416,7 @@ Deno.serve(async (req: Request) => {
         nextGame.phase = "result";
         nextGame.deadline = duration(4);
         nextGame.events.push({ type: "vote_result", eliminatedId, at: now });
+        nextGame.lastResult = { type: "vote", eliminatedId, day: game.day, at: now };
         const aliveAfter = players.filter((p: any) => p.alive !== false);
         const wolves = aliveAfter.filter((p: any) => p.role === "wolf").length;
         if (wolves === 0 || wolves >= aliveAfter.length - wolves) {
@@ -445,6 +446,7 @@ Deno.serve(async (req: Request) => {
             killed.has(p.userId) ? { ...p, alive: false } : p
           );
           nextGame.events.push({ type: "night_result", killed: [...killed], at: now });
+          nextGame.lastResult = { type: "night", killed: [...killed], day: game.day, at: now };
           const aliveAfterNight = nextGame.players.filter((p: any) => p.alive !== false);
           const wolvesAfterNight = aliveAfterNight.filter((p: any) => p.role === "wolf").length;
           if (wolvesAfterNight === 0 || wolvesAfterNight >= aliveAfterNight.length - wolvesAfterNight) {
