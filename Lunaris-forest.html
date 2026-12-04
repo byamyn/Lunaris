@@ -25,6 +25,11 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 #act.meet { color: #fff; background: linear-gradient(#e24a3a, #a31c14); border-color: #4a0808; box-shadow: 0 0 14px rgba(226,74,58,.6); }
 #banner { position: absolute; left: 50%; top: 36%; transform: translate(-50%,-50%); opacity: 0; transition: opacity .6s; pointer-events: none; text-align: center; max-width: 80%; color: #fff1b8; font-size: 22px; font-weight: 700; text-shadow: 0 2px 12px #000; background: rgba(10,14,20,.8); border: 1px solid #b8851f; border-radius: 14px; padding: 14px 22px; }
 #blk { display: none; position: absolute; inset: 0; z-index: 3; background: #000; color: #7a6630; font-size: 18px; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+#joystick{display:none;position:absolute;z-index:7;left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);width:116px;height:116px;border:1px solid rgba(240,207,122,.72);border-radius:50%;background:radial-gradient(circle,rgba(48,39,22,.78),rgba(5,9,10,.58));box-shadow:0 0 22px rgba(240,183,69,.16),inset 0 0 18px rgba(240,207,122,.12);touch-action:none;user-select:none}
+#joystick:before{content:"";position:absolute;inset:12px;border:1px dashed rgba(240,207,122,.3);border-radius:50%;pointer-events:none}
+#joystick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border:2px solid #f0cf7a;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b2,#bd8629 72%,#68440e);box-shadow:0 3px 12px #0009,0 0 14px rgba(240,207,122,.35);pointer-events:none;transform:translate(0,0)}
+@media(pointer:coarse){#joystick{display:block}}
+@media(max-width:380px){#joystick{width:104px;height:104px;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}#joystick-knob{width:44px;height:44px;margin:-22px}}
 .bar, #act, #toast, #banner { z-index: 6; }
 #pick { display: none; position: absolute; z-index: 5; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 110px); max-height: 50%; overflow: auto; box-sizing: border-box; padding: 12px; background: rgba(8,12,16,.93); border: 1px solid #b8851f; border-radius: 14px; }
 #pick .pt { color: #fff1b8; font-weight: 700; font-size: 16px; text-align: center; margin-bottom: 10px; }
@@ -43,6 +48,17 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 .pc.d { opacity: .5; text-decoration: line-through; }
 #pick button { background: #222a33; color: #f0e6c8; border: 1px solid #4a4030; border-radius: 10px; padding: 10px 4px; font: inherit; font-size: 13px; }
 #pick button:disabled { opacity: .35; }
+#round-result{display:none;position:absolute;z-index:9;left:12px;right:12px;top:50%;transform:translateY(-50%);max-height:56%;overflow:auto;padding:18px 16px 14px;border:1px solid rgba(240,207,122,.82);border-radius:18px;background:linear-gradient(145deg,rgba(17,22,19,.97),rgba(7,10,10,.96));box-shadow:0 16px 55px #000c,0 0 28px rgba(240,183,69,.18);color:#f7e9c5;text-align:center}
+#round-result h2{margin:0 0 9px;color:#f0cf7a;font-size:20px}
+#round-result p{margin:0 0 12px;font-size:14px;line-height:1.65}
+#round-result .result-votes{display:grid;gap:5px;text-align:right;margin:10px 0;color:#e6d7b4;font-size:12px}
+#round-result .result-votes span{padding:5px 8px;border:1px solid rgba(240,207,122,.18);border-radius:8px;background:rgba(255,255,255,.035)}
+#event-log{display:none;position:absolute;z-index:10;inset:calc(env(safe-area-inset-top,0px) + 52px) 10px calc(env(safe-area-inset-bottom,0px) + 72px);overflow:auto;padding:14px;border:1px solid rgba(240,207,122,.72);border-radius:16px;background:rgba(7,12,11,.97);color:#f7e9c5;box-shadow:0 14px 45px #000b}
+#event-log h2{margin:0 0 10px;color:#f0cf7a;font-size:18px}
+#event-log-list{display:grid;gap:7px}
+#event-log-list .event-row{padding:9px;border:1px solid rgba(240,207,122,.2);border-radius:9px;background:rgba(255,255,255,.035);font-size:12px}
+#event-log-list time{display:block;color:#bda979;font-size:10px;margin-top:3px}
+#event-log-close{position:sticky;bottom:0;width:100%;margin-top:12px;background:#6f501c;color:#fff0bd}
 .bar { gap: 6px; }
 .bar button { font-size: 12.5px; padding: 7px 11px; }
 #room { left: 10px; transform: none; font-size: 13px; padding: 5px 12px; }
@@ -70,12 +86,16 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 <div id="blk"></div>
 <div id="plist"></div>
 <div id="pick"></div>
+<div id="round-result" role="status" aria-live="polite"><h2 id="result-title"></h2><p id="result-summary"></p><div id="result-votes" class="result-votes"></div><button id="result-close" type="button">متابعة اللعب</button></div>
+<div id="event-log"><h2>سجل أحداث المباراة</h2><div id="event-log-list"></div><button id="event-log-close" type="button">إغلاق السجل</button></div>
+<div id="joystick" aria-label="عصا الحركة"><div id="joystick-knob"></div></div>
 <div id="toast"></div>
 <div id="chat"><div class="ch"><span>دردشة النقاش</span><span id="ctime"></span></div><div id="cmsgs"></div><form id="cform"><input id="cin" maxlength="140" autocomplete="off" enterkeyhint="send"><button type="submit">إرسال</button></form></div>
 <button id="act"></button>
 <div class="bar">
   <button id="bView" type="button">الخريطة كاملة</button>
   <button id="bRole" type="button">الدور: قروي</button>
+  <button id="bEvents" type="button">سجل الأحداث</button>
 </div>
 
 <!-- ============ الخريطة: بيانات وتصادم / رسم ============ -->
@@ -446,16 +466,72 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   addEventListener('keydown', function (e) { keys[KM[e.code] || e.key.toLowerCase()] = true; });
   addEventListener('blur', function () { keys = {}; });
   addEventListener('keyup', function (e) { keys[KM[e.code] || e.key.toLowerCase()] = false; });
-  cv.addEventListener('pointerdown', function (e) { joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', function (e) { if (joy && joy.id === e.pointerId) { joy.x = e.clientX; joy.y = e.clientY; } });
-  function endJoy(e) { if (joy && joy.id === e.pointerId) joy = null; }
-  cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
+  var joystickEl = document.getElementById('joystick'), joystickKnob = document.getElementById('joystick-knob');
+  function resetJoystick(e) {
+    if (!joy || (e && joy.id !== e.pointerId)) return;
+    joy = null; joystickKnob.style.transform = 'translate(0,0)';
+    if (onlineMode && onlineReady && lastMoveWasActive) {
+      window.parent.postMessage({ type:'lunaris:move', x:P.x, y:P.y, dx:P.dx, dy:P.dy, moving:false }, location.origin);
+      lastMoveWasActive = false;
+    }
+  }
+  joystickEl.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    var rect = joystickEl.getBoundingClientRect(), ox = rect.left + rect.width / 2, oy = rect.top + rect.height / 2;
+    joy = { id:e.pointerId, ox:ox, oy:oy, x:e.clientX, y:e.clientY };
+    joystickEl.setPointerCapture(e.pointerId);
+  });
+  joystickEl.addEventListener('pointermove', function (e) {
+    if (!joy || joy.id !== e.pointerId) return;
+    var dx=e.clientX-joy.ox, dy=e.clientY-joy.oy, distance=Math.hypot(dx,dy), limit=34;
+    if(distance>limit){dx=dx/distance*limit;dy=dy/distance*limit;}
+    joy.x=joy.ox+dx;joy.y=joy.oy+dy;
+    joystickKnob.style.transform='translate('+dx+'px,'+dy+'px)';
+  });
+  joystickEl.addEventListener('pointerup', resetJoystick);
+  joystickEl.addEventListener('pointercancel', resetJoystick);
+  joystickEl.addEventListener('lostpointercapture', resetJoystick);
+  var bEvents=document.getElementById('bEvents'), eventLog=document.getElementById('event-log');
+  bEvents.addEventListener('click',function(){eventLog.style.display='block';});
+  document.getElementById('event-log-close').addEventListener('click',function(){eventLog.style.display='none';});
+  document.getElementById('result-close').addEventListener('click',function(){document.getElementById('round-result').style.display='none';});
 
   var bView = document.getElementById('bView'), roomEl = document.getElementById('room');
   bView.addEventListener('click', function () { follow = !follow; bView.textContent = follow ? 'الخريطة كاملة' : 'تتبّع اللاعب'; });
   var bannerEl = document.getElementById('banner'), blk = document.getElementById('blk'), pickEl = document.getElementById('pick'), plistEl = document.getElementById('plist');
   function announce(msg, ms) { bannerEl.textContent = msg; bannerEl.style.opacity = 1; clearTimeout(bannerT); bannerT = setTimeout(function () { bannerEl.style.opacity = 0; }, ms || 2800); }
-  var phase = 'day', NOW = 0, phEnd = 0, turnIdx = 0, hudTxt = '', blkTxt = '', plTxt = '', pickCb = null, pickItems = [], pickEx = [], GP = [], GS = {}, seerKnown = {};
+  function showRoundResult(title, summary, breakdown) {
+    document.getElementById('result-title').textContent=title;
+    document.getElementById('result-summary').textContent=summary;
+    var list=document.getElementById('result-votes');
+    list.innerHTML='';
+    (Array.isArray(breakdown)?breakdown:[]).forEach(function(vote){
+      var row=document.createElement('span');
+      row.textContent=(vote.voterName||'لاعب')+' ← '+(vote.targetName||'امتناع');
+      list.appendChild(row);
+    });
+    document.getElementById('round-result').style.display='block';
+  }
+  function renderEventLog(events) {
+    var list=document.getElementById('event-log-list');
+    if(!Array.isArray(events))return;
+    list.innerHTML='';
+    var rows=events.slice(-30).reverse();
+    if(!rows.length){list.textContent='لا توجد أحداث مسجلة بعد';return;}
+    rows.forEach(function(entry){
+      var player=GP.find(function(p){return p.userId===entry.userId||p.userId===entry.eliminatedId;});
+      var names=(entry.killed||[]).map(function(id){var p=GP.find(function(v){return v.userId===id;});return p?p.name:'لاعب';});
+      var label=entry.type==='vote_result'?'نتيجة التصويت: '+(player?player.name:'لاعب')+' تم نفيه':
+        entry.type==='night_result'?(names.length?'ضحايا الليل: '+names.join('، '):'انتهى الليل دون ضحايا'):
+        entry.type==='player_left'?(player?player.name:'لاعب')+' غادر المباراة':'تحديث في المباراة';
+      var row=document.createElement('div');row.className='event-row';row.textContent=label;
+      var time=document.createElement('time');
+      time.textContent='اليوم '+(entry.day||dayNo)+(entry.at?' · '+new Date(entry.at).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}):'');
+      row.appendChild(time);list.appendChild(row);
+    });
+  }
+  var phase = 'day', NOW = 0, phEnd = 0, turnIdx = 0, hudTxt = '', blkTxt = '', plTxt = '', pickCb = null, pickItems = [], pickEx = [], GP = [], GS = {}, seerKnown = {}, onlineEventKeys = Object.create(null);
   var TURN = ['guardian', 'wolf', 'witch', 'seer'], DAY_SEC = 75, BLACK_SEC = 5, TURN_ME = 15, TURN_OTHER = 4, VOTE_SEC = 20, DISC_SEC = 45, PN = Math.min(18, Math.max(6, parseInt(new URLSearchParams(location.search).get('n'), 10) || 12));
   function roleSet(n) {
     var w = n <= 6 ? 1 : n <= 11 ? 2 : n <= 15 ? 3 : 4, rs = [], sp = ['guardian', 'seer'], i;
@@ -572,6 +648,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
           function (id) { sendNight('inspect', id); });
       }
     }
+    renderEventLog(state.game.events || []);
     if (state.game.lastResult) {
       var result = state.game.lastResult;
       var resultKey = result.type + ':' + result.day + ':' + (result.eliminatedId || (result.killed || []).join(',') || 'none') + ':' + (result.hunterTargetId || '');
@@ -592,7 +669,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
             }).join(' | ');
             voteText += ' · الأصوات: ' + breakdownText;
           }
-          announce(voteText, 7000);
+          showRoundResult('نتيجة التصويت',voteText,state.game.voteBreakdown);
         } else {
           var killedNames = (result.killed || []).map(function (id) {
             var deadPlayer = GP.find(function (p) { return p.userId === id; });
@@ -610,7 +687,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
             nightText += ' · أطلق الصياد النار على ' + (nightShotTarget ? pname(nightShotTarget) : 'لاعب');
             if (result.hunterTargetRole) nightText += ' (' + (RN[result.hunterTargetRole] || result.hunterTargetRole) + ')';
           }
-          announce(nightText, 7000);
+          showRoundResult('حصيلة الليل',nightText,[]);
         }
       }
     }
@@ -851,7 +928,7 @@ remove test event handlers  // ---------- مواضع اللاعبين وحركة
     var vx = 0, vy = 0;
     if (keys.arrowleft || keys.a) vx -= 1; if (keys.arrowright || keys.d) vx += 1;
     if (keys.arrowup || keys.w) vy -= 1; if (keys.arrowdown || keys.s) vy += 1;
-    if (joy) { var jx = (joy.x - joy.ox) / 50, jy = (joy.y - joy.oy) / 50, m = Math.hypot(jx, jy); if (m > 1) { jx /= m; jy /= m; } vx += jx; vy += jy; }
+    if (joy) { var jx = (joy.x - joy.ox) / 34, jy = (joy.y - joy.oy) / 34, m = Math.hypot(jx, jy); if (m > 1) { jx /= m; jy /= m; } vx += jx; vy += jy; }
     var vm = Math.hypot(vx, vy); if (vm > 1) { vx /= vm; vy /= vm; }
     if (busy || phase !== 'day') { vx = 0; vy = 0; vm = 0; }
     // جودة متكيّفة: تُخفَّض دقة الرسم تلقائياً إذا بطؤ الهاتف
