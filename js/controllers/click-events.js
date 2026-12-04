@@ -27,7 +27,6 @@ function bind(ctx){
   const element=event.target.closest("[data-a]");
   if(!element)return;
   const a=element.dataset.a,t=element.dataset.t,el=element;
-  if(["pick","vote","wolf","confirm","witch","abstain"].includes(a))ctx.sfx.tap();
     switch(a){
     case"auth-mode":ctx.authMode=ctx.authMode==="signin"?"signup":"signin";ctx.authMessage="";ctx.render();break;
     case"auth-forgot":ctx.authController.forgot();break;
