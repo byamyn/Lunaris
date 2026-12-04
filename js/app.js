@@ -88,10 +88,10 @@ window.LunarisFormEvents.bind({getAuthBusy:()=>authBusy,authController});
 const latinDigits=s=>String(s).replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10));
 function normalizeDigits(root){
  if(!root)return;
- if(root.nodeType===3){root.nodeValue=latinDigits(root.nodeValue);return}
+ if(root.nodeType===3){const next=latinDigits(root.nodeValue);if(next!==root.nodeValue)root.nodeValue=next;return}
  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
  while(walk.nextNode())nodes.push(walk.currentNode);
- for(const node of nodes)node.nodeValue=latinDigits(node.nodeValue);
+ for(const node of nodes){const next=latinDigits(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;}
  if(root.nodeType===1)for(const el of [root,...root.querySelectorAll("*")]){
   for(const attr of ["placeholder","aria-label","title","value"])if(el.hasAttribute?.(attr))el.setAttribute(attr,latinDigits(el.getAttribute(attr)));
   if(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement)el.value=latinDigits(el.value);
