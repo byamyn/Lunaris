@@ -389,7 +389,7 @@ Deno.serve(async (req: Request) => {
         if (turnRole !== "wolf") actions[turnRole] = { action, targetId, by: user.id };
         const seerResults = { ...(game.seerResults || {}) };
         seerResults[user.id] = { targetUserId: targetId, result: target.role === "wolf" ? "wolf" : "safe", day: game.day };
-        const updatedGame = { ...game, nightActions: actions, seerResults, deadline: Date.now() + 2000 };
+        const updatedGame = { ...game, nightActions: actions, seerResults };
         const updated = await saveRoom(row, { ...payload, game: updatedGame }, "night_action");
         await publish(updated);
         return json({ ok: true, ...(await gameView(updated, user.id)) });
@@ -533,21 +533,68 @@ Deno.serve(async (req: Request) => {
         nextGame.turnIndex = 0;
         nextGame.deadline = duration(15);
       } else if (game.phase === "turn") {
-        const nextIndex = Number(game.turnIndex || 0) + 1;
+        const actions = { ...(game.nightActions || {}) };
+        if (Number(game.turnIndex || 0) === 1) {
+          const wolfVotes = actions.wolfVotes || {};
+          const counts: Record<string, number> = {};
+          Object.values(wolfVotes).forEach((target: any) => {
+            if (target) counts[String(target)] = (counts[String(target)] || 0) + 1;
+          });
+          const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+          nextGame.nightActions = {
+            ...actions,
+            wolfTarget: ranked.length && (ranked.length === 1 || ranked[0][1] > ranked[1][1]) ? ranked[0][0] : null
+          };
+        }
+        let nextIndex = Number(game.turnIndex || 0) + 1;
+        while (nextIndex < 4) {
+          const nextRole = ["guardian", "wolf", "witch", "seer"][nextIndex];
+          if ((game.players || []).some((p: any) => p.alive !== false && p.role === nextRole)) break;
+          nextIndex++;
+        }
         if (nextIndex < 4) {
           nextGame.turnIndex = nextIndex;
           nextGame.deadline = duration(15);
-          if (nextIndex === 2) {
-            const wolfVotes = game.nightActions?.wolfVotes || {};
-            const counts: Record<string, number> = {};
-            Object.values(wolfVotes).forEach((target: any) => { if (target) counts[String(target)] = (counts[String(target)] || 0) + 1; });
-            const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-            nextGame.nightActions = {
-              ...(game.nightActions || {}),
-              wolfTarget: ranked.length && (ranked.length === 1 || ranked[0][1] > ranked[1][1]) ? ranked[0][0] : null
-            };
-          }
         } else {
+          const resolvedActions = nextGame.nightActions || game.nightActions || {};
+          const killed = new Set<string>();
+          if (resolvedActions.wolfTarget && resolvedActions.wolfTarget !== resolvedActions.guardianTarget && !resolvedActions.witchHealed) killed.add(resolvedActions.wolfTarget);
+          if (resolvedActions.witchPoisonTarget) killed.add(resolvedActions.witchPoisonTarget);
+          nextGame.players = (game.players || []).map((p: any) =>
+            killed.has(p.userId) ? { ...p, alive: false } : p
+          );
+          nextGame.events.push({ type: "night_result", killed: [...killed], at: now });
+          nextGame.lastResult = {
+            type: "night", killed: [...killed], day: game.day, at: now,
+            ...(payload.settings?.revealRoles
+              ? { revealedRoles: nextGame.players.filter((p: any) => killed.has(p.userId)).map((p: any) => ({ userId: p.userId, role: p.role })) }
+              : {})
+          };
+          const aliveAfterNight = nextGame.players.filter((p: any) => p.alive !== false);
+          const wolvesAfterNight = aliveAfterNight.filter((p: any) => p.role === "wolf").length;
+          if (wolvesAfterNight === 0 || wolvesAfterNight >= aliveAfterNight.length - wolvesAfterNight) {
+            nextGame.phase = "end";
+            nextGame.status = "finished";
+            nextGame.deadline = Number.MAX_SAFE_INTEGER;
+            nextGame.winner = wolvesAfterNight === 0 ? "villagers" : "wolves";
+          } else {
+            const fallenHunter = nextGame.players.find((p: any) => killed.has(p.userId) && p.role === "hunter" && !p.hunterShot);
+            if (fallenHunter && aliveAfterNight.length) {
+              nextGame.phase = "hunter";
+              nextGame.pendingHunterId = fallenHunter.userId;
+              nextGame.resumePhase = "night_complete";
+              nextGame.deadline = duration(15);
+            } else {
+              nextGame.phase = "day";
+              nextGame.day = Number(game.day || 1) + 1;
+              nextGame.turnIndex = 0;
+              nextGame.votes = {};
+              nextGame.nightActions = {};
+              nextGame.deadline = duration(75);
+            }
+          }
+        }
+      } else {
           const actions = game.nightActions || {};
           const killed = new Set<string>();
           if (actions.wolfTarget && actions.wolfTarget !== actions.guardianTarget && !actions.witchHealed) killed.add(actions.wolfTarget);
