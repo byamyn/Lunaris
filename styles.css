@@ -3490,6 +3490,6 @@ body[data-scr="lobby"] .lobby-character {
 }
 @media(max-height:650px) {
   body[data-scr="lobby"] .lobby-character {
-    bottom:calc(8px + env(safe-area-inset-bottom) + 46px + 10px) !important;
+    bottom:calc(24px + env(safe-area-inset-bottom) + 56px + 12px) !important;
   }
 }
