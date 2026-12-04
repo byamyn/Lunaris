@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
       const players = (game.players || []).map((v: any) => {
         const pos: any = posMap.get(v.userId);
         return {
-          userId: v.userId, name: v.name, seat: v.seat, alive: v.alive !== false,
+          userId: v.userId, name: v.name, seat: v.seat, alive: v.alive !== false, isBot: !!v.isBot,
           x: pos?.x ?? spawn(v.seat).x, y: pos?.y ?? spawn(v.seat).y,
           moving: false
         };
@@ -484,9 +484,15 @@ Deno.serve(async (req: Request) => {
         nextGame.deadline = duration(Math.max(15, Math.min(120, Number(payload.settings?.voteSec) || 45)));
       } else if (game.phase === "vote") {
         const alive = (game.players || []).filter((p: any) => p.alive !== false);
+        const botVotes = { ...(game.votes || {}) };
+        for (const bot of alive.filter((p: any) => p.isBot && !Object.prototype.hasOwnProperty.call(botVotes, p.userId))) {
+          const candidates = alive.filter((p: any) => p.userId !== bot.userId && (bot.role !== "wolf" || p.role !== "wolf"));
+          if (candidates.length) botVotes[bot.userId] = candidates[Math.floor(Math.random() * candidates.length)].userId;
+        }
+        nextGame.votes = botVotes;
         const counts: Record<string, number> = {};
         for (const player of alive) {
-          const target = game.votes?.[player.userId];
+          const target = botVotes[player.userId];
           if (target && target !== player.userId && alive.some((p: any) => p.userId === target)) {
             counts[target] = (counts[target] || 0) + 1;
           }
@@ -509,8 +515,8 @@ Deno.serve(async (req: Request) => {
         };
         nextGame.lastVoteBreakdown = (game.players || []).map((player: any) => ({
           voterId: player.userId, voterName: player.name,
-          targetId: game.votes?.[player.userId] || null,
-          targetName: (game.players || []).find((target: any) => target.userId === game.votes?.[player.userId])?.name || null
+          targetId: botVotes[player.userId] || null,
+          targetName: (game.players || []).find((target: any) => target.userId === botVotes[player.userId])?.name || null
         }));
         const aliveAfter = players.filter((p: any) => p.alive !== false);
         const wolves = aliveAfter.filter((p: any) => p.role === "wolf").length;
@@ -534,6 +540,34 @@ Deno.serve(async (req: Request) => {
         nextGame.deadline = duration(15);
       } else if (game.phase === "turn") {
         const actions = { ...(game.nightActions || {}) };
+        const turnRole = ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)];
+        const alivePlayers = (game.players || []).filter((p: any) => p.alive !== false);
+        const pickTarget = (candidates: any[]) => candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+        for (const bot of alivePlayers.filter((p: any) => p.isBot && p.role === turnRole)) {
+          const candidates = alivePlayers.filter((p: any) => p.userId !== bot.userId);
+          if (turnRole === "guardian" && !actions.guardianTarget) {
+            const target = pickTarget(candidates.filter((p: any) => p.userId !== game.lastGuardianTarget));
+            if (target) actions.guardianTarget = target.userId;
+          } else if (turnRole === "wolf") {
+            const wolfVotes = { ...(actions.wolfVotes || {}) };
+            if (!Object.prototype.hasOwnProperty.call(wolfVotes, bot.userId)) {
+              const target = pickTarget(candidates.filter((p: any) => p.role !== "wolf"));
+              if (target) wolfVotes[bot.userId] = target.userId;
+            }
+            actions.wolfVotes = wolfVotes;
+          } else if (turnRole === "witch" && !actions.witch) {
+            if (actions.wolfTarget && !actions.witchHealed && !game.witchHealUsed && Math.random() < 0.7) {
+              actions.witchHealed = true;
+              actions.witchHealUsed = true;
+              actions.witch = { action: "heal", targetId: null, by: bot.userId };
+            } else {
+              actions.witch = { action: "skip", targetId: null, by: bot.userId };
+            }
+          } else if (turnRole === "seer" && !actions.seer) {
+            const target = pickTarget(candidates);
+            if (target) actions.seer = { action: "inspect", targetId: target.userId, by: bot.userId };
+          }
+        }
         if (Number(game.turnIndex || 0) === 1) {
           const wolfVotes = actions.wolfVotes || {};
           const counts: Record<string, number> = {};
@@ -656,10 +690,26 @@ Deno.serve(async (req: Request) => {
       if (payload.hostId !== user.id) return fail("host_only", 403);
       if (payload.game) return fail("game_already_started", 409);
       const members = [...(payload.members || [])].sort((a: any, b: any) => a.seat - b.seat);
+      const targetCount = Number(payload.settings?.playerCount || 8);
+      if (payload.settings?.fillBots === true) {
+        const botNames = ["ليث", "سُهى", "آدم", "جود", "نادر", "ريم", "يزن", "تالا", "سليم", "ميرا", "رامي", "لارا", "كنان", "نور", "مالك", "ديمة", "هتان"];
+        let botIndex = 0;
+        while (members.length < targetCount) {
+          const seat = members.length + 1;
+          members.push({
+            id: "bot-" + crypto.randomUUID(),
+            name: botNames[botIndex % botNames.length],
+            seat,
+            isBot: true,
+            status: "bot"
+          });
+          botIndex++;
+        }
+      }
       if (members.length < 6) return fail("not_enough_players", 409);
       const roles = roleSet(members.length);
       const players = members.map((m: any, index: number) => ({
-        userId: m.id, name: m.name, seat: m.seat, role: roles[index], alive: true
+        userId: m.id, name: m.name, seat: m.seat, role: roles[index], alive: true, isBot: !!m.isBot
       }));
       const deadline = Date.now() + 75000;
       const game = {
@@ -668,7 +718,7 @@ Deno.serve(async (req: Request) => {
       };
       const next = { ...payload, status: "PLAYING", game };
       const updated = await saveRoom(row, next, "game_started");
-      await Promise.all(players.map(async (player: any) => {
+      await Promise.all(players.filter((player: any) => !player.isBot).map(async (player: any) => {
         const p = spawn(player.seat);
         const { error } = await admin.from("room_presence").upsert({
           user_id: player.userId, room_code: row.code, x: p.x, y: p.y,
