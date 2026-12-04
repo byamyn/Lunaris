@@ -2,7 +2,7 @@
 "use strict";
 function create(d){
  const rooms=window.LunarisRooms;
- let fullCode="";
+ let fullCode="",gameStarted=false;
  function watchRoom(room){
   if(!room?.fullCode)return;
   fullCode=room.fullCode;
@@ -16,12 +16,13 @@ function create(d){
   if(data?.type==="position"){d.onRoomPosition(data);return}
   if(data?.room)watchRoom(data.room);
   if(data?.game){
+   gameStarted=true;
    if(d.getScreen()!=="forest"){d.setScreen("forest");d.render()}
    d.onGameState(data);return;
   }
   if(d.getScreen()==="forest")return;
   const room=data.room||null;
-  if(!room){d.setRoster([]);d.setHost(true);d.setScreen("lobby");d.render();return}
+  if(!room){gameStarted=false;d.setRoster([]);d.setHost(true);d.setScreen("lobby");d.render();return}
   d.setCode(room.code);d.setHost(room.hostId===d.getMe());d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));
   const cfg=d.getConfig();
   d.setConfig({...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0});
@@ -60,7 +61,8 @@ function create(d){
  }
  async function startGame(){
   await ensureRemote();
-  const result=await rooms.request("start");
+  const result=gameStarted?await rooms.request("state",{code:d.getCode()}):await rooms.request("start");
+  gameStarted=true;
   if(result.room)watchRoom(result.room);
   if(d.getScreen()!=="forest"){d.setScreen("forest");d.onGameState(result);d.render()}
   else d.onGameState(result);
@@ -74,7 +76,7 @@ function create(d){
   }
   d.setHost(true);
  }
- return Object.freeze({ensureRemote,connect,leave,startGame,applyRemoteState});
+ return Object.freeze({ensureRemote,connect,leave,startGame,applyRemoteState,get isGameStarted(){return gameStarted}});
 }
 window.LunarisRoomSession=Object.freeze({create});
 })();
