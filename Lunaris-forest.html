@@ -488,7 +488,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     document.getElementById('bRole').textContent = 'الدور: ' + RN[role]; announce('دورك: ' + RN[role] + ' — ' + RH[role], 5000);
   }
   function applyOnlineState(state) {
-    var previousPhase = phase;
+    var previousPhase = phase, previousTurnIndex = onlineTurnIndex;
     if (!onlineMode || !state || !state.game || !state.self || !state.self.role) return;
     var players = state.game.players || [];
     var me = players.find(function (p) { return p.userId === state.self.userId; });
@@ -508,7 +508,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     role = state.self.role;
     if (!onlineReady) { P.x = GP[0].x; P.y = GP[0].y; P.dx = 0; P.dy = 1; }
     GS = { last: -1, heal: true, pois: true, victim: -1, protect: -1, healed: false, poison: -1, myVote: -2, clue: false, hf: null };
-    dayNo = state.game.day || 1; phase = state.game.phase || 'day';
+    dayNo = state.game.day || 1; phase = state.game.phase || 'day'; onlineTurnIndex = Number(state.game.turnIndex || 0); turnIdx = onlineTurnIndex;
     night = phase === 'night' || phase === 'black' || phase === 'turn';
     onlineDeadlineAt = Number(state.game.deadline) || 0;
     phEnd = NOW + Math.max(0, (onlineDeadlineAt - Date.now()) / 1000);
@@ -516,7 +516,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     document.getElementById('bRole').textContent = 'الدور: ' + RN[role];
     ['bNight', 'bCount', 'bHero', 'bDebug', 'bJson'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
     document.getElementById('act').style.display = 'none';
-    if (previousPhase !== phase) onlineLastTickPhase = '';
+    if (previousPhase !== phase || previousTurnIndex !== onlineTurnIndex) onlineLastTickPhase = '';
     if (phase === 'vote' && previousPhase !== 'vote' && GP[0].alive) {
       showPick('تصويت النفي: من تشكّ به؟',
         GP.filter(function (p) { return p.id !== 0 && p.alive; }).map(function (p) { return { v: p.id, t: pname(p) }; }),
@@ -525,10 +525,51 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
           toast('تم إرسال صوتك إلى الخادم');
         },
         [{ t: 'امتناع', cb: function () {
+          closePick();
           window.parent.postMessage({ type: 'lunaris:vote', targetUserId: null }, location.origin);
           toast('تم إرسال الامتناع إلى الخادم');
         } }]
       );
+    }
+    if (phase === 'turn' && (previousPhase !== 'turn' || previousTurnIndex !== onlineTurnIndex) &&
+        state.game.turnRole === role && GP[0].alive) {
+      var candidates = GP.filter(function (p) { return p.alive && p.id !== 0; });
+      var sendNight = function (action, id) {
+        window.parent.postMessage({ type: 'lunaris:night-action', action: action,
+          targetUserId: id == null ? null : GP[id].userId }, location.origin);
+        toast('تم إرسال قرارك إلى الخادم');
+      };
+      if (role === 'guardian') {
+        showPick('الحارس: اختر من تحميه',
+          candidates.map(function (p) { return { v: p.id, t: pname(p) }; }),
+          function (id) { sendNight('protect', id); });
+      } else if (role === 'wolf') {
+        showPick('المستذئب: اختر ضحيتك',
+          candidates.filter(function (p) { return p.role !== 'wolf'; }).map(function (p) { return { v: p.id, t: pname(p) }; }),
+          function (id) { sendNight('kill', id); });
+      } else if (role === 'witch') {
+        showPick('الساحرة: اختر من تسمّمينه',
+          candidates.map(function (p) { return { v: p.id, t: pname(p) }; }),
+          function (id) { sendNight('poison', id); },
+          [{ t: 'إنعاش ضحية الذئاب', cb: function () { closePick(); sendNight('heal', null); } },
+           { t: 'تخطّي الدور', cb: function () { closePick(); sendNight('skip', null); } }]);
+      } else if (role === 'seer') {
+        showPick('العرّافة: اختر من تفحصه',
+          candidates.map(function (p) { return { v: p.id, t: pname(p) }; }),
+          function (id) { sendNight('inspect', id); });
+      }
+    }
+    if (state.self.seerResult) {
+      var clueKey = state.self.seerResult.day + ':' + state.self.seerResult.targetUserId + ':' + state.self.seerResult.result;
+      if (clueKey !== onlineLastSeerResult) {
+        onlineLastSeerResult = clueKey;
+        var cluePlayer = GP.find(function (p) { return p.userId === state.self.seerResult.targetUserId; });
+        if (cluePlayer) toast(pname(cluePlayer) + (state.self.seerResult.result === 'wolf' ? ' ذئب!' : ' ليس ذئبًا'));
+      }
+    }
+    if (phase === 'end' && previousPhase !== 'end') {
+      closePick();
+      showPick(state.game.winner === 'wolves' ? 'فاز المستذئبون' : 'فاز القرويون', [], function () {});
     }
     document.getElementById('chat').style.display = 'none';
     document.getElementById('load').style.display = 'none';
@@ -727,7 +768,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   });
   document.getElementById('bRole').addEventListener('click', function () { toast(RN[role] + ': ' + RH[role]); });
 
-  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false, onlineLastTickPhase = '';
+  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false, onlineLastTickPhase = '', onlineTurnIndex = -1, onlineLastSeerResult = '';
   function frame(ms) {
     var t = ms / 1000, rawDt = t - last, dt = Math.min(.05, rawDt); last = t;
     NOW = t; if (!phEnd) phEnd = t + DAY_SEC;
