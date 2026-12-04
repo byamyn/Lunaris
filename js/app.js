@@ -102,7 +102,22 @@ new MutationObserver(records=>{for(const record of records){for(const node of re
 document.addEventListener("input",event=>{const el=event.target;if(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement){const value=latinDigits(el.value);if(value!==el.value){const start=el.selectionStart,end=el.selectionEnd;el.value=value;try{el.setSelectionRange(start,end)}catch{}}}},true);
 const baseRender=render;let lastScreen="";
 render=function(){baseRender();const screen=scr;document.body.dataset.scr=screen;document.body.dataset.ph="";if(screen!==lastScreen){lastScreen=screen;app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")}};
-render();authController.restore();
+render();
+window.setTimeout(()=>{
+ if(scr==="boot"){
+  scr="login";
+  authMessage="تعذّر إكمال التهيئة. يمكنك تسجيل الدخول والمحاولة مجدداً.";
+  render();
+ }
+},12000);
+Promise.resolve().then(()=>authController.restore()).catch(error=>{
+ console.error("Lunaris startup failed",error);
+ if(scr==="boot"){
+  scr="login";
+  authMessage="تعذّر تشغيل اللعبة. حدّث الصفحة أو سجّل الدخول مجدداً.";
+  render();
+ }
+});
 setInterval(()=>{if(remote&&window.LunarisRooms?.ready)window.LunarisRooms.request("heartbeat").catch(()=>{})},5000);
 render();
 })();
