@@ -30,6 +30,14 @@ const legacyStartHandler = await readFile("js/controllers/click-events.js", "utf
 if (legacyStartHandler.includes('ctx.createGame({players') || legacyStartHandler.includes('LunarisRooms.request("start")')) {
   throw new Error("Legacy match start must remain disabled; the forest map is the current play entry.");
 }
+const appShell = await readFile("js/app.js", "utf8");
+for (const legacy of ["LunarisEngine", "LunarisBots", "LunarisLocalGameLoop", "LunarisGamePage", "createGame", "gameLoop", "applyAction", "viewFor"]) {
+  if (appShell.includes(legacy)) throw new Error(`Retired match dependency remains in app.js: ${legacy}`);
+}
+const html = await readFile("index.html", "utf8");
+if (html.includes("game-disabled.js") || html.includes("audio.js")) {
+  throw new Error("Retired match runtime scripts must not be loaded by the app shell.");
+}
 const roomUi = await readFile("js/pages/rooms-ui.js", "utf8");
 if (!roomUi.includes("نظام المباراة القديم متوقف")) {
   throw new Error("Room UI must clearly indicate that legacy match start is unavailable.");
