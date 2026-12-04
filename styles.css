@@ -4364,3 +4364,9 @@ body[data-scr="lobby"] .lobby-top .hud>.pav,
 body[data-scr="lobby"] .lobby-top .hud>.pav img,
 body[data-scr="vault"] .vault-preview>.pav,
 body[data-scr="vault"] .vault-preview>.pav img{border-radius:0!important}
+
+/* Match the avatar frame to the profile cover-card frame. */
+body[data-scr="lobby"] .lobby-top .hud>.pav,
+body[data-scr="vault"] .vault-preview>.pav{
+  border:1px solid rgba(201,167,255,.62)!important;
+}
