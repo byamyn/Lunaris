@@ -47,8 +47,31 @@ if (html.includes("game-disabled.js") || html.includes("audio.js")) {
   throw new Error("Retired match runtime scripts must not be loaded by the app shell.");
 }
 const roomUi = await readFile("js/pages/rooms-ui.js", "utf8");
-if (!roomUi.includes("نظام المباراة القديم متوقف")) {
-  throw new Error("Room UI must clearly indicate that legacy match start is unavailable.");
+if (!roomUi.includes('data-a="forest-start"') || !roomUi.includes("n<6")) {
+  throw new Error("Room UI must route host start through the new forest game and require six real players.");
+}
+const roomSession = await readFile("js/controllers/room-session.js", "utf8");
+if (!roomSession.includes('rooms.request("start")') || !roomSession.includes('d.setScreen("forest")')) {
+  throw new Error("Room sessions must start the new forest game through the server.");
+}
+const rooms = await readFile("js/rooms.js", "utf8");
+if (rooms.includes("signInAnonymously")) {
+  throw new Error("Multiplayer must use registered accounts, not anonymous sign-in.");
+}
+const forest = await readFile("Lunaris-forest.html", "utf8");
+if (!forest.includes("lunaris:forest-ready") || !forest.includes("applyOnlineState(state)")) {
+  throw new Error("Forest engine must receive server-authoritative match state through its parent bridge.");
+}
+const bridge = await readFile("js/controllers/forest-bridge.js", "utf8");
+if (!bridge.includes("event.source!==current.contentWindow") || !bridge.includes("event.origin!==location.origin")) {
+  throw new Error("Forest parent bridge must validate iframe origin and source.");
+}
+const edge = await readFile("supabase/functions/lunaris-game/index.ts", "utf8");
+if (edge.includes("game_system_removed") || !edge.includes('event === "start"') || !edge.includes("commit_room_snapshot")) {
+  throw new Error("Supabase game endpoint must provide the server-backed room and start flow.");
+}
+if (!html.includes("forest-bridge.js")) {
+  throw new Error("Forest bridge must be loaded by index.html.");
 }
 
-console.log(`Syntax checks passed for ${files.length} JavaScript files; legacy match-start guard passed.`);
+console.log(`Syntax checks passed for ${files.length} JavaScript files; legacy removal and multiplayer bridge guards passed.`);
