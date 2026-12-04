@@ -3774,3 +3774,49 @@ body[data-scr="lobby"] .lobby-brand span {
     0 0 38px rgba(160,32,240,.42),
     0 3px 6px rgba(0,0,0,.95) !important;
 }
+
+
+/* Lobby player card: larger and anchored flush to the top-right safe corner. */
+body[data-scr="lobby"] .lobby-top {
+  top:env(safe-area-inset-top) !important;
+  right:env(safe-area-inset-right) !important;
+  left:auto !important;
+  width:auto !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+body[data-scr="lobby"] .lobby-top .hud {
+  width:auto !important;
+  max-width:min(238px,calc(100vw - 16px)) !important;
+  min-height:58px !important;
+  padding:9px 12px !important;
+  gap:10px !important;
+  border-radius:0 0 0 14px !important;
+}
+body[data-scr="lobby"] .lobby-top .pav {
+  flex:0 0 44px !important;
+  width:44px !important;
+  height:44px !important;
+}
+body[data-scr="lobby"] .lobby-top .hn {
+  max-width:156px !important;
+}
+body[data-scr="lobby"] .lobby-top .hn b {
+  font-size:.9rem !important;
+}
+body[data-scr="lobby"] .lobby-top .hn small {
+  font-size:.72rem !important;
+}
+@media(max-width:360px) {
+  body[data-scr="lobby"] .lobby-top .hud {
+    max-width:min(216px,calc(100vw - 12px)) !important;
+    min-height:54px !important;
+    padding:7px 9px !important;
+    gap:8px !important;
+  }
+  body[data-scr="lobby"] .lobby-top .pav {
+    flex-basis:40px !important;
+    width:40px !important;
+    height:40px !important;
+  }
+}
