@@ -2052,3 +2052,111 @@ body[data-scr="lobby"] .lobby-character{
     top:48%;
   }
 }
+
+
+/* Unified player-character presentation for lobby and profile */
+body[data-scr="lobby"] .hero.lob{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 43% 52%,rgba(86,20,119,.13),transparent 43%);
+}
+body[data-scr="lobby"] .lobby-stage{
+  position:absolute;
+  z-index:1;
+  left:43%;
+  top:51%;
+  width:min(66vw,340px);
+  height:min(74vw,390px);
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+body[data-scr="lobby"] .lobby-stage::before{
+  content:"";
+  position:absolute;
+  inset:13% 4%;
+  border:1px solid rgba(160,32,240,.2);
+  border-radius:50%;
+  transform:rotate(-18deg) scaleY(.72);
+  box-shadow:0 0 34px rgba(160,32,240,.09),inset 0 0 30px rgba(160,32,240,.04);
+}
+body[data-scr="lobby"] .lobby-stage::after{
+  content:"";
+  position:absolute;
+  left:50%;bottom:7%;
+  width:74%;height:23%;
+  transform:translateX(-50%);
+  border:1px solid rgba(160,32,240,.28);
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(160,32,240,.17),rgba(0,0,0,.04) 66%,transparent 72%);
+  box-shadow:0 14px 30px rgba(0,0,0,.34),0 0 28px rgba(160,32,240,.08);
+}
+body[data-scr="lobby"] .lobby-stage-character{
+  position:absolute;inset:20% 15% 15%;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(160,32,240,.13),transparent 67%);
+  filter:blur(12px);
+}
+body[data-scr="lobby"] .lobby-character{
+  position:absolute;z-index:2;
+  left:50%;top:45%;
+  width:clamp(128px,35vw,176px);
+  height:clamp(194px,53vw,267px);
+  transform:translate(-50%,-50%);
+  background-image:url("./assets/lunaris-lobby-character.webp");
+  background-repeat:no-repeat;background-size:400% 400%;background-position:0 0;
+  filter:drop-shadow(0 13px 18px rgba(0,0,0,.66));
+  animation:lobby-character-idle .9s steps(4,end) infinite;
+}
+body[data-scr="lobby"] .lobby-top,
+body[data-scr="lobby"] .lobby-feedback,
+body[data-scr="lobby"] .lobby-rail,
+body[data-scr="lobby"] .lobby-play{z-index:5}
+body[data-scr="lobby"] .lobby-top{top:max(12px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left))}
+body[data-scr="lobby"] .lobby-rail{right:max(10px,env(safe-area-inset-right))}
+body[data-scr="lobby"] .lobby-play{bottom:calc(18px + env(safe-area-inset-bottom))}
+body[data-scr="prof"] .profile-character-showcase{
+  position:relative;isolation:isolate;
+  display:grid;place-items:center;
+  min-height:clamp(205px,34vh,260px);
+  overflow:hidden;
+  border:1px solid rgba(160,32,240,.25);
+  border-radius:12px;
+  background:radial-gradient(ellipse at 50% 58%,rgba(88,22,122,.23),transparent 58%),linear-gradient(180deg,rgba(18,10,25,.62),rgba(0,0,0,.25));
+}
+body[data-scr="prof"] .profile-character-showcase::before{
+  content:"";position:absolute;z-index:-1;
+  width:min(58%,220px);aspect-ratio:1;
+  border:1px solid rgba(160,32,240,.2);border-radius:50%;
+  box-shadow:0 0 35px rgba(160,32,240,.1),inset 0 0 30px rgba(160,32,240,.06);
+}
+body[data-scr="prof"] .profile-character-platform{
+  position:absolute;bottom:13%;
+  width:min(58%,220px);height:24%;
+  border:1px solid rgba(160,32,240,.28);border-radius:50%;
+  background:radial-gradient(ellipse,rgba(160,32,240,.2),rgba(0,0,0,.05) 68%,transparent 73%);
+  box-shadow:0 12px 25px rgba(0,0,0,.38);
+}
+body[data-scr="prof"] .profile-character{
+  position:absolute;z-index:2;left:50%;top:43%;
+  width:clamp(122px,35vw,158px);height:clamp(185px,53vw,240px);
+  transform:translate(-50%,-50%);
+  background-image:url("./assets/lunaris-lobby-character.webp");
+  background-repeat:no-repeat;background-size:400% 400%;background-position:0 0;
+  filter:drop-shadow(0 12px 16px rgba(0,0,0,.68));
+  animation:lobby-character-idle .9s steps(4,end) infinite;
+}
+body[data-scr="prof"] .profile-card-content{gap:13px}
+body[data-scr="prof"] .profile-identity{grid-template-columns:88px minmax(0,1fr);padding:10px}
+body[data-scr="prof"] .profile-portrait{width:88px;height:100px}
+@media(max-width:390px){
+  body[data-scr="lobby"] .lobby-stage{left:42%;top:50%;width:70vw;height:78vw}
+  body[data-scr="lobby"] .lobby-character{width:clamp(118px,34vw,138px);height:clamp(179px,51.5vw,209px)}
+  body[data-scr="prof"] .profile-character-showcase{min-height:205px}
+  body[data-scr="prof"] .profile-character{width:122px;height:185px}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-scr="lobby"] .lobby-character,
+  body[data-scr="prof"] .profile-character{animation:none}
+}
