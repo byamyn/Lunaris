@@ -4494,3 +4494,15 @@ body[data-scr="vault"] #app::-webkit-scrollbar{
   width:0;
   height:0;
 }
+
+
+/* Fix vault back button: keep it in the collection heading row, never overlay content. */
+body[data-scr="vault"] .vault-collection-head .vault-back-icon{
+  position:static!important;
+  inset:auto!important;
+  top:auto!important;
+  right:auto!important;
+  left:auto!important;
+  transform:none!important;
+  align-self:center!important;
+}
