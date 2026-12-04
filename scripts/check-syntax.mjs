@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { readFile } from "node:fs/promises";
 
 async function collect(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -25,4 +26,13 @@ for (const file of files) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-console.log(`Syntax checks passed for ${files.length} JavaScript files.`);
+const legacyStartHandler = await readFile("js/controllers/click-events.js", "utf8");
+if (legacyStartHandler.includes('ctx.createGame({players') || legacyStartHandler.includes('LunarisRooms.request("start")')) {
+  throw new Error("Legacy match start must remain disabled; the forest map is the current play entry.");
+}
+const roomUi = await readFile("js/pages/rooms-ui.js", "utf8");
+if (!roomUi.includes("نظام المباراة القديم متوقف")) {
+  throw new Error("Room UI must clearly indicate that legacy match start is unavailable.");
+}
+
+console.log(`Syntax checks passed for ${files.length} JavaScript files; legacy match-start guard passed.`);
