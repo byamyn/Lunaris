@@ -38,7 +38,7 @@ function create(d){
     const resumed=await rooms.request("resume");
     d.setCode(resumed.code||resumed.room?.code||d.getCode());
     if(resumed.room)watchRoom(resumed.room);
-    if(resumed.game){d.setScreen("forest");d.onGameState(resumed);d.render()}
+    if(resumed.game){gameStarted=true;d.setScreen("forest");d.onGameState(resumed);d.render()}
     else if(resumed.room){d.setScreen("wait");d.setRoster((resumed.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})))}
    }catch{d.setRemote(false)}
   }
@@ -72,7 +72,7 @@ function create(d){
   if(d.getRemote()){
    void rooms.request("leave").catch(()=>{});
    void rooms.unsubscribeRoom();
-   fullCode="";d.setRoster([]);d.setRemote(false);d.setHost(true);return;
+   fullCode="";gameStarted=false;d.setRoster([]);d.setRemote(false);d.setHost(true);return;
   }
   d.setHost(true);
  }
