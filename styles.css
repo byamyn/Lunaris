@@ -4007,3 +4007,21 @@ body[data-scr="prof"] .profile-history {
   border:1px solid rgba(160,32,240,.22) !important;
   border-radius:12px !important;
 }
+
+
+/* Profile name field: restore reliable mobile text-input and keyboard interaction. */
+body[data-scr="prof"] #pn {
+  display:block !important;
+  position:relative !important;
+  z-index:5 !important;
+  pointer-events:auto !important;
+  touch-action:manipulation !important;
+  -webkit-user-select:text !important;
+  user-select:text !important;
+  caret-color:#E9D5FF !important;
+}
+body[data-scr="prof"] .profile-name-edit {
+  position:relative !important;
+  z-index:5 !important;
+  pointer-events:auto !important;
+}
