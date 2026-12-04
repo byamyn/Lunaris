@@ -5,20 +5,11 @@ function create(d){
  function applyRemoteState(data){
   if(!d.getRemote())return;
   const room=data.room||null;
-  if(!room){d.setGame(null);d.setRoster([]);d.setHost(true);d.setScreen("lobby");d.render();return}
+  if(!room){d.setRoster([]);d.setHost(true);d.setScreen("lobby");d.render();return}
   d.setCode(room.code);d.setHost(room.hostId===d.getMe());d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name})));
   const cfg=d.getConfig();
   d.setConfig({...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0});
-  // The legacy match engine is retired. Room updates may refresh the
-  // roster and settings, but must never activate its old game view.
-  d.setGame(null);
-  d.setReveal(false);
-  d.setScreen("wait");
-  d.setSkip(new Set());
-  d.setChat([]);
-  d.setWolfChat([]);
-  d.setDeadChat([]);
-  d.render();
+  d.setScreen("wait");d.render();
  }
  async function ensureRemote(){
   if(d.getRemote()&&rooms?.ready)return;
@@ -30,22 +21,22 @@ function create(d){
    catch{d.setRemote(false)}
   }
  }
- async function connect(c,host){
+ async function connect(code,host){
   try{
    await ensureRemote();
    if(d.getRemote()){d.render();return}
-   d.setRemote(true);d.setGame(null);d.setRoster([]);d.setHost(host);d.setCode(c);d.setError("");d.setScreen("wait");d.render();
+   d.setRemote(true);d.setRoster([]);d.setHost(host);d.setCode(code);d.setError("");d.setScreen("wait");d.render();
    const cfg=d.getConfig(),event=host?"create":"join";
-   const payload=host?{name:d.getName(),discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code:c,name:d.getName()};
-   const result=await rooms.request(event,payload);d.setCode(result.code||c);
-  }catch(e){
-   console.error("Lunaris room connection failed",e);d.setRemote(false);d.setGame(null);
-   d.setError(e.message==="room_not_found"?"لم يتم العثور على الغرفة بهذا الرمز":e.message==="anonymous_auth_disabled"?"يجب تفعيل الدخول المجهول في Supabase أولاً":"تعذّر الاتصال بالغرفة: "+e.message);
+   const payload=host?{name:d.getName(),discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code,name:d.getName()};
+   const result=await rooms.request(event,payload);d.setCode(result.code||code);
+  }catch(error){
+   console.error("Lunaris room connection failed",error);d.setRemote(false);
+   d.setError(error.message==="room_not_found"?"لم يتم العثور على الغرفة بهذا الرمز":error.message==="anonymous_auth_disabled"?"يجب تفعيل الدخول المجهول في Supabase أولاً":"تعذّر الاتصال بالغرفة: "+error.message);
    d.setScreen("lobby");d.render();
   }
  }
  function leave(){
-  if(d.getRemote()){void rooms.request("leave").catch(()=>{});d.setGame(null);d.setRoster([]);d.setRemote(false);d.setHost(true);return}
+  if(d.getRemote()){void rooms.request("leave").catch(()=>{});d.setRoster([]);d.setRemote(false);d.setHost(true);return}
   d.setHost(true);
  }
  return Object.freeze({ensureRemote,connect,leave,applyRemoteState});
