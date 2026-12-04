@@ -568,6 +568,7 @@ Deno.serve(async (req: Request) => {
             if (target) actions.seer = { action: "inspect", targetId: target.userId, by: bot.userId };
           }
         }
+        nextGame.nightActions = actions;
         if (Number(game.turnIndex || 0) === 1) {
           const wolfVotes = actions.wolfVotes || {};
           const counts: Record<string, number> = {};
