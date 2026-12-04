@@ -7,7 +7,7 @@ function renderCreate({e,cfg}) {
     <div class="create-group-title"><span>01</span><h2>إعدادات اللاعبين</h2></div>
     <div class="create-fields">
      <div class="create-field"><label for="cn">عدد اللاعبين</label><select id="cn">${o([6,7,8,9,10,11,12,13,14,15,16,17,18],cfg.n)}</select><small>من ٦ إلى ١٨ لاعباً</small></div>
-     <div class="create-field"><label for="cf">إكمال المقاعد</label><select id="cf">${o([1,0],cfg.fill,x=>x?"نعم، بالبوتات":"لا، لاعبون حقيقيون فقط")}</select><small>املأ المقاعد غير المكتملة تلقائياً</small></div>
+     <div class="create-field"><label>نوع اللاعبين</label><div class="create-static">لاعبون حقيقيون فقط</div><small>تعبئة البوتات ستعود بعد ربط منطقها بالخادم</small></div>
     </div>
    </section>
    <section class="create-group">
@@ -38,7 +38,7 @@ function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc}) {
   <section class="card wait-roster-card">
    <div class="wait-roster-heading"><div><span class="wait-section-index">01</span><h2>اللاعبون</h2></div><span class="wait-count">${n} / ${cfg.n}</span></div>
    <ul class="wait-player-list">${players||'<li class="wait-empty">بانتظار انضمام اللاعبين…</li>'}</ul>
-   ${cfg.fill?`<p class="wait-fill-note">سيتم إكمال المقاعد المتبقية بالبوتات عند بدء المباراة</p>`:""}
+   ${cfg.fill?`<p class="wait-fill-note">تتطلب هذه النسخة ستة لاعبين حقيقيين على الأقل لبدء المباراة</p>`:""}
   </section>
   <section class="wait-rules-panel">
    <div class="wait-section-heading"><span class="wait-section-index">02</span><h2>قواعد الجلسة</h2></div>
