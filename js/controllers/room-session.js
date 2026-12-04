@@ -20,6 +20,7 @@ function create(d){
    if(d.getScreen()!=="forest"){d.setScreen("forest");d.render()}
    d.onGameState(data);return;
   }
+  gameStarted=false;
   if(d.getScreen()==="forest")return;
   const room=data.room||null;
   if(!room){gameStarted=false;d.setRoster([]);d.setHost(true);d.setScreen("lobby");d.render();return}
