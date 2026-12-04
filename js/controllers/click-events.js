@@ -31,7 +31,7 @@ function bind(ctx){
     case"auth-mode":ctx.authMode=ctx.authMode==="signin"?"signup":"signin";ctx.authMessage="";ctx.render();break;
     case"auth-forgot":ctx.authController.forgot();break;
     case"rename":ctx.scr="login";ctx.err="";ctx.render();break;
-    case"play":try{navigator.vibrate&&navigator.vibrate(12)}catch{}ctx.err="";ctx.scr="play";ctx.roomsLoading=false;ctx.render();break;
+    case"play":try{navigator.vibrate&&navigator.vibrate(12)}catch{}ctx.err="";ctx.scr="play";ctx.roomsLoading=false;ctx.render();ctx.refreshPlayRooms();break;
     case"refresh-rooms":ctx.refreshPlayRooms();break;
     
     case"jr":if(t)ctx.roomSession.connect(t,false);break;
