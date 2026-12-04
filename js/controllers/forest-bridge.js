@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 function bind({rooms,getCode,getRemote,setError,render}){
- let readyFrame=null,pending=null,busy=false,moveBusy=false;
+ let readyFrame=null,pending=null,busy=false,moveBusy=false,tickBusy=false,voteBusy=false;
  function frame(){return document.querySelector(".forest-frame")}
  function deliver(state){
   if(state?.type==="position"){
@@ -33,6 +33,26 @@ function bind({rooms,getCode,getRemote,setError,render}){
     setError("تعذّر تحميل حالة المباراة: "+error.message);
     render();
    }finally{busy=false}
+   return;
+  }
+  if(data.type==="lunaris:tick"&&getRemote()&&!tickBusy){
+   tickBusy=true;
+   try{
+    const state=await rooms.request("tick",{code:getCode()});
+    deliver(state);
+   }catch(error){
+    if(error.message!=="conflict")setError("تعذّر تحديث مرحلة المباراة: "+error.message);
+   }finally{tickBusy=false}
+   return;
+  }
+  if(data.type==="lunaris:vote"&&getRemote()&&!voteBusy){
+   voteBusy=true;
+   try{
+    const state=await rooms.request("vote",{code:getCode(),targetUserId:data.targetUserId??null});
+    deliver(state);
+   }catch(error){
+    setError("تعذّر تسجيل التصويت: "+error.message);
+   }finally{voteBusy=false}
    return;
   }
   if(data.type==="lunaris:move"&&getRemote()&&!moveBusy){
