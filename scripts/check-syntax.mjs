@@ -138,3 +138,12 @@ if (!gameFunction.includes("events: Array.isArray(game.events)")) {
 if (!((await readFile("styles.css", "utf8")).includes("--ember-hi:#ffe08a"))) {
   throw new Error("The application palette must retain the dark-and-gold identity.");
 }
+
+const forestBoot = await readFile("Lunaris-forest.html", "utf8");
+if (!forestBoot.includes("function finishForestBoot()") || !forestBoot.includes("assetTimer = setTimeout") || !forestBoot.includes("تعذّر تحميل أحد ملفات الغابة")) {
+  throw new Error("Forest startup must detect failed or stalled image assets instead of remaining on the loading screen.");
+}
+const forestPageSource = await readFile("js/pages/forest.js", "utf8");
+if (!forestPageSource.includes("v=forest-boot-8099070")) {
+  throw new Error("Forest iframe URL must use a new cache-busting version after boot fixes.");
+}
