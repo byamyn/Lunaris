@@ -8,7 +8,7 @@ let remote=false;
 let running=false;
 let G=null,chat=[],heat={},pick=null,say=null,wsave=false,reveal=false,help=false,talked=-1,ballots={},voteNote=null,notes=[],suspects=new Set(),seerSus=null,prevDead=new Set(),lastPh=null,fresh=[],rec=false,mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false,profileAvatar="",profileCover="",profileCoverLoading=false;
-let HOST=true,ROST=[],scr="boot",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets=[],vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
+let HOST=true,ROST=[],scr="boot",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1,pub:0},myName="",skip=new Set(),err="",net=false,rooms=[],roomsLoading=false,sheet="",lastVN="",pph="",lastK="",lastT=0,wl=0,wc=[],dc=[],vaultTab="avatars",vaultAssets={avatars:[],covers:[]},vaultLoading=false,vaultError="",vaultLoadToken=0;try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 const vib=p=>{try{!mute&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
 const isH=id=>!String(id).startsWith("bot_");
@@ -89,7 +89,7 @@ function home(){
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,profileCover,err});
-  if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets});
+  if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,myName});
   if(scr==="hist")return window.LunarisHomePage.renderHistory({history:stats.readHistory(),ROLE});
   if(scr==="events")return window.LunarisHomePage.renderEvents()
   return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
@@ -114,7 +114,7 @@ const clickContext={
  clean,get render(){return render},refreshPlayRooms,authController,roomSession,vaultController,createGame,NAMES,rs,gameLoop,pr,act,sfx,
  get authMode(){return authMode},set authMode(v){authMode=v},get authMessage(){return authMessage},set authMessage(v){authMessage=v},
  get scr(){return scr},set scr(v){scr=v},get err(){return err},set err(v){err=v},get roomsLoading(){return roomsLoading},set roomsLoading(v){roomsLoading=v},
- get myName(){return myName},set myName(v){myName=v},get code(){return code},set code(v){code=v},get vaultTab(){return vaultTab},set vaultTab(v){vaultTab=v},
+ get myName(){return myName},set myName(v){myName=v},get profileAvatar(){return profileAvatar},set profileAvatar(v){profileAvatar=v},get profileCover(){return profileCover},set profileCover(v){profileCover=v},get vaultAssets(){return vaultAssets},get code(){return code},set code(v){code=v},get vaultTab(){return vaultTab},set vaultTab(v){vaultTab=v},
  get cfg(){return cfg},set cfg(v){cfg=v},get HOST(){return HOST},set HOST(v){HOST=v},get ME(){return ME},set ME(v){ME=v},
  get ROST(){return ROST},set ROST(v){ROST=v},get G(){return G},set G(v){G=v},get reveal(){return reveal},set reveal(v){reveal=v},
  get sheet(){return sheet},set sheet(v){sheet=v},get mute(){return mute},set mute(v){mute=v},get help(){return help},set help(v){help=v},
