@@ -62,7 +62,7 @@ function home(){
  if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,profileCover,myName});
  if(scr==="hist")return window.LunarisHomePage.renderHistory({history:stats.readHistory(),ROLE});
  if(scr==="events")return window.LunarisHomePage.renderEvents();
- return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
+ return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc,gameStarted:roomSession.isGameStarted});
 }
 function render(){
  document.body.classList.remove("game","night");
