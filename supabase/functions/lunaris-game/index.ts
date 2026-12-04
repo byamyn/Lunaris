@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
       const players = (game.players || []).map((v: any) => {
         const pos: any = posMap.get(v.userId);
         return {
-          userId: v.userId, name: v.name, seat: v.seat, alive: v.alive !== false, isBot: !!v.isBot,
+          userId: v.userId, name: v.isBot ? v.name + " · بوت" : v.name, seat: v.seat, alive: v.alive !== false, isBot: !!v.isBot,
           x: pos?.x ?? spawn(v.seat).x, y: pos?.y ?? spawn(v.seat).y,
           moving: false
         };
@@ -695,7 +695,7 @@ Deno.serve(async (req: Request) => {
         const botNames = ["ليث", "سُهى", "آدم", "جود", "نادر", "ريم", "يزن", "تالا", "سليم", "ميرا", "رامي", "لارا", "كنان", "نور", "مالك", "ديمة", "هتان"];
         let botIndex = 0;
         while (members.length < targetCount) {
-          const seat = members.length + 1;
+          const seat = Math.max(0, ...members.map((member: any) => Number(member.seat) || 0)) + 1;
           members.push({
             id: "bot-" + crypto.randomUUID(),
             name: botNames[botIndex % botNames.length],
