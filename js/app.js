@@ -112,14 +112,14 @@ function render(){
 }
 const clickContext={
  $,
- clean,get render(){return render},refreshPlayRooms,authController,roomSession,vaultController,createGame,NAMES,rs,gameLoop,pr,act,sfx,
+ clean,get render(){return render},refreshPlayRooms,authController,roomSession,vaultController,NAMES,rs,
  get authMode(){return authMode},set authMode(v){authMode=v},get authMessage(){return authMessage},set authMessage(v){authMessage=v},
  get scr(){return scr},set scr(v){scr=v},get err(){return err},set err(v){err=v},get roomsLoading(){return roomsLoading},set roomsLoading(v){roomsLoading=v},
  get myName(){return myName},set myName(v){myName=v},get profileAvatar(){return profileAvatar},set profileAvatar(v){profileAvatar=v},get profileCover(){return profileCover},set profileCover(v){profileCover=v},get vaultAssets(){return vaultAssets},get code(){return code},set code(v){code=v},get vaultTab(){return vaultTab},set vaultTab(v){vaultTab=v},
  get cfg(){return cfg},set cfg(v){cfg=v},get HOST(){return HOST},set HOST(v){HOST=v},get ME(){return ME},set ME(v){ME=v},
  get ROST(){return ROST},set ROST(v){ROST=v},get G(){return G},set G(v){G=v},get reveal(){return reveal},set reveal(v){reveal=v},
- get sheet(){return sheet},set sheet(v){sheet=v},get mute(){return mute},set mute(v){mute=v},get help(){return help},set help(v){help=v},
- get settings(){return settings},set settings(v){settings=v},get pick(){return pick},set pick(v){pick=v},get wsave(){return wsave},set wsave(v){wsave=v},
+ get mute(){return mute},set mute(v){mute=v},get help(){return help},set help(v){help=v},
+ get settings(){return settings},set settings(v){settings=v},
  get say(){return say},set say(v){say=v},get remote(){return remote},set remote(v){remote=v},skip
 };
 window.LunarisClickEvents.bind(clickContext);
