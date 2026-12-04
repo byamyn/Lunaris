@@ -147,3 +147,15 @@ const forestPageSource = await readFile("js/pages/forest.js", "utf8");
 if (!forestPageSource.includes("v=forest-boot-8099070")) {
   throw new Error("Forest iframe URL must use a new cache-busting version after boot fixes.");
 }
+
+const forestPageSource = await readFile("js/pages/forest.js", "utf8");
+if (!forestPageSource.includes("forest-boot-20261204-2")) {
+  throw new Error("Forest iframe must use a fresh cache-busting version.");
+}
+const bridgeSource = await readFile("js/controllers/forest-bridge.js", "utf8");
+if (!bridgeSource.includes('pending=null;') || !bridgeSource.includes('type:"lunaris:load-error"')) {
+  throw new Error("Forest boot must discard stale pending state and report invalid server responses.");
+}
+if (!forestGame.includes("وصلت استجابة غير مكتملة للمباراة")) {
+  throw new Error("Forest must show an actionable message instead of an endless loading screen.");
+}
