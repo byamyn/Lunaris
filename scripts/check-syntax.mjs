@@ -1,13 +1,10 @@
 import { spawnSync } from "node:child_process";
 
 const files = [
-  "supabase/functions/_shared/engine.js",
   "js/core/config.js",
   "js/core/stats.js",
   "js/core/audio.js",
   "js/core/character-viewer.js",
-  "js/core/bots.js",
-  "js/controllers/local-game-loop.js",
   "js/controllers/auth.js",
   "js/controllers/room-session.js",
   "js/controllers/vault.js",
@@ -20,9 +17,8 @@ const files = [
   "js/pages/dialogs.js",
   "js/pages/overlay.js",
   "js/pages/rooms-ui.js",
-  "js/pages/game-chat.js",
-  "js/pages/game.js",
   "js/rooms.js",
+  "js/core/game-disabled.js",
   "js/app.js",
 ];
 

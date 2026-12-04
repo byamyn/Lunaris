@@ -25,25 +25,16 @@ function renderPublicRooms({rooms,roomsLoading,esc}) {
  const list=rooms.slice(0,5).map(r=>{const c=String(r.c||'').replace(/[^a-z0-9]/gi,'').slice(0,4),full=(+r.n)>=(+r.cap);return '<li><b>'+esc(String(r.h||'').slice(0,14))+' <span class="public-room-count">'+(Number(r.n)||0)+'/'+(Number(r.cap)||0)+'</span></b>'+(full?'<span class="tag">ممتلئة</span>':'<button class="btn public-join" type="button" data-a="jr" data-t="'+c+'">انضم</button>')+'</li>'}).join('');
  return head+'<ul class="pl public-rooms-list">'+list+'</ul>';
 }
-function renderPlay({e,rooms,roomsLoading,esc}) {
- return `<section class="hero play-hub">
-  <header class="play-heading"><span class="play-kicker">LUNARIS · MULTIPLAYER</span><h1>اختر طريقة اللعب</h1></header>
-  ${e}
-  <div class="play-options play-layout">
-   <div class="play-action-grid">
-    <button class="play-action play-create" type="button" data-a="mk"><span class="play-action-mark" aria-hidden="true">＋</span><span class="play-action-copy"><b>إنشاء غرفة</b><small>أنشئ جلسة وادعُ أصدقاءك</small></span><span class="play-action-arrow" aria-hidden="true">←</span></button>
-    <button class="play-action play-training" type="button" data-a="solo"><span class="play-action-mark" aria-hidden="true">◇</span><span class="play-action-copy"><b>التدريب</b><small>العب وتدرّب ضد البوتات</small></span><span class="play-action-arrow" aria-hidden="true">←</span></button>
-   </div>
-   <section class="play-join-panel" aria-labelledby="join-title">
-    <div class="play-section-heading"><span class="play-section-index">01</span><h2 id="join-title">الانضمام إلى غرفة</h2></div>
-    <div class="play-join-row"><input id="join-code" type="text" maxlength="4" minlength="4" inputmode="text" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة" dir="ltr"><button class="btn go" type="button" data-a="join">انضمام</button></div>
-   </section>
-   <section class="public-rooms play-public-panel" aria-label="الغرف العامة">${renderPublicRooms({rooms,roomsLoading,esc})}</section>
-   <button class="link play-back" type="button" data-a="back">العودة إلى الردهة</button>
+function renderPlay() {
+ return `<section class="hero play-hub play-disabled">
+  <header class="play-heading"><span class="play-kicker">LUNARIS · MULTIPLAYER</span><h1>العب الآن</h1></header>
+  <div class="card play-disabled-card">
+   <p>تمت إزالة نظام المباراة القديم.</p>
+   <p class="mute">سيبقى هذا القسم جاهزاً لربط نظام اللعب الجديد داخل الخريطة.</p>
   </div>
+  <button class="link play-back" type="button" data-a="back">العودة إلى الردهة</button>
  </section>`;
 }
-
 function renderEvents() {
  return `<section class="hero events-screen">
   <header class="events-heading">
