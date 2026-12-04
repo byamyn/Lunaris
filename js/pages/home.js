@@ -1,6 +1,6 @@
 function renderLobby({sv,esc,profileAvatar,profileCover,myName,err}) {
  const equippedCharacter=(()=>{try{return localStorage.getItem("lg_vault_equipped_character")||localStorage.getItem("lg_vault_preview_character")||"lunaris-original-character"}catch{return"lunaris-original-character"}})();
- const characterMarkup=equippedCharacter==="lunaris-maid-character"?'<iframe class="lobby-character lobby-character-frame" src="./assets/Lunaris_maid_transparent.html?embed=1" title="شخصية اللاعب" loading="eager"></iframe>':'<div class="lobby-character"></div>';
+ const characterMarkup=equippedCharacter==="lunaris-maid-character"?'<iframe class="lobby-character lobby-character-frame" src="./assets/Lunaris_maid_transparent.html?embed=1" title="شخصية اللاعب" loading="eager" allowtransparency="true"></iframe>':'<div class="lobby-character"></div>';
  const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
  const st=sv(),lv=Math.floor((st.p||0)/3)+1;
  return `<section class="hero lob">
