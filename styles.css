@@ -4283,7 +4283,13 @@ body[data-scr="lobby"] .lobby-top .hud>.hn{
   position:relative!important;z-index:2!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));
 }
 body[data-scr="lobby"] .lobby-top .hud>.pav{
+  box-sizing:border-box!important;
   flex:0 0 48px!important;width:48px!important;height:48px!important;
+  overflow:hidden!important;border-radius:10px!important;
+}
+body[data-scr="lobby"] .lobby-top .hud>.pav img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;border-radius:8px!important;
 }
 body[data-scr="lobby"] .lobby-top .hud>.hn{
   flex:1 1 auto!important;width:auto!important;max-width:calc(100% - 58px)!important;
