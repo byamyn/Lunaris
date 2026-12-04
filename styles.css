@@ -3493,3 +3493,35 @@ body[data-scr="lobby"] .lobby-character {
     bottom:calc(24px + env(safe-area-inset-bottom) + 56px + 12px) !important;
   }
 }
+
+
+/* Lobby: anchor the character stage itself above the Play button.
+   The previous fixed child was positioned against the transformed stage,
+   not the viewport, which caused the visible offset. */
+body[data-scr="lobby"] .lobby-stage {
+  position:absolute !important;
+  left:50% !important;
+  top:auto !important;
+  bottom:calc(24px + env(safe-area-inset-bottom) + 56px + 12px) !important;
+  width:min(66vw,340px) !important;
+  height:clamp(216px,58.65vw,269px) !important;
+  transform:translateX(-50%) !important;
+}
+body[data-scr="lobby"] .lobby-character {
+  position:absolute !important;
+  left:50% !important;
+  top:auto !important;
+  right:auto !important;
+  bottom:0 !important;
+  width:clamp(136px,39.1vw,177px) !important;
+  height:100% !important;
+  transform:translateX(-50%) !important;
+}
+@media(max-height:650px) {
+  body[data-scr="lobby"] .lobby-stage {
+    height:clamp(196px,52.8vw,234px) !important;
+  }
+  body[data-scr="lobby"] .lobby-character {
+    width:clamp(129px,35vw,154px) !important;
+  }
+}
