@@ -13,15 +13,10 @@ async function init(stateCb,statusCb){
  onState=stateCb||(()=>{});onStatus=statusCb||(()=>{});
  if(ready)return user;
  await setupClient();
- let sessionResult=await client.auth.getSession();
+ const sessionResult=await client.auth.getSession();
  if(sessionResult.error)throw sessionResult.error;
- if(!sessionResult.data.session){
-   const signed=await client.auth.signInAnonymously();
-   if(signed.error)throw new Error("anonymous_auth_disabled");
-   sessionResult=await client.auth.getSession();
- }
  const session=sessionResult.data.session;
- if(!session?.access_token)throw new Error("auth_session_missing");
+ if(!session?.access_token||session.user?.is_anonymous)throw new Error("account_required");
  user=session.user;client.realtime.setAuth(session.access_token);
  channel=client.channel("user:"+user.id,{config:{private:true}});
  channel.on("broadcast",{event:"lunaris-state"},msg=>onState(msg?.payload||{}));
