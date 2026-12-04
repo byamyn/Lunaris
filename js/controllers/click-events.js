@@ -2,6 +2,20 @@
 "use strict";
 function bind(ctx){
  if(!ctx||typeof ctx.render!=="function")throw new TypeError("Lunaris click context is required");
+ document.addEventListener("pointerdown",event=>{
+  const field=event.target;
+  if(field instanceof HTMLInputElement&&field.id==="pn"){
+   field.readOnly=false;
+   try{field.focus({preventScroll:true})}catch{field.focus()}
+  }
+ },true);
+ document.addEventListener("touchend",event=>{
+  const field=event.target;
+  if(field instanceof HTMLInputElement&&field.id==="pn"){
+   field.readOnly=false;
+   try{field.focus({preventScroll:true})}catch{field.focus()}
+  }
+ },{capture:true,passive:true});
  document.addEventListener("input",event=>{
   const field=event.target;
   if(field&&field.id==="pn"){
