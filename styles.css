@@ -4300,9 +4300,6 @@ body[data-scr="lobby"] .lobby-top .hud>.hn b{
   overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
 }
 body[data-scr="lobby"] .lobby-top .hud>.hn small{display:block!important;font-size:.7rem!important}
-body[data-scr="lobby"] .lobby-top .hud>.hn .hud-xp{
-  display:block!important;width:100%!important;max-width:100%!important;height:3px!important;margin:5px 0 0!important;
-}
 @media(max-width:360px){
   body[data-scr="lobby"] .lobby-top .hud{
     width:196px!important;min-width:196px!important;max-width:196px!important;
