@@ -119,3 +119,22 @@ if (!roomRealtimeMigration.includes("can_receive_lunaris_room_broadcast") || !ro
 }
 
 console.log(`Syntax checks passed for ${files.length} JavaScript files; legacy removal and multiplayer bridge guards passed.`);
+
+const forestGame = await readFile("Lunaris-forest.html", "utf8");
+if (!forestGame.includes('id="joystick"') || !forestGame.includes("joystickEl.setPointerCapture") || !forestGame.includes("var limit=34")) {
+  throw new Error("Mobile movement must use a bounded, dedicated virtual joystick.");
+}
+if (!forestGame.includes('id="round-result"') || !forestGame.includes('id="event-log"') || !forestGame.includes("renderEventLog(state.game.events || [])")) {
+  throw new Error("Online matches must show readable round results and the event history.");
+}
+const sessionSource = await readFile("js/controllers/room-session.js", "utf8");
+if (!sessionSource.includes("function queueReconnect()") || !sessionSource.includes("rooms.request(\"state\"")) {
+  throw new Error("Room sessions must recover the authoritative match state after realtime reconnect.");
+}
+const gameFunction = await readFile("supabase/functions/lunaris-game/index.ts", "utf8");
+if (!gameFunction.includes("events: Array.isArray(game.events)")) {
+  throw new Error("The game state must expose the sanitized public event history.");
+}
+if (!((await readFile("styles.css", "utf8")).includes("--ember-hi:#ffe08a"))) {
+  throw new Error("The application palette must retain the dark-and-gold identity.");
+}
