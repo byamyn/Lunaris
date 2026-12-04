@@ -360,6 +360,7 @@ Deno.serve(async (req: Request) => {
       const turnRole = ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)];
       if (!turnRole || actor.role !== turnRole) return fail("not_your_night_turn", 403);
       const actions = { ...(game.nightActions || {}) };
+      if (turnRole !== "wolf" && actions[turnRole] !== undefined) return fail("night_action_already_set", 409);
       const action = String(input.action || "");
       const targetId = input.targetUserId == null ? null : String(input.targetUserId);
       const target = targetId ? (game.players || []).find((p: any) => p.userId === targetId && p.alive !== false) : null;
@@ -422,7 +423,10 @@ Deno.serve(async (req: Request) => {
       const wolves = alive.filter((p: any) => p.role === "wolf").length;
       const nextGame: any = {
         ...game, players, pendingHunterId: null,
-        lastResult: { ...(game.lastResult || {}), hunterId: user.id, hunterTargetId: targetId }
+        lastResult: {
+          ...(game.lastResult || {}), hunterId: user.id, hunterTargetId: targetId,
+          ...(payload.settings?.revealRoles ? { hunterTargetRole: target.role } : {})
+        }
       };
       if (wolves === 0 || wolves >= alive.length - wolves) {
         nextGame.phase = "end";
