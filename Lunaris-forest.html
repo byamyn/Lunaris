@@ -588,7 +588,18 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
       closePick();
       showPick(state.game.winner === 'wolves' ? 'فاز المستذئبون' : 'فاز القرويون', [], function () {});
     }
-    document.getElementById('chat').style.display = 'none';
+    var onlineChat = document.getElementById('chat');
+    onlineChat.style.display = phase === 'talk' ? 'flex' : 'none';
+    if (phase === 'talk') {
+      if (previousPhase !== 'talk') { cmsgs.textContent = ''; onlineChatSeen = Object.create(null); }
+      (state.game.chat || []).forEach(function (message) {
+        if (!message || !message.id || onlineChatSeen[message.id]) return;
+        onlineChatSeen[message.id] = true;
+        addMsg(message.name || 'لاعب', message.message || '', message.userId === state.self.userId ? '#e8c4ff' : '#d7c7ef');
+      });
+      cin.disabled = !GP[0].alive;
+      cin.placeholder = GP[0].alive ? 'اكتب رسالتك…' : 'الموتى لا يتكلمون';
+    }
     document.getElementById('load').style.display = 'none';
     if (firstOnlineState) announce('تم الاتصال بالغرفة · دورك: ' + RN[role], 4500);
     if (!onlineFrameStarted) { onlineFrameStarted = true; requestAnimationFrame(frame); }
@@ -747,13 +758,19 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     }
     if (!on) return;
     var left = Math.max(0, Math.ceil(phEnd - t)) + 'ث'; if (ctime.textContent !== left) ctime.textContent = left;
+    if (onlineMode) return;
     var bots = liveBots(); if (!bots.length) return;
     if (replyBy && t >= replyAt) { if (replyBy.alive) botSay(replyBy, pick1(['لست أنا!', 'ولماذا تقول ذلك؟', 'أوافقك', 'أريد دليلاً', 'سأفكر قبل التصويت'])); replyBy = null; }
     if (t >= chatNext) { var p = pick1(bots); botSay(p, botLine(p)); chatNext = t + 2.5 + Math.random() * 3.5; }
   }
   document.getElementById('cform').addEventListener('submit', function (e) {
     e.preventDefault(); var v = cin.value.trim(); if (!v || phase !== 'talk' || !GP[0].alive) return;
-    addMsg('أنت', v, '#ffe08a'); cin.value = '';
+    cin.value = '';
+    if (onlineMode) {
+      window.parent.postMessage({ type: 'lunaris:chat', message: v }, location.origin);
+      return;
+    }
+    addMsg('أنت', v, '#ffe08a');
     var bots = liveBots(), m = v.match(/\d+/), named = m && bots.filter(function (p) { return p.id + 1 === +m[0]; })[0];
     if (bots.length) { replyBy = named || pick1(bots); replyAt = NOW + 1 + Math.random(); }
   });
@@ -785,7 +802,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   });
   document.getElementById('bRole').addEventListener('click', function () { toast(RN[role] + ': ' + RH[role]); });
 
-  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false, onlineLastTickPhase = '', onlineTurnIndex = -1, onlineLastSeerResult = '', onlineLastResultKey = '';
+  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false, onlineLastTickPhase = '', onlineTurnIndex = -1, onlineLastSeerResult = '', onlineLastResultKey = '', onlineChatSeen = Object.create(null);
   function frame(ms) {
     var t = ms / 1000, rawDt = t - last, dt = Math.min(.05, rawDt); last = t;
     NOW = t; if (!phEnd) phEnd = t + DAY_SEC;
