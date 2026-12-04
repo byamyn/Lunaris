@@ -126,15 +126,18 @@ Deno.serve(async (req: Request) => {
       return updated;
     }
     async function setPresence(roomCode: string, position?: {x:number;y:number} | null) {
-      const pos = position || { x: null as number | null, y: null as number | null };
-      const { error } = await admin.from("room_presence").upsert({
+      const values: Record<string, unknown> = {
         user_id: user.id,
         room_code: roomCode,
         expires_at: new Date(Date.now() + 30000).toISOString(),
-        x: pos.x, y: pos.y,
-        position_updated_at: position ? new Date().toISOString() : null,
         updated_at: new Date().toISOString()
-      }, { onConflict: "user_id" });
+      };
+      if (position) {
+        values.x = position.x;
+        values.y = position.y;
+        values.position_updated_at = new Date().toISOString();
+      }
+      const { error } = await admin.from("room_presence").upsert(values, { onConflict: "user_id" });
       if (error) throw error;
     }
     async function gameView(row: any, viewerId: string) {
