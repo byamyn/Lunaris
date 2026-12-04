@@ -162,7 +162,11 @@ Deno.serve(async (req: Request) => {
         room: publicRoom(row),
         game: {
           phase: game.phase, day: game.day, deadline: game.deadline, lastResult: game.lastResult || null, turnIndex: Number(game.turnIndex || 0), turnRole: ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)] || null, winner: game.winner || null,
-          players, status: game.status || "active"
+          players, status: game.status || "active",
+          chat: Array.isArray(game.chat) ? game.chat.slice(-80) : [],
+          voteBreakdown: game.phase === "result" || game.phase === "end"
+            ? (p.settings?.publicVotes ? (game.lastVoteBreakdown || []) : null)
+            : null
         },
         self: mine ? {
           userId: viewerId, role: mine.role, alive: mine.alive !== false,
@@ -304,6 +308,25 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, ...(await gameView(row, user.id)) });
     }
 
+    if (event === "chat") {
+      const row = await readRoom(input.code);
+      const payload = row.payload || {};
+      const game = payload.game;
+      if (!game || game.phase !== "talk") return fail("chat_closed", 409);
+      const player = (game.players || []).find((v: any) => v.userId === user.id);
+      if (!player) return fail("not_a_room_member", 403);
+      if (player.alive === false) return fail("player_eliminated", 403);
+      const message = String(input.message || "").replace(/[<>]/g, "").trim().slice(0, 140);
+      if (!message) return fail("empty_message");
+      const chat = [...(game.chat || []), {
+        id: crypto.randomUUID(), userId: user.id, name: player.name,
+        message, at: Date.now()
+      }].slice(-80);
+      const updated = await saveRoom(row, { ...payload, game: { ...game, chat } }, "chat_message");
+      await publish(updated);
+      return json({ ok: true, ...(await gameView(updated, user.id)) });
+    }
+
     if (event === "vote") {
       const row = await readRoom(input.code);
       const payload = row.payload || {};
@@ -393,6 +416,7 @@ Deno.serve(async (req: Request) => {
       const duration = (seconds: number) => now + seconds * 1000;
       if (game.phase === "day") {
         nextGame.phase = "talk";
+        nextGame.chat = [];
         nextGame.deadline = duration(Math.max(30, Math.min(300, Number(payload.settings?.discussionSec) || 120)));
       } else if (game.phase === "talk") {
         nextGame.phase = "vote";
@@ -417,7 +441,17 @@ Deno.serve(async (req: Request) => {
         nextGame.phase = "result";
         nextGame.deadline = duration(4);
         nextGame.events.push({ type: "vote_result", eliminatedId, at: now });
-        nextGame.lastResult = { type: "vote", eliminatedId, day: game.day, at: now };
+        nextGame.lastResult = {
+          type: "vote", eliminatedId, day: game.day, at: now,
+          ...(payload.settings?.revealRoles && eliminatedId
+            ? { revealedRole: players.find((p: any) => p.userId === eliminatedId)?.role || null }
+            : {})
+        };
+        nextGame.lastVoteBreakdown = (game.players || []).map((player: any) => ({
+          voterId: player.userId, voterName: player.name,
+          targetId: game.votes?.[player.userId] || null,
+          targetName: (game.players || []).find((target: any) => target.userId === game.votes?.[player.userId])?.name || null
+        }));
         const aliveAfter = players.filter((p: any) => p.alive !== false);
         const wolves = aliveAfter.filter((p: any) => p.role === "wolf").length;
         if (wolves === 0 || wolves >= aliveAfter.length - wolves) {
@@ -447,7 +481,12 @@ Deno.serve(async (req: Request) => {
             killed.has(p.userId) ? { ...p, alive: false } : p
           );
           nextGame.events.push({ type: "night_result", killed: [...killed], at: now });
-          nextGame.lastResult = { type: "night", killed: [...killed], day: game.day, at: now };
+          nextGame.lastResult = {
+            type: "night", killed: [...killed], day: game.day, at: now,
+            ...(payload.settings?.revealRoles
+              ? { revealedRoles: nextGame.players.filter((p: any) => killed.has(p.userId)).map((p: any) => ({ userId: p.userId, role: p.role }))
+              : {})
+          };
           const aliveAfterNight = nextGame.players.filter((p: any) => p.alive !== false);
           const wolvesAfterNight = aliveAfterNight.filter((p: any) => p.role === "wolf").length;
           if (wolvesAfterNight === 0 || wolvesAfterNight >= aliveAfterNight.length - wolvesAfterNight) {
