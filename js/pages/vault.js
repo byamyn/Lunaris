@@ -7,7 +7,7 @@ function renderVault({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAv
  const selected=tab==="characters"?(read("lg_vault_preview_character")||equipped||characterKey):(read(tab==="avatars"?"lg_vault_preview_avatar":"lg_vault_preview_cover")||equipped||assets[0]?.asset_key||"");
  const chosen=assets.find(x=>x.asset_key===selected)||assets.find(x=>x.asset_key===equipped)||assets[0]||null;
  const avKey=read("lg_vault_preview_avatar")||read("lg_vault_equipped_avatar"),cvKey=read("lg_vault_preview_cover")||read("lg_vault_equipped_cover");
- const avList=tab==="avatars"?assets:other,cvList=tab==="covers"?assets:other;
+ const avList=tab==="avatars"?assets:tab==="covers"?other:(vaultAssets?.avatars||[]),cvList=tab==="covers"?assets:tab==="avatars"?other:(vaultAssets?.covers||[]);
  const avatar=avList.find(x=>x.asset_key===avKey)||avList.find(x=>x.asset_key==="default-profile")||avList[0];
  const cover=cvList.find(x=>x.asset_key===cvKey)||cvList.find(x=>x.asset_key==="default-profile-cover")||cvList[0];
  const avatarUrl=(tab==="avatars"?(chosen?.imageUrl||profileAvatar):(avatar?.imageUrl||profileAvatar))||"",coverUrl=cover?.imageUrl||"";
