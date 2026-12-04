@@ -2160,3 +2160,22 @@ body[data-scr="prof"] .profile-portrait{width:88px;height:100px}
   body[data-scr="lobby"] .lobby-character,
   body[data-scr="prof"] .profile-character{animation:none}
 }
+
+
+/* Characters are display models: stationary until the player drags to rotate. */
+body[data-scr="lobby"] .lobby-character,
+body[data-scr="prof"] .profile-character{
+  animation:none!important;
+  background-position:0 0;
+  cursor:grab;
+  pointer-events:auto;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-user-drag:none;
+}
+body[data-scr="lobby"] .lobby-character.is-dragging,
+body[data-scr="prof"] .profile-character.is-dragging{
+  cursor:grabbing;
+  filter:drop-shadow(0 14px 20px rgba(0,0,0,.72)) drop-shadow(0 0 10px rgba(160,32,240,.16));
+}
