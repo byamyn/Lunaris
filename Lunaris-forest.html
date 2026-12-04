@@ -498,7 +498,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
       var spawn = map.spawns[Math.max(0, Math.min(map.spawns.length - 1, (p.seat || index + 1) - 1))] || map.start;
       var teammate = state.self.role === 'wolf' && (state.self.wolfTeam || []).indexOf(p.userId) >= 0;
       return {
-        id: index, userId: p.userId, name: p.name, seat: p.seat,
+        id: index, userId: p.userId, name: p.name, seat: p.seat, characterKey: p.characterKey || 'lunaris-original-character',
         role: p.userId === me.userId ? state.self.role : (teammate ? 'wolf' : 'villager'),
         alive: p.alive !== false, x: Number.isFinite(p.x) ? p.x : spawn.x,
         y: Number.isFinite(p.y) ? p.y : spawn.y, targetX: Number.isFinite(p.x) ? p.x : spawn.x,
@@ -506,6 +506,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
       };
     });
     role = state.self.role;
+    myHero = me.characterKey === 'lunaris-maid-character' ? 1 : 0;
     if (!onlineReady) { P.x = GP[0].x; P.y = GP[0].y; P.dx = 0; P.dy = 1; }
     GS = { last: -1, heal: true, pois: true, victim: -1, protect: -1, healed: false, poison: -1, myVote: -2, clue: false, hf: null };
     dayNo = state.game.day || 1; phase = state.game.phase || 'day'; onlineTurnIndex = Number(state.game.turnIndex || 0); turnIdx = onlineTurnIndex;
@@ -930,7 +931,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     // الطبقة 2: الشخصيات والعناصر المرتفعة
     var mine = { x: P.x, y: P.y, dx: P.dx, dy: P.dy, mv: P.mv, walk: P.walk, color: RC[role][1], local: true, hero: myHero, wolf: role === 'wolf', ghost: !GP[0].alive, name: 'أنت' };
     var actors = [mine];
-    if (phase !== 'black' && phase !== 'turn') GP.forEach(function (p) { if (p.id !== 0 && p.alive) actors.push({ x: p.x, y: p.y, dx: p.dx, dy: p.dy, mv: p.mv && phase === 'day', walk: p.walk, hero: p.id % 2, color: COLORS[(p.id - 1) % COLORS.length], name: label(p) }); });
+    if (phase !== 'black' && phase !== 'turn') GP.forEach(function (p) { if (p.id !== 0 && p.alive) actors.push({ x: p.x, y: p.y, dx: p.dx, dy: p.dy, mv: p.mv && phase === 'day', walk: p.walk, hero: p.characterKey === 'lunaris-maid-character' ? 1 : p.characterKey === 'lunaris-original-character' ? 0 : p.id % 2, color: COLORS[(p.id - 1) % COLORS.length], name: label(p) }); });
     view.scene(ctx, actors, vr);
     view.fireflies(ctx, t, vr);
     // علامات المهام
