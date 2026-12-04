@@ -577,13 +577,13 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
           var votedOut = GP.find(function (p) { return p.userId === result.eliminatedId; });
           var voteText = votedOut ? 'تم نفي ' + pname(votedOut) : 'تعادل الأصوات، لا نفي اليوم';
           if (result.revealedRole && votedOut) voteText += ' · دوره: ' + (RN[result.revealedRole] || result.revealedRole);
-          announce(voteText, 4500);
           if (Array.isArray(state.game.voteBreakdown) && state.game.voteBreakdown.length) {
             var breakdownText = state.game.voteBreakdown.map(function (vote) {
               return (vote.voterName || 'لاعب') + ' ← ' + (vote.targetName || 'امتناع');
             }).join(' | ');
-            announce('تفاصيل التصويت: ' + breakdownText, 7000);
+            voteText += ' · الأصوات: ' + breakdownText;
           }
+          announce(voteText, 7000);
         } else {
           var killedNames = (result.killed || []).map(function (id) {
             var deadPlayer = GP.find(function (p) { return p.userId === id; });
