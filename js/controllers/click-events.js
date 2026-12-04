@@ -49,12 +49,9 @@ function bind(ctx){
     case"mk":ctx.err="";ctx.scr="create";ctx.render();break;
     case"mk2":{ctx.cfg={n:+ctx.$("#cn").value,d:+ctx.$("#cd").value,v:+ctx.$("#cv").value,pv:+ctx.$("#cp").value,rr:1,fill:+ctx.$("#cf").value,pub:+ctx.$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];ctx.err="";ctx.roomSession.connect(c,true);break}
     case"join":{const field=ctx.$("#join-code");const c=(field?.value||"").trim().toLowerCase();if(!/^[a-z0-9]{4}$/i.test(c)){ctx.err="الرمز من ٤ أحرف أو أرقام";ctx.render();break}ctx.err="";ctx.roomSession.connect(c,false);break}
-    case"solo":ctx.HOST=true;ctx.ME="me";ctx.ROST=[{id:ctx.ME,name:ctx.myName}];ctx.cfg={n:8,d:120,v:45,pv:0,rr:1,fill:1};ctx.scr="wait";ctx.err="";ctx.render();break;
+    case"solo":ctx.err="نمط المباراة المحلي القديم متوقف؛ الدخول الحالي يتم عبر خريطة الغابة.";ctx.render();break;
     case"exit":ctx.roomSession.leave();ctx.G=null;ctx.scr="lobby";ctx.err="";ctx.render();break;
-    case"go":{if(ctx.remote){if(!ctx.HOST)break;window.LunarisRooms.request("start").catch(e=>{ctx.err=e.message==="need_6_to_18_players"?"تحتاج الغرفة إلى 6 لاعبين على الأقل.":"تعذر بدء المباراة";ctx.render()});break}if(!ctx.HOST)break;const hs=ctx.ROST.map(r=>({id:r.id,name:r.name})),tot=ctx.cfg.fill?Math.max(ctx.cfg.n,hs.length):hs.length;if(tot<6||tot>18)break;
-      const used=new Set(hs.map(p=>p.name)),bn=ctx.NAMES.filter(x=>!used.has(x)).sort(()=>Math.random()-.5),ps=[...hs];for(let i=0;ps.length<tot;i++)ps.push({id:"bot_"+i,name:bn[i]});
-      ctx.G=ctx.createGame({players:ps,now:Date.now()+7000,rng:Math.random,settings:{discussionMs:ctx.cfg.d*1000,voteMs:ctx.cfg.v*1000,publicVotes:!!ctx.cfg.pv,revealRoles:!!ctx.cfg.rr}});
-      ctx.rs();ctx.scr="game";ctx.reveal=true;ctx.render();setTimeout(()=>ctx.gameLoop.loop(),500);break}
+    case"go":ctx.err="بدء المباريات بالنظام القديم متوقف حالياً. خريطة الغابة هي مسار اللعب الحالي.";ctx.render();break;
     case"sh":ctx.sheet=ctx.sheet===t?"":t;ctx.render();break;case"shx":ctx.sheet="";ctx.render();break;
     case"flip":el.classList.add("open");ctx.$("#rok").hidden=false;break;
     case"rok":ctx.reveal=false;ctx.render();ctx.gameLoop.loop();break;
