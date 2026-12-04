@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "typecheck": "tsc --noEmit -p api/tsconfig.json",
-    "test": "node scripts/check-syntax.mjs",
+    "test": "node ./scripts/check-syntax.mjs",
     "build": "npm run typecheck && npm test",
     "prepare:vercel": "npm run prepare:static",
     "prepare:github-pages": "npm run prepare:static && node scripts/prepare-github-pages.mjs",
