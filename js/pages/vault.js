@@ -1,8 +1,9 @@
-function renderVault({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,myName}) {
+function renderVault({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,profileCover,myName}) {
  const tab=vaultTab==="covers"?"covers":"avatars",labels={avatars:"الافتارات",covers:"الأغلفة"};
  const assets=Array.isArray(vaultAssets?.[tab])?vaultAssets[tab]:[],other=Array.isArray(vaultAssets?.[tab==="avatars"?"covers":"avatars"])?vaultAssets[tab==="avatars"?"covers":"avatars"]:[];
  const read=k=>{try{return localStorage.getItem(k)||""}catch{return""}};
- const equipped=read(tab==="avatars"?"lg_vault_equipped_avatar":"lg_vault_equipped_cover");
+ const storedEquipped=read(tab==="avatars"?"lg_vault_equipped_avatar":"lg_vault_equipped_cover");
+ const equipped=storedEquipped||(tab==="avatars"?(assets.find(x=>x.imageUrl===profileAvatar)?.asset_key||assets.find(x=>x.asset_key==="default-profile")?.asset_key||""):(assets.find(x=>x.imageUrl===profileCover)?.asset_key||assets.find(x=>x.asset_key==="default-profile-cover")?.asset_key||""));
  const selected=read(tab==="avatars"?"lg_vault_preview_avatar":"lg_vault_preview_cover")||equipped||assets[0]?.asset_key||"";
  const chosen=assets.find(x=>x.asset_key===selected)||assets.find(x=>x.asset_key===equipped)||assets[0]||null;
  const avKey=read("lg_vault_preview_avatar")||read("lg_vault_equipped_avatar"),cvKey=read("lg_vault_preview_cover")||read("lg_vault_equipped_cover");
