@@ -4359,3 +4359,28 @@ body[data-scr="vault"] .vault-action-bar{
   transform:translate3d(-50%,0,0)!important;
   z-index:9999!important;
 }
+
+
+/* Fix: prevent the app entrance transform from trapping the fixed vault action. */
+body[data-scr="vault"] #app{
+  transform:none!important;
+  animation:none!important;
+}
+body[data-scr="vault"] .vault-action-bar{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:calc(18px + env(safe-area-inset-bottom))!important;
+  transform:translate3d(-50%,0,0)!important;
+  z-index:2147483000!important;
+  pointer-events:none!important;
+}
+body[data-scr="vault"] .vault-equip-button{
+  display:block!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
