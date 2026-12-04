@@ -3712,3 +3712,21 @@ body[data-scr="lobby"] .lobby-rail button {
   border:1px solid rgba(201,167,255,.48) !important;
   box-shadow:0 4px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06) !important;
 }
+
+
+/* Lobby Play Now button: translucent violet glass, matching the lobby HUD. */
+body[data-scr="lobby"] .lobby-play {
+  background:linear-gradient(180deg,rgba(155,48,255,.58),rgba(106,27,184,.48)) !important;
+  border:1px solid rgba(201,167,255,.58) !important;
+  border-top:1px solid rgba(245,225,255,.82) !important;
+  -webkit-backdrop-filter:blur(12px) !important;
+  backdrop-filter:blur(12px) !important;
+  box-shadow:0 7px 18px rgba(0,0,0,.32),0 0 14px rgba(155,48,255,.18),inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+body[data-scr="lobby"] .lobby-play:active {
+  background:linear-gradient(180deg,rgba(155,48,255,.52),rgba(106,27,184,.42)) !important;
+}
+@keyframes lobby-play-glow {
+  0%,100% { box-shadow:0 7px 18px rgba(0,0,0,.32),0 0 10px rgba(155,48,255,.14),inset 0 1px 0 rgba(255,255,255,.18); }
+  50% { box-shadow:0 7px 18px rgba(0,0,0,.32),0 0 20px rgba(155,48,255,.32),inset 0 1px 0 rgba(255,255,255,.22); }
+}
