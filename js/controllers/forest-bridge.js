@@ -41,8 +41,20 @@ function bind({rooms,getCode,getRemote,setError,render}){
     const state=await rooms.request("tick",{code:getCode()});
     deliver(state);
    }catch(error){
-    if(error.message!=="conflict")setError("تعذّر تحديث مرحلة المباراة: "+error.message);
+    if(error.message==="conflict"){
+     try{deliver(await rooms.request("state",{code:getCode()}));}catch(refreshError){setError("تعذّر تحديث حالة المباراة: "+refreshError.message);}
+    }else setError("تعذّر تحديث مرحلة المباراة: "+error.message);
    }finally{tickBusy=false}
+   return;
+  }
+  if(data.type==="lunaris:hunter-action"&&getRemote()&&!nightBusy){
+   nightBusy=true;
+   try{
+    const state=await rooms.request("hunter-action",{code:getCode(),targetUserId:data.targetUserId});
+    deliver(state);
+   }catch(error){
+    setError("تعذّر تنفيذ طلقة الصياد: "+error.message);
+   }finally{nightBusy=false}
    return;
   }
   if(data.type==="lunaris:vote"&&getRemote()&&!voteBusy){
