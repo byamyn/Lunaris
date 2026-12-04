@@ -1,4 +1,6 @@
 function renderLobby({sv,esc,profileAvatar,profileCover,myName,err}) {
+ const equippedCharacter=(()=>{try{return localStorage.getItem("lg_vault_equipped_character")||localStorage.getItem("lg_vault_preview_character")||"lunaris-original-character"}catch{return"lunaris-original-character"}})();
+ const characterMarkup=equippedCharacter==="lunaris-maid-character"?'<iframe class="lobby-character lobby-character-frame" src="./assets/Lunaris_maid_transparent.html?embed=1" title="شخصية اللاعب" loading="eager"></iframe>':'<div class="lobby-character"></div>';
  const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
  const st=sv(),lv=Math.floor((st.p||0)/3)+1;
  return `<section class="hero lob">
@@ -6,7 +8,7 @@ function renderLobby({sv,esc,profileAvatar,profileCover,myName,err}) {
   <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي">${profileCover?`<img class="hud-cover" src="${esc(profileCover)}" alt="" aria-hidden="true">`:``}<span class="pav">${profileAvatar?`<img src="${esc(profileAvatar)}" alt="" loading="lazy">`:esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small>المستوى ${lv}</small></span></button>
 </header>
 <div class="lobby-brand" aria-label="Lunaris"><span>LUNARIS</span></div>
-<div class="lobby-stage" aria-hidden="true"><div class="lobby-stage-character"></div><div class="lobby-character"></div></div>
+<div class="lobby-stage" aria-hidden="true"><div class="lobby-stage-character"></div>${characterMarkup}</div>
 <div class="lobby-feedback">${e}</div>
 <nav class="dock lobby-rail" aria-label="التنقل الرئيسي">
   <button type="button" data-a="vault" aria-label="الخزنة"><i class="rail-icon rail-vault" aria-hidden="true"></i><span>الخزنة</span></button>
