@@ -52,22 +52,9 @@ function bind(ctx){
     case"solo":ctx.err="نمط المباراة المحلي القديم متوقف؛ الدخول الحالي يتم عبر خريطة الغابة.";ctx.render();break;
     case"exit":ctx.roomSession.leave();ctx.G=null;ctx.scr="lobby";ctx.err="";ctx.render();break;
     case"go":ctx.err="بدء المباريات بالنظام القديم متوقف حالياً. خريطة الغابة هي مسار اللعب الحالي.";ctx.render();break;
-    case"sh":ctx.sheet=ctx.sheet===t?"":t;ctx.render();break;case"shx":ctx.sheet="";ctx.render();break;
-    case"flip":el.classList.add("open");ctx.$("#rok").hidden=false;break;
-    case"rok":ctx.reveal=false;ctx.render();ctx.gameLoop.loop();break;
     case"snd":ctx.mute=!ctx.mute;try{localStorage.setItem("lg_mute",ctx.mute?"1":"0")}catch{}ctx.render();break;
     case"help":ctx.help=true;ctx.render();break;case"hclose":ctx.help=false;ctx.render();break;
     case"settings":ctx.settings=true;ctx.render();break;case"settings-close":ctx.settings=false;ctx.render();break;case"settings-help":ctx.settings=false;ctx.help=true;ctx.render();break;case"logout":ctx.authController.logout();break;
-    case"again":if(ctx.remote){ctx.roomSession.leave();ctx.G=null;ctx.scr="lobby";ctx.err="";ctx.render();break}ctx.G=null;ctx.scr="lobby";ctx.render();break;
-    case"pick":ctx.pick=ctx.pick===t?null:t;ctx.render();break;
-    case"confirm":{const k=ctx.pr().prompt.kind,ty={guard:"GUARD",seer:"SEER",hunter:"HUNTER_SHOOT"}[k];if(ctx.pick&&ty)ctx.act({type:ty,actor:ctx.ME,target:ctx.pick});break}
-    case"pass":ctx.act({type:ctx.pr().prompt.kind==="guard"?"GUARD":"SEER",actor:ctx.ME,target:null});break;
-    case"wolf":ctx.act({type:"WOLF_VOTE",actor:ctx.ME,target:t});break;
-    case"wsave":ctx.wsave=!ctx.wsave;ctx.render();break;
-    case"witch":ctx.act({type:"WITCH",actor:ctx.ME,save:ctx.wsave,poison:ctx.pick});break;
-    case"vote":ctx.act({type:"VOTE",actor:ctx.ME,target:ctx.pr().myVote===t?null:t});break;
-    case"abstain":ctx.act({type:"VOTE",actor:ctx.ME,target:null});break;
-    case"tovote":ctx.say=null;if(ctx.remote){window.LunarisRooms.request("skip").catch(e=>{ctx.err="تعذر تقديم التصويت";ctx.render()});break}if(ctx.HOST)ctx.skip.add(ctx.ME);break;
   }
  });
 }
