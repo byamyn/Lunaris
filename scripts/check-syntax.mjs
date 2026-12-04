@@ -34,6 +34,14 @@ const appShell = await readFile("js/app.js", "utf8");
 for (const legacy of ["LunarisEngine", "LunarisBots", "LunarisLocalGameLoop", "LunarisGamePage", "createGame", "gameLoop", "applyAction", "viewFor"]) {
   if (appShell.includes(legacy)) throw new Error(`Retired match dependency remains in app.js: ${legacy}`);
 }
+const dialogs = await readFile("js/pages/dialogs.js", "utf8");
+if (dialogs.includes("renderRoleReveal")) {
+  throw new Error("Retired match role-reveal UI must not remain in the active dialogs module.");
+}
+const stats = await readFile("js/core/stats.js", "utf8");
+if (stats.includes("function record(")) {
+  throw new Error("Match result recording must not remain in the retired app statistics module.");
+}
 const html = await readFile("index.html", "utf8");
 if (html.includes("game-disabled.js") || html.includes("audio.js")) {
   throw new Error("Retired match runtime scripts must not be loaded by the app shell.");
