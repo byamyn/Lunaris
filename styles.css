@@ -3865,3 +3865,97 @@ body[data-scr="prof"] .profile-heading-back {
   text-decoration:none !important;
   text-shadow:0 1px 5px rgba(0,0,0,.9) !important;
 }
+
+
+/* Profile second pass: level progression, anchored history action and clearer labels. */
+body[data-scr="prof"] .profile-level {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin-top:2px;
+}
+body[data-scr="prof"] .profile-level-meta {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#E9D5FF;
+  font-size:.72rem;
+  font-weight:700;
+}
+body[data-scr="prof"] .profile-level-meta span:last-child {
+  color:#C9A7FF;
+  font-size:.66rem;
+  font-weight:600;
+  direction:ltr;
+}
+body[data-scr="prof"] .profile-level-track {
+  width:100%;
+  height:4px;
+  overflow:hidden;
+  border-radius:99px;
+  background:rgba(201,167,255,.16);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+}
+body[data-scr="prof"] .profile-level-track i {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#6A1BB8,#A020F0);
+  box-shadow:0 0 8px rgba(160,32,240,.45);
+}
+body[data-scr="prof"] .profile-card-heading {
+  position:relative !important;
+  display:flex !important;
+  justify-content:center !important;
+  min-height:54px;
+  padding-inline:76px 0 !important;
+  direction:rtl !important;
+}
+body[data-scr="prof"] .profile-card-heading > div {
+  text-align:center !important;
+}
+body[data-scr="prof"] .profile-heading-back {
+  position:absolute !important;
+  right:0 !important;
+  left:auto !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+}
+body[data-scr="prof"] .profile-section-label,
+body[data-scr="prof"] .profile-name-label,
+body[data-scr="prof"] .profile-stat span {
+  color:#D8CBE5 !important;
+  opacity:1 !important;
+}
+body[data-scr="prof"] .profile-screen {
+  display:flex !important;
+  flex-direction:column !important;
+  min-height:calc(100svh - 190px) !important;
+}
+body[data-scr="prof"] .profile-card {
+  display:flex !important;
+  flex:1 0 auto !important;
+  min-height:calc(100svh - 210px) !important;
+}
+body[data-scr="prof"] .profile-card-content {
+  display:flex !important;
+  flex:1 1 auto !important;
+  flex-direction:column !important;
+}
+body[data-scr="prof"] .profile-history {
+  display:flex !important;
+  flex:1 1 auto !important;
+  flex-direction:column !important;
+}
+body[data-scr="prof"] .profile-card-actions {
+  margin-top:auto !important;
+  padding-top:14px !important;
+}
+@media(max-height:680px) {
+  body[data-scr="prof"] .profile-screen,
+  body[data-scr="prof"] .profile-card {
+    min-height:0 !important;
+  }
+  body[data-scr="prof"] .profile-history { flex:0 0 auto !important; }
+  body[data-scr="prof"] .profile-card-actions { padding-top:8px !important; }
+}
