@@ -1,5 +1,5 @@
 (()=>{"use strict";
-let client=null,channel=null,user=null,ready=false,publishableKey="",projectUrl="",onState=()=>{},onStatus=()=>{};
+let client=null,channel=null,roomChannel=null,activeRoomCode="",user=null,ready=false,publishableKey="",projectUrl="",onState=()=>{},onStatus=()=>{},onRoomState=()=>{};
 async function setupClient(){
  if(client)return;
  const cfgRes=await fetch("/api/config",{cache:"no-store"});
@@ -28,6 +28,29 @@ async function init(stateCb,statusCb){
  });
 
  return user;
+}
+async function subscribeRoom(code,stateCb){
+ if(!client||!ready)throw new Error("not_connected");
+ const nextCode=String(code||"").trim().toUpperCase();
+ if(!/^[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(nextCode))throw new Error("invalid_room_code");
+ onRoomState=stateCb||(()=>{});
+ if(roomChannel&&activeRoomCode===nextCode)return;
+ if(roomChannel){try{await client.removeChannel(roomChannel)}catch{}roomChannel=null;activeRoomCode=""}
+ const {data,error}=await client.auth.getSession();
+ if(error||!data.session?.access_token)throw new Error("session_expired");
+ client.realtime.setAuth(data.session.access_token);
+ const next=client.channel("room:"+nextCode,{config:{private:true}});
+ next.on("broadcast",{event:"lunaris-position"},msg=>onRoomState(msg?.payload||{}));
+ await new Promise((resolve,reject)=>{
+  next.subscribe(status=>{
+   if(status==="SUBSCRIBED"){roomChannel=next;activeRoomCode=nextCode;resolve()}
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")reject(new Error("room_realtime_unavailable"));
+  });
+ });
+}
+async function unsubscribeRoom(){
+ if(roomChannel&&client){try{await client.removeChannel(roomChannel)}catch{}}
+ roomChannel=null;activeRoomCode="";
 }
 async function request(event,payload={},attempt=0){
  if(!client||!ready)throw new Error("not_connected");
@@ -113,6 +136,7 @@ async function signOut(){
  const {error}=await client.auth.signOut();
  if(error)throw error;
  user=null;ready=false;
+ await unsubscribeRoom();
  if(channel){try{await client.removeChannel(channel)}catch{}channel=null}
 }
 async function resetPassword(email){
@@ -120,5 +144,5 @@ async function resetPassword(email){
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)throw error;
 }
-window.LunarisRooms={init,request,getCurrentProfile,listAssets,getDefaultAvatarUrl,signUp,signIn,signOut,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
+window.LunarisRooms={init,request,subscribeRoom,unsubscribeRoom,getCurrentProfile,listAssets,getDefaultAvatarUrl,signUp,signIn,signOut,saveProfile,resetPassword,get user(){return user},get ready(){return ready}};
 })();
