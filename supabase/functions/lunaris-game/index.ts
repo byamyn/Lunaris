@@ -283,12 +283,55 @@ Deno.serve(async (req: Request) => {
       if (!presence) return json({ ok: true });
       const row = await readRoom(presence.room_code);
       const payload = row.payload || {};
-      let members = (payload.members || []).filter((m: any) => m.id !== user.id);
-      let hostId = payload.hostId;
-      if (hostId === user.id && members.length) hostId = members[0].id;
-      const status = members.length ? payload.status : "FINISHED";
-      const updated = await saveRoom(row, { ...payload, members, hostId, status }, "player_left");
-      await admin.from("room_presence").delete().eq("user_id", user.id);
+      const members = (payload.members || []).filter((m: any) => m.id !== user.id);
+      const hostId = payload.hostId === user.id ? (members[0]?.id || null) : payload.hostId;
+      let game = payload.game || null;
+
+      if (game && Array.isArray(game.players)) {
+        const departed = game.players.find((player: any) => player.userId === user.id);
+        if (departed && departed.alive !== false) {
+          const now = Date.now();
+          const players = game.players.map((player: any) =>
+            player.userId === user.id ? { ...player, alive: false, disconnected: true } : player
+          );
+          const events = [...(game.events || []), {
+            type: "player_left", userId: user.id, at: now
+          }];
+          game = { ...game, players, events };
+
+          if (game.phase === "hunter" && game.pendingHunterId === user.id) {
+            if (game.resumePhase === "night_complete") {
+              game = {
+                ...game, phase: "day", day: Number(game.day || 1) + 1,
+                turnIndex: 0, votes: {}, nightActions: {},
+                pendingHunterId: null, deadline: now + 75000
+              };
+            } else {
+              game = {
+                ...game, phase: game.resumePhase || "result",
+                pendingHunterId: null, deadline: now + 4000
+              };
+            }
+          }
+
+          const alive = players.filter((player: any) => player.alive !== false);
+          const wolves = alive.filter((player: any) => player.role === "wolf").length;
+          if (wolves === 0 || wolves >= alive.length - wolves) {
+            game = {
+              ...game, phase: "end", status: "finished",
+              deadline: Number.MAX_SAFE_INTEGER,
+              winner: wolves === 0 ? "villagers" : "wolves"
+            };
+          }
+        }
+      }
+
+      const status = members.length
+        ? (game?.phase === "end" ? "FINISHED" : payload.status)
+        : "FINISHED";
+      const updated = await saveRoom(row, { ...payload, members, hostId, status, game }, "player_left");
+      const { error: presenceError } = await admin.from("room_presence").delete().eq("user_id", user.id);
+      if (presenceError) throw presenceError;
       await publish(updated);
       return json({ ok: true });
     }
