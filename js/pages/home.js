@@ -1,9 +1,9 @@
-function renderLobby({sv,esc,profileAvatar,myName,err}) {
+function renderLobby({sv,esc,profileAvatar,profileCover,myName,err}) {
  const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
  const st=sv(),lv=Math.floor((st.p||0)/3)+1,xp=((st.p||0)%3)/3*100;
  return `<section class="hero lob">
 <header class="lobby-top">
-  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${profileAvatar?`<img src="${esc(profileAvatar)}" alt="" loading="lazy">`:esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small>المستوى ${lv}</small><span class="hud-xp" aria-hidden="true"><i style="width:${xp}%"></i></span></span></button>
+  <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي">${profileCover?`<img class="hud-cover" src="${esc(profileCover)}" alt="" aria-hidden="true">`:``}<span class="pav">${profileAvatar?`<img src="${esc(profileAvatar)}" alt="" loading="lazy">`:esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small>المستوى ${lv}</small><span class="hud-xp" aria-hidden="true"><i style="width:${xp}%"></i></span></span></button>
 </header>
 <div class="lobby-brand" aria-label="Lunaris"><span>LUNARIS</span></div>
 <div class="lobby-stage" aria-hidden="true"><div class="lobby-stage-character"></div><div class="lobby-character"></div></div>
