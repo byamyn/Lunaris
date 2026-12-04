@@ -524,12 +524,12 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
         GP.filter(function (p) { return p.id !== 0 && p.alive; }).map(function (p) { return { v: p.id, t: pname(p) }; }),
         function (id) {
           window.parent.postMessage({ type: 'lunaris:vote', targetUserId: GP[id].userId }, location.origin);
-          toast('تم إرسال صوتك إلى الخادم');
+          toast('جارٍ تسجيل تصويتك…');
         },
         [{ t: 'امتناع', cb: function () {
           closePick();
           window.parent.postMessage({ type: 'lunaris:vote', targetUserId: null }, location.origin);
-          toast('تم إرسال الامتناع إلى الخادم');
+          toast('جارٍ تسجيل الامتناع…');
         } }]
       );
     }
@@ -539,7 +539,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
         GP.filter(function (p) { return p.alive && p.id !== 0; }).map(function (p) { return { v: p.id, t: pname(p) }; }),
         function (id) {
           window.parent.postMessage({ type: 'lunaris:hunter-action', targetUserId: GP[id].userId }, location.origin);
-          toast('تم إرسال طلقة الصياد');
+          toast('جارٍ إرسال قرار الصياد…');
         });
     }
     if (phase === 'turn' && (previousPhase !== 'turn' || previousTurnIndex !== onlineTurnIndex) &&
@@ -548,7 +548,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
       var sendNight = function (action, id) {
         window.parent.postMessage({ type: 'lunaris:night-action', action: action,
           targetUserId: id == null ? null : GP[id].userId }, location.origin);
-        toast('تم إرسال قرارك إلى الخادم');
+        toast('جارٍ إرسال قرار الدور…');
       };
       if (role === 'guardian') {
         showPick('الحارس: اختر من تحميه',
