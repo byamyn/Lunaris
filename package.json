@@ -8,7 +8,8 @@
     "build": "npm run typecheck && npm test",
     "prepare:vercel": "npm run prepare:static",
     "prepare:github-pages": "npm run prepare:static && node scripts/prepare-github-pages.mjs",
-    "prepare:static": "node scripts/prepare-static-public.mjs && node scripts/version-assets.mjs"
+    "prepare:static": "node scripts/prepare-static-public.mjs && node scripts/version-assets.mjs && npm run check:assets",
+    "check:assets": "node scripts/check-static-assets.mjs"
   },
   "engines": {
     "node": ">=22 <23"
