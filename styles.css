@@ -4384,3 +4384,25 @@ body[data-scr="vault"] .vault-equip-button{
   visibility:visible!important;
   pointer-events:auto!important;
 }
+
+
+/* Improve equipped-cover visibility: preserve image proportions and reduce dark overlays. */
+body[data-scr="vault"] .vault-preview-cover{
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body[data-scr="vault"] .vault-preview-shade{
+  background:linear-gradient(90deg,rgba(5,3,12,.42),rgba(5,3,12,.18) 55%,rgba(5,3,12,.34))!important;
+}
+body[data-scr="lobby"] .lobby-top .hud>.hud-cover{
+  object-fit:cover!important;
+  object-position:center!important;
+  opacity:.9!important;
+  filter:none!important;
+}
+body[data-scr="lobby"] .lobby-top .hud::after{
+  background:linear-gradient(90deg,rgba(5,3,10,.5),rgba(5,3,10,.2))!important;
+}
