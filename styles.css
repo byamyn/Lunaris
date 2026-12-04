@@ -3577,3 +3577,29 @@ body[data-scr="lobby"] .lobby-stage::after {
   box-shadow:0 1px 3px rgba(0,0,0,.75) !important;
   filter:blur(1px) !important;
 }
+
+
+/* Lobby character correction: retain warm identity with a restrained violet grade. */
+body[data-scr="lobby"] .lobby-character {
+  filter:
+    saturate(.75)
+    brightness(.9)
+    sepia(.12)
+    hue-rotate(235deg)
+    drop-shadow(-2px 0 3px rgba(160,32,240,.4))
+    drop-shadow(0 7px 10px rgba(0,0,0,.72)) !important;
+}
+
+/* Compact black contact shadow, approximately 60% of the character width. */
+body[data-scr="lobby"] .lobby-stage::after {
+  z-index:1 !important;
+  left:50% !important;
+  bottom:0 !important;
+  width:36% !important;
+  height:5% !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:radial-gradient(ellipse,rgba(0,0,0,.6) 0%,rgba(0,0,0,.52) 62%,rgba(0,0,0,.18) 84%,transparent 100%) !important;
+  box-shadow:none !important;
+  filter:blur(1px) !important;
+}
