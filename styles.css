@@ -3155,3 +3155,69 @@ body[data-scr="lobby"] .lobby-top .hud-xp i {
     height: 32px;
   }
 }
+
+
+/* ===== Lobby scene — task 2: character, firelight and background treatment ===== */
+body[data-scr="lobby"] .hero.lob::before,
+body[data-scr="lobby"] .hero.lob::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+body[data-scr="lobby"] .hero.lob::before {
+  background:rgba(44,58,125,.15);
+}
+body[data-scr="lobby"] .hero.lob::after {
+  background:radial-gradient(ellipse at 48% 48%,transparent 42%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.58) 100%);
+}
+body[data-scr="lobby"] .lobby-stage {
+  top:49%;
+}
+body[data-scr="lobby"] .lobby-stage::before {
+  content:none;
+  display:none;
+}
+body[data-scr="lobby"] .lobby-stage::after {
+  bottom:6%;
+  width:64%;
+  height:12%;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.78) 0%,rgba(0,0,0,.52) 48%,rgba(0,0,0,.12) 72%,transparent 100%);
+  box-shadow:0 5px 13px rgba(0,0,0,.42);
+}
+body[data-scr="lobby"] .lobby-stage-character {
+  inset:18% 17% 17%;
+  background:radial-gradient(ellipse,rgba(160,32,240,.055),transparent 68%);
+  filter:blur(14px);
+}
+body[data-scr="lobby"] .lobby-character {
+  top:53%;
+  width:clamp(143px,39.1vw,177px);
+  height:clamp(216px,58.65vw,269px);
+  filter:drop-shadow(9px 0 12px rgba(255,126,54,.28)) drop-shadow(0 10px 15px rgba(0,0,0,.66));
+  animation:lobby-character-breathe 3s ease-in-out infinite;
+}
+@keyframes lobby-character-breathe {
+  0%,100% { transform:translate(-50%,-50%) scale(1); }
+  50% { transform:translate(-50%,-50%) scale(1.012,1.018); }
+}
+@media(max-width:390px) {
+  body[data-scr="lobby"] .lobby-stage { top:50%; }
+  body[data-scr="lobby"] .lobby-character {
+    top:53%;
+    width:clamp(136px,39.1vw,159px);
+    height:clamp(206px,58.65vw,241px);
+  }
+}
+@media(max-height:650px) {
+  body[data-scr="lobby"] .lobby-character {
+    width:clamp(129px,35vw,154px);
+    height:clamp(196px,52.8vw,234px);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-scr="lobby"] .lobby-character { animation:none; }
+}
