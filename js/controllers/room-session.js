@@ -2,7 +2,7 @@
 "use strict";
 function create(d){
  const rooms=window.LunarisRooms;
- let fullCode="",gameStarted=false;
+ let fullCode="",gameStarted=false,reconnectTimer=null,reconnectDelay=1000,reconnecting=false;
  function equippedCharacter(){try{return localStorage.getItem("lg_vault_equipped_character")||"lunaris-original-character"}catch{return"lunaris-original-character"}}
  function watchRoom(room){
   if(!room?.fullCode)return;
@@ -30,9 +30,33 @@ function create(d){
   d.setConfig({...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0});
   d.setScreen("wait");d.render();
  }
+ function queueReconnect(){
+  if(reconnectTimer||reconnecting||!d.getRemote())return;
+  reconnectTimer=setTimeout(async()=>{
+   reconnectTimer=null;reconnecting=true;
+   try{
+    await rooms.init(data=>applyRemoteState(data),connected=>{d.setNet(!connected);if(d.getScreen()!=="forest")d.render()});
+    d.setMe(rooms.user.id);
+    const fresh=await rooms.request("state",{code:d.getCode()});
+    applyRemoteState(fresh);
+    reconnectDelay=1000;
+   }catch(error){
+    console.warn("Lunaris reconnect attempt failed",error);
+    reconnectDelay=Math.min(15000,reconnectDelay*2);
+   }finally{
+    reconnecting=false;
+    if(d.getRemote()&&!rooms.ready)queueReconnect();
+   }
+  },reconnectDelay);
+ }
  async function ensureRemote(){
   if(d.getRemote()&&rooms?.ready)return;
-  await rooms.init(data=>applyRemoteState(data),connected=>{d.setNet(!connected);if(d.getScreen()!=="forest")d.render()});
+  await rooms.init(data=>applyRemoteState(data),connected=>{
+   d.setNet(!connected);
+   if(d.getScreen()!=="forest")d.render();
+   if(connected){reconnectDelay=1000;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}}
+   else if(d.getRemote())queueReconnect();
+  });
   d.setMe(rooms.user.id);
   if(!d.getRemote()){
    try{
@@ -84,6 +108,8 @@ function create(d){
   return result;
  }
  function leave(){
+  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
+  reconnecting=false;reconnectDelay=1000;
   if(d.getRemote()){
    void rooms.request("leave").catch(()=>{});
    void rooms.unsubscribeRoom();
