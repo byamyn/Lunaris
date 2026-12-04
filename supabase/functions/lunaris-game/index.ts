@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
       return {
         room: publicRoom(row),
         game: {
-          phase: game.phase, day: game.day, deadline: game.deadline, lastResult: game.lastResult || null, turnIndex: Number(game.turnIndex || 0), turnRole: ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)] || null, winner: game.winner || null,
+          phase: game.phase, day: game.day, deadline: game.deadline, lastResult: game.lastResult || null, turnIndex: Number(game.turnIndex || 0), turnRole: game.phase === "hunter" ? "hunter" : (["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)] || null), winner: game.winner || null,
           players, status: game.status || "active",
           chat: Array.isArray(game.chat) ? game.chat.slice(-80) : [],
           voteBreakdown: game.phase === "result" || game.phase === "end"
@@ -360,7 +360,6 @@ Deno.serve(async (req: Request) => {
       const turnRole = ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)];
       if (!turnRole || actor.role !== turnRole) return fail("not_your_night_turn", 403);
       const actions = { ...(game.nightActions || {}) };
-      if (actions[turnRole] !== undefined) return fail("night_action_already_set", 409);
       const action = String(input.action || "");
       const targetId = input.targetUserId == null ? null : String(input.targetUserId);
       const target = targetId ? (game.players || []).find((p: any) => p.userId === targetId && p.alive !== false) : null;
@@ -370,7 +369,10 @@ Deno.serve(async (req: Request) => {
         actions.guardianTarget = targetId;
       } else if (turnRole === "wolf") {
         if (action !== "kill" || !target || target.role === "wolf") return fail("invalid_wolf_action");
-        actions.wolfTarget = targetId;
+        const wolfVotes = { ...(actions.wolfVotes || {}) };
+        if (Object.prototype.hasOwnProperty.call(wolfVotes, user.id)) return fail("night_action_already_set", 409);
+        wolfVotes[user.id] = targetId;
+        actions.wolfVotes = wolfVotes;
       } else if (turnRole === "witch") {
         if (action === "heal") {
           if (!actions.wolfTarget || actions.witchHealed || game.witchHealUsed) return fail("heal_unavailable");
@@ -383,7 +385,7 @@ Deno.serve(async (req: Request) => {
         } else if (action !== "skip") return fail("invalid_witch_action");
       } else if (turnRole === "seer") {
         if (action !== "inspect" || !target || targetId === user.id) return fail("invalid_seer_action");
-        actions[turnRole] = { action, targetId, by: user.id };
+        if (turnRole !== "wolf") actions[turnRole] = { action, targetId, by: user.id };
         const seerResults = { ...(game.seerResults || {}) };
         seerResults[user.id] = { targetUserId: targetId, result: target.role === "wolf" ? "wolf" : "safe", day: game.day };
         const updatedGame = { ...game, nightActions: actions, seerResults, deadline: Date.now() + 2000 };
@@ -393,7 +395,7 @@ Deno.serve(async (req: Request) => {
       }
       actions[turnRole] = { action, targetId, by: user.id };
       const updatedGame = {
-        ...game, nightActions: actions, deadline: Date.now() + 2000,
+        ...game, nightActions: actions,
         ...(turnRole === "guardian" ? { lastGuardianTarget: targetId } : {}),
         ...(turnRole === "witch" && action === "heal" ? { witchHealUsed: true } : {}),
         ...(turnRole === "witch" && action === "poison" ? { witchPoisonUsed: true } : {})
@@ -472,6 +474,16 @@ Deno.serve(async (req: Request) => {
         if (nextIndex < 4) {
           nextGame.turnIndex = nextIndex;
           nextGame.deadline = duration(15);
+          if (nextIndex === 2) {
+            const wolfVotes = game.nightActions?.wolfVotes || {};
+            const counts: Record<string, number> = {};
+            Object.values(wolfVotes).forEach((target: any) => { if (target) counts[String(target)] = (counts[String(target)] || 0) + 1; });
+            const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            nextGame.nightActions = {
+              ...(game.nightActions || {}),
+              wolfTarget: ranked.length && (ranked.length === 1 || ranked[0][1] > ranked[1][1]) ? ranked[0][0] : null
+            };
+          }
         } else {
           const actions = game.nightActions || {};
           const killed = new Set<string>();
