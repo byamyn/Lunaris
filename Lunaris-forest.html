@@ -570,13 +570,18 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     }
     if (state.game.lastResult) {
       var result = state.game.lastResult;
-      var resultKey = result.type + ':' + result.day + ':' + (result.eliminatedId || (result.killed || []).join(',') || 'none');
+      var resultKey = result.type + ':' + result.day + ':' + (result.eliminatedId || (result.killed || []).join(',') || 'none') + ':' + (result.hunterTargetId || '');
       if (resultKey !== onlineLastResultKey) {
         onlineLastResultKey = resultKey;
         if (result.type === 'vote') {
           var votedOut = GP.find(function (p) { return p.userId === result.eliminatedId; });
           var voteText = votedOut ? 'تم نفي ' + pname(votedOut) : 'تعادل الأصوات، لا نفي اليوم';
           if (result.revealedRole && votedOut) voteText += ' · دوره: ' + (RN[result.revealedRole] || result.revealedRole);
+          if (result.hunterTargetId) {
+            var shotTarget = GP.find(function (p) { return p.userId === result.hunterTargetId; });
+            voteText += ' · أطلق الصياد النار على ' + (shotTarget ? pname(shotTarget) : 'لاعب');
+            if (result.hunterTargetRole) voteText += ' (' + (RN[result.hunterTargetRole] || result.hunterTargetRole) + ')';
+          }
           if (Array.isArray(state.game.voteBreakdown) && state.game.voteBreakdown.length) {
             var breakdownText = state.game.voteBreakdown.map(function (vote) {
               return (vote.voterName || 'لاعب') + ' ← ' + (vote.targetName || 'امتناع');
@@ -596,7 +601,12 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
               return (revealedPlayer ? pname(revealedPlayer) : 'لاعب') + ': ' + (RN[entry.role] || entry.role);
             }).join('، ');
           }
-          announce(nightText, 6000);
+          if (result.hunterTargetId) {
+            var nightShotTarget = GP.find(function (p) { return p.userId === result.hunterTargetId; });
+            nightText += ' · أطلق الصياد النار على ' + (nightShotTarget ? pname(nightShotTarget) : 'لاعب');
+            if (result.hunterTargetRole) nightText += ' (' + (RN[result.hunterTargetRole] || result.hunterTargetRole) + ')';
+          }
+          announce(nightText, 7000);
         }
       }
     }
