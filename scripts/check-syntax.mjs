@@ -59,6 +59,9 @@ if (rooms.includes("signInAnonymously")) {
   throw new Error("Multiplayer must use registered accounts, not anonymous sign-in.");
 }
 const forest = await readFile("Lunaris-forest.html", "utf8");
+if (!forest.includes("nav = onlineMode ? null : Forest.buildNav(map)") || !forest.includes("sight = onlineMode ? function (x, y)")) {
+  throw new Error("Online forest startup must skip expensive offline bot navigation and full-map sight precomputation.");
+}
 if (!forest.includes("lunaris:forest-ready") || !forest.includes("applyOnlineState(state)")) {
   throw new Error("Forest engine must receive server-authoritative match state through its parent bridge.");
 }
