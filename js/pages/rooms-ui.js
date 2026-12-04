@@ -50,7 +50,7 @@ function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc}) {
    </div>
   </section>
   <footer class="wait-footer">
-   ${HOST?`<button class="btn wait-start" type="button" disabled>نظام المباراة القديم متوقف</button>`:'<p class="wait-host-note">الغرفة متاحة، وبدء المباراة غير مفعّل حالياً.</p>'}
+   ${HOST?`<button class="btn wait-start" type="button" data-a="forest-start" ${n<6?"disabled":""}>${n<6?"بانتظار 6 لاعبين":"ابدأ المباراة"}</button>`:'<p class="wait-host-note">بانتظار بدء المضيف للمباراة.</p>'}
    <button class="link wait-exit" type="button" data-a="exit">مغادرة الغرفة</button>
   </footer>
  </section>`;
