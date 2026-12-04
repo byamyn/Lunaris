@@ -555,7 +555,7 @@ Deno.serve(async (req: Request) => {
           nextGame.lastResult = {
             type: "night", killed: [...killed], day: game.day, at: now,
             ...(payload.settings?.revealRoles
-              ? { revealedRoles: nextGame.players.filter((p: any) => killed.has(p.userId)).map((p: any) => ({ userId: p.userId, role: p.role }))
+              ? { revealedRoles: nextGame.players.filter((p: any) => killed.has(p.userId)).map((p: any) => ({ userId: p.userId, role: p.role })) }
               : {})
           };
           const aliveAfterNight = nextGame.players.filter((p: any) => p.alive !== false);
