@@ -3551,3 +3551,29 @@ body[data-scr="lobby"] .hero.lob::after {
   background:none !important;
   filter:none !important;
 }
+
+
+/* Lobby character integration: cool violet grade and lantern-side rim light. */
+body[data-scr="lobby"] .lobby-character {
+  filter:
+    saturate(.78)
+    sepia(.08)
+    hue-rotate(238deg)
+    drop-shadow(-3px 0 2px rgba(160,32,240,.68))
+    drop-shadow(-6px 1px 7px rgba(132,70,220,.3))
+    drop-shadow(0 7px 10px rgba(0,0,0,.72)) !important;
+}
+
+/* Tight contact shadow directly beneath the character's feet. */
+body[data-scr="lobby"] .lobby-stage::after {
+  z-index:1 !important;
+  left:50% !important;
+  bottom:0 !important;
+  width:30% !important;
+  height:5% !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:radial-gradient(ellipse,rgba(0,0,0,.98) 0%,rgba(0,0,0,.88) 58%,rgba(0,0,0,.35) 82%,transparent 100%) !important;
+  box-shadow:0 1px 3px rgba(0,0,0,.75) !important;
+  filter:blur(1px) !important;
+}
