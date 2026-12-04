@@ -7,7 +7,7 @@ function renderCreate({e,cfg}) {
     <div class="create-group-title"><span>01</span><h2>إعدادات اللاعبين</h2></div>
     <div class="create-fields">
      <div class="create-field"><label for="cn">عدد اللاعبين</label><select id="cn">${o([6,7,8,9,10,11,12,13,14,15,16,17,18],cfg.n)}</select><small>من ٦ إلى ١٨ لاعباً</small></div>
-     <div class="create-field"><label>نوع اللاعبين</label><div class="create-static">لاعبون حقيقيون فقط</div><small>تعبئة البوتات ستعود بعد ربط منطقها بالخادم</small></div>
+     <div class="create-field create-bot-option"><label for="cf">ملء المقاعد</label><label class="create-toggle"><input id="cf" type="checkbox"${cfg.fill?" checked":""}><span>إكمال المقاعد المتبقية بالبوتات</span></label><small>تُضاف البوتات تلقائياً عند بدء المباراة إذا لم يكتمل عدد اللاعبين الحقيقيين</small></div>
     </div>
    </section>
    <section class="create-group">
@@ -36,9 +36,9 @@ function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc,gameStarted=false}) {
   ${e}
   ${remote?`<section class="wait-code-panel"><div><small>رمز الدعوة</small><b class="wait-room-code" dir="ltr">${esc(code.toUpperCase())}</b></div><div class="wait-code-actions"><button class="btn" type="button" data-a="copy">نسخ</button><button class="btn" type="button" data-a="share">مشاركة</button></div></section>`:""}
   <section class="card wait-roster-card">
-   <div class="wait-roster-heading"><div><span class="wait-section-index">01</span><h2>اللاعبون</h2></div><span class="wait-count">${n} / ${cfg.n}</span></div>
+   <div class="wait-roster-heading"><div><span class="wait-section-index">01</span><h2>اللاعبون</h2></div><span class="wait-count">${n} / ${cfg.n}${cfg.fill&&n<cfg.n?` <small class="wait-bot-count">+ ${cfg.n-n} بوت عند البدء</small>`:""}</span></div>
    <ul class="wait-player-list">${players||'<li class="wait-empty">بانتظار انضمام اللاعبين…</li>'}</ul>
-   ${cfg.fill?`<p class="wait-fill-note">تتطلب هذه النسخة ستة لاعبين حقيقيين على الأقل لبدء المباراة</p>`:""}
+   ${cfg.fill?`<p class="wait-fill-note">عند بدء المباراة ستُملأ المقاعد الشاغرة ببوتات تلقائياً حتى ${cfg.n} لاعباً</p>`:""}
   </section>
   <section class="wait-rules-panel">
    <div class="wait-section-heading"><span class="wait-section-index">02</span><h2>قواعد الجلسة</h2></div>
@@ -50,7 +50,7 @@ function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc,gameStarted=false}) {
    </div>
   </section>
   <footer class="wait-footer">
-   ${gameStarted?`<button class="btn wait-start" type="button" data-a="forest-start">دخول المباراة</button>`:HOST?`<button class="btn wait-start" type="button" data-a="forest-start" ${n<6?"disabled":""}>${n<6?"بانتظار 6 لاعبين":"ابدأ المباراة"}</button>`:'<p class="wait-host-note">بانتظار بدء المضيف للمباراة.</p>'}
+   ${gameStarted?`<button class="btn wait-start" type="button" data-a="forest-start">دخول المباراة</button>`:HOST?`<button class="btn wait-start" type="button" data-a="forest-start" ${(cfg.fill?n<1:n<6)?"disabled":""}>${(cfg.fill?n<1:n<6)?(cfg.fill?"بانتظار المضيف":"بانتظار 6 لاعبين"):"ابدأ المباراة"}</button>`:'<p class="wait-host-note">بانتظار بدء المضيف للمباراة.</p>'}
    <button class="link wait-exit" type="button" data-a="exit">مغادرة الغرفة</button>
   </footer>
  </section>`;
