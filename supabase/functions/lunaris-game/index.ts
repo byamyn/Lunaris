@@ -262,7 +262,7 @@ Deno.serve(async (req: Request) => {
       const { data: presence, error } = await admin.from("room_presence")
         .select("room_code,expires_at").eq("user_id", user.id).maybeSingle();
       if (error) throw error;
-      if (!presence || new Date(presence.expires_at).getTime() < Date.now()) throw new Error("room_not_found");
+      if (!presence) throw new Error("room_not_found");
       const row = await readRoom(presence.room_code);
       if (!(row.payload?.members || []).some((m: any) => m.id === user.id)) throw new Error("room_not_found");
       await setPresence(row.code);
