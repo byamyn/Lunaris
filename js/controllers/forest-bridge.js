@@ -28,15 +28,18 @@ function bind({rooms,getCode,getRemote,setError,render}){
   const data=event.data||{};
   if(data.type==="lunaris:forest-ready"){
    readyFrame=event.source;
-   if(pending){deliver(pending);return}
    if(busy)return;
    busy=true;
+   pending=null;
    try{
     const state=await rooms.request("state",{code:getCode()});
+    if(!state?.game||!state?.self?.role){
+     current.contentWindow.postMessage({type:"lunaris:load-error",message:"لم تصل بيانات المباراة الصحيحة من الخادم. ارجع إلى غرفة الانتظار ثم أعد الدخول."},location.origin);
+     return;
+    }
     deliver(state);
    }catch(error){
-    setError("تعذّر تحميل حالة المباراة: "+error.message);
-    render();
+    current.contentWindow.postMessage({type:"lunaris:load-error",message:"تعذّر تحميل المباراة: "+error.message},location.origin);
    }finally{busy=false}
    return;
   }
