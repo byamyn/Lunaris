@@ -4145,3 +4145,21 @@ body[data-scr="prof"] .profile-level-track i {
   background:linear-gradient(90deg,#6A1BB8,#A020F0) !important;
   box-shadow:0 0 7px rgba(160,32,240,.65) !important;
 }
+
+
+/* Android WebView: keep the profile name field a native, touch-editable text control. */
+body[data-scr="prof"] #pn {
+  touch-action:auto !important;
+  -webkit-appearance:none !important;
+  appearance:none !important;
+  cursor:text !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  pointer-events:auto !important;
+  -webkit-user-select:text !important;
+  user-select:text !important;
+}
+body[data-scr="prof"] .profile-name-edit,
+body[data-scr="prof"] .profile-name-edit input {
+  pointer-events:auto !important;
+}
