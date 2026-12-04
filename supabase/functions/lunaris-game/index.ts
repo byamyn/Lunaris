@@ -342,24 +342,24 @@ Deno.serve(async (req: Request) => {
       const target = targetId ? (game.players || []).find((p: any) => p.userId === targetId && p.alive !== false) : null;
       if (targetId && !target) return fail("invalid_action_target");
       if (turnRole === "guardian") {
-        if (action !== "protect" || !target || targetId === user.id || targetId === actions.lastGuardianTarget) return fail("invalid_guardian_action");
+        if (action !== "protect" || !target || targetId === user.id || targetId === game.lastGuardianTarget) return fail("invalid_guardian_action");
         actions.guardianTarget = targetId;
-        actions.lastGuardianTarget = targetId;
       } else if (turnRole === "wolf") {
         if (action !== "kill" || !target || target.role === "wolf") return fail("invalid_wolf_action");
         actions.wolfTarget = targetId;
       } else if (turnRole === "witch") {
         if (action === "heal") {
-          if (!actions.wolfTarget || actions.witchHealed || actions.witchHealUsed) return fail("heal_unavailable");
+          if (!actions.wolfTarget || actions.witchHealed || game.witchHealUsed) return fail("heal_unavailable");
           actions.witchHealed = true;
           actions.witchHealUsed = true;
         } else if (action === "poison") {
-          if (!target || actions.witchPoisonUsed) return fail("poison_unavailable");
+          if (!target || game.witchPoisonUsed) return fail("poison_unavailable");
           actions.witchPoisonTarget = targetId;
           actions.witchPoisonUsed = true;
         } else if (action !== "skip") return fail("invalid_witch_action");
       } else if (turnRole === "seer") {
         if (action !== "inspect" || !target || targetId === user.id) return fail("invalid_seer_action");
+        actions[turnRole] = { action, targetId, by: user.id };
         const seerResults = { ...(game.seerResults || {}) };
         seerResults[user.id] = { targetUserId: targetId, result: target.role === "wolf" ? "wolf" : "safe", day: game.day };
         const updatedGame = { ...game, nightActions: actions, seerResults, deadline: Date.now() + 2000 };
@@ -367,7 +367,13 @@ Deno.serve(async (req: Request) => {
         await publish(updated);
         return json({ ok: true, ...(await gameView(updated, user.id)) });
       }
-      const updatedGame = { ...game, nightActions: actions, deadline: Date.now() + 2000 };
+      actions[turnRole] = { action, targetId, by: user.id };
+      const updatedGame = {
+        ...game, nightActions: actions, deadline: Date.now() + 2000,
+        ...(turnRole === "guardian" ? { lastGuardianTarget: targetId } : {}),
+        ...(turnRole === "witch" && action === "heal" ? { witchHealUsed: true } : {}),
+        ...(turnRole === "witch" && action === "poison" ? { witchPoisonUsed: true } : {})
+      };
       const updated = await saveRoom(row, { ...payload, game: updatedGame }, "night_action");
       await publish(updated);
       return json({ ok: true, ...(await gameView(updated, user.id)) });
