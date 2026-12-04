@@ -4246,18 +4246,24 @@ body[data-scr="vault"] .vault-state.vault-error{color:#ff9292}
 }
 @media(prefers-reduced-motion:reduce){body[data-scr="vault"] .vault-loading-mark{animation:none}}
 
-/* Lobby profile card: show the equipped cover clearly behind readable player details. */
+/* Lobby profile card: compact square card with rounded corners and a clear equipped cover. */
 body[data-scr="lobby"] .lobby-top .hud{
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
-  width:auto!important;
-  max-width:min(250px,calc(100vw - 16px))!important;
-  min-height:76px!important;
-  padding:10px 14px!important;
-  gap:11px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  width:116px!important;
+  min-width:116px!important;
+  max-width:116px!important;
+  height:116px!important;
+  min-height:116px!important;
+  padding:8px!important;
   border:1px solid rgba(201,167,255,.62)!important;
-  border-radius:0 0 0 14px!important;
+  border-radius:18px!important;
   background:rgba(5,4,10,.12)!important;
   box-shadow:0 7px 22px rgba(0,0,0,.36),inset 0 0 0 1px rgba(255,255,255,.06)!important;
 }
@@ -4279,7 +4285,7 @@ body[data-scr="lobby"] .lobby-top .hud::after{
   position:absolute;
   inset:0;
   z-index:1;
-  background:linear-gradient(90deg,rgba(5,3,12,.42),rgba(5,3,12,.18) 52%,rgba(5,3,12,.34));
+  background:linear-gradient(180deg,rgba(5,3,12,.24),rgba(5,3,12,.58));
   pointer-events:none;
 }
 body[data-scr="lobby"] .lobby-top .hud>.pav,
@@ -4289,27 +4295,47 @@ body[data-scr="lobby"] .lobby-top .hud>.hn{
   filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));
 }
 body[data-scr="lobby"] .lobby-top .hud>.pav{
-  flex:0 0 44px!important;
-  width:44px!important;
-  height:44px!important;
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:42px!important;
 }
-body[data-scr="lobby"] .lobby-top .hud>.hn{max-width:156px!important}
-body[data-scr="lobby"] .lobby-top .hud>.hn b,
-body[data-scr="lobby"] .lobby-top .hud>.hn small{ text-shadow:0 1px 4px rgba(0,0,0,.95) }
+body[data-scr="lobby"] .lobby-top .hud>.hn{
+  flex:none!important;
+  width:100%!important;
+  max-width:100%!important;
+  text-align:center!important;
+  line-height:1.15!important;
+}
+body[data-scr="lobby"] .lobby-top .hud>.hn b{
+  max-width:100%!important;
+  font-size:.78rem!important;
+}
+body[data-scr="lobby"] .lobby-top .hud>.hn small{
+  display:block!important;
+  font-size:.68rem!important;
+}
+body[data-scr="lobby"] .lobby-top .hud>.hn .hud-xp{
+  display:block!important;
+  width:68px!important;
+  max-width:100%!important;
+  height:3px!important;
+  margin:3px auto 0!important;
+}
 @media(max-width:360px){
   body[data-scr="lobby"] .lobby-top .hud{
-    max-width:min(220px,calc(100vw - 12px))!important;
-    min-height:70px!important;
-    padding:8px 10px!important;
-    gap:8px!important;
+    width:108px!important;
+    min-width:108px!important;
+    max-width:108px!important;
+    height:108px!important;
+    min-height:108px!important;
+    padding:7px!important;
   }
   body[data-scr="lobby"] .lobby-top .hud>.pav{
-    flex-basis:40px!important;
-    width:40px!important;
-    height:40px!important;
+    flex-basis:38px!important;
+    width:38px!important;
+    height:38px!important;
   }
 }
-
 /* Vault character collection uses the game's existing animated sprite. */
 body[data-scr="vault"] .vault-assets-characters{grid-template-columns:minmax(0,1fr);justify-items:center}
 body[data-scr="vault"] .vault-character-item{width:min(100%,230px)}
