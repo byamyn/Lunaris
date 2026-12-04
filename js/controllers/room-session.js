@@ -2,10 +2,21 @@
 "use strict";
 function create(d){
  const rooms=window.LunarisRooms;
+ let fullCode="";
+ function watchRoom(room){
+  if(!room?.fullCode)return;
+  fullCode=room.fullCode;
+  rooms.subscribeRoom(fullCode,position=>d.onRoomPosition(position)).catch(error=>{
+   console.warn("Lunaris room position channel unavailable",error);
+   d.setNet(true);
+  });
+ }
  function applyRemoteState(data){
   if(!d.getRemote())return;
+  if(data?.type==="position"){d.onRoomPosition(data);return}
+  if(data?.room)watchRoom(data.room);
   if(data?.game){
-   if(d.getScreen()!=="forest"){d.setScreen("forest");d.render();}
+   if(d.getScreen()!=="forest"){d.setScreen("forest");d.render()}
    d.onGameState(data);return;
   }
   if(d.getScreen()==="forest")return;
@@ -25,7 +36,8 @@ function create(d){
    try{
     const resumed=await rooms.request("resume");
     d.setCode(resumed.code||resumed.room?.code||d.getCode());
-    if(resumed.game){d.setScreen("forest");d.onGameState(resumed)}
+    if(resumed.room)watchRoom(resumed.room);
+    if(resumed.game){d.setScreen("forest");d.onGameState(resumed);d.render()}
     else if(resumed.room){d.setScreen("wait");d.setRoster((resumed.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})))}
    }catch{d.setRemote(false)}
   }
@@ -38,23 +50,28 @@ function create(d){
    const cfg=d.getConfig(),event=host?"create":"join";
    const payload=host?{code,name:d.getName(),discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code,name:d.getName()};
    const result=await rooms.request(event,payload);d.setCode(result.code||code);
-   if(result.room){d.setRoster((result.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));d.setHost(result.room.hostId===d.getMe());}
+   if(result.room){watchRoom(result.room);d.setRoster((result.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));d.setHost(result.room.hostId===d.getMe());}
    d.render();
   }catch(error){
    console.error("Lunaris room connection failed",error);d.setRemote(false);
-   d.setError(error.message==="room_not_found"?"لم يتم العثور على الغرفة بهذا الرمز":error.message==="account_required"?"سجّل الدخول بحسابك أولاً":error.message==="room_code_taken"?"رمز الغرفة مستخدم، أنشئ غرفة جديدة":"تعذّر الاتصال بالغرفة: "+error.message);
+   d.setError(error.message==="room_not_found"?"لم يتم العثور على الغرفة بهذا الرمز":error.message==="account_required"?"سجّل الدخول بحسابك أولاً":error.message==="room_code_taken"?"رمز الغرفة مستخدم، أنشئ غرفة جديدة":error.message==="room_full"?"الغرفة ممتلئة":error.message==="room_not_open"?"هذه الغرفة لم تعد تستقبل لاعبين":"تعذّر الاتصال بالغرفة: "+error.message);
    d.setScreen("play");d.render();
   }
  }
  async function startGame(){
   await ensureRemote();
   const result=await rooms.request("start");
+  if(result.room)watchRoom(result.room);
   if(d.getScreen()!=="forest"){d.setScreen("forest");d.onGameState(result);d.render()}
   else d.onGameState(result);
   return result;
  }
  function leave(){
-  if(d.getRemote()){void rooms.request("leave").catch(()=>{});d.setRoster([]);d.setRemote(false);d.setHost(true);return}
+  if(d.getRemote()){
+   void rooms.request("leave").catch(()=>{});
+   void rooms.unsubscribeRoom();
+   fullCode="";d.setRoster([]);d.setRemote(false);d.setHost(true);return;
+  }
   d.setHost(true);
  }
  return Object.freeze({ensureRemote,connect,leave,startGame,applyRemoteState});
