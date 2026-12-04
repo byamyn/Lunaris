@@ -4668,3 +4668,8 @@ body[data-scr="forest"] #app{position:fixed!important;inset:0!important;width:10
 .create-bot-option small{display:block;color:#a99f8b;font-size:11px;line-height:1.6}
 .wait-bot-count{display:block;color:#d8b45c;font-size:10px;font-weight:500}
 .wait-fill-note{margin:10px 0 0;padding:9px 11px;border-right:2px solid #b8851f;background:rgba(184,133,31,.08);color:#d9c48f;font-size:12px;line-height:1.6}
+
+/* Shared equipped character previews in the multiplayer waiting room */
+body[data-scr="wait"] .wait-player-avatar{overflow:hidden;position:relative;width:46px;height:50px;padding:0;border-radius:9px;background:rgba(12,9,18,.82)}
+body[data-scr="wait"] .wait-player-avatar .wait-character{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+body[data-scr="wait"] .wait-player-avatar .wait-character-frame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent}
