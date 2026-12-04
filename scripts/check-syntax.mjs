@@ -47,8 +47,8 @@ if (html.includes("game-disabled.js") || html.includes("audio.js")) {
   throw new Error("Retired match runtime scripts must not be loaded by the app shell.");
 }
 const roomUi = await readFile("js/pages/rooms-ui.js", "utf8");
-if (!roomUi.includes('data-a="forest-start"') || !roomUi.includes("n<6")) {
-  throw new Error("Room UI must route host start through the new forest game and require six real players.");
+if (!roomUi.includes('data-a="forest-start"') || !roomUi.includes('(cfg.fill?n<1:n<6)') || !roomUi.includes('id="cf"')) {
+  throw new Error("Room UI must route host start through the new forest game and allow bot-filled rooms.");
 }
 const roomSession = await readFile("js/controllers/room-session.js", "utf8");
 if (!roomSession.includes('rooms.request("start")') || !roomSession.includes('d.setScreen("forest")')) {
