@@ -44,7 +44,7 @@ function create(d){
      if(room){
       watchRoom(room);
       d.setHost(room.hostId===d.getMe());
-      d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));
+      d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat,characterKey:m.characterKey||"lunaris-original-character"})));
       const cfg=d.getConfig();
       d.setConfig({...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0});
      }
@@ -66,7 +66,7 @@ function create(d){
    const cfg=d.getConfig(),event=host?"create":"join";
    const payload=host?{code,name:d.getName(),characterKey:equippedCharacter(),discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code,name:d.getName(),characterKey:equippedCharacter()};
    const result=await rooms.request(event,payload);d.setCode(result.code||code);
-   if(result.room){watchRoom(result.room);d.setRoster((result.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));d.setHost(result.room.hostId===d.getMe());}
+   if(result.room){watchRoom(result.room);d.setRoster((result.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat,characterKey:m.characterKey||"lunaris-original-character"})));d.setHost(result.room.hostId===d.getMe());}
    d.render();
   }catch(error){
    console.error("Lunaris room connection failed",error);d.setRemote(false);
