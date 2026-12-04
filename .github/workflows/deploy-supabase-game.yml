@@ -1,0 +1,39 @@
+name: Deploy Lunaris game function
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/lunaris-game/**"
+      - ".github/workflows/deploy-supabase-game.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: bbmrlnlymxznqyyudvld
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@3c2f5e2ae34c34e428e8e206e2c4d21fa2d20fbf
+        with:
+          version: latest
+
+      - name: Deploy Edge Function
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: supabase functions deploy lunaris-game --project-ref "$SUPABASE_PROJECT_ID"
+
+      - name: Explain missing deployment credential
+        if: env.SUPABASE_ACCESS_TOKEN == ''
+        run: |
+          echo "::warning::Supabase function was not deployed. Add the SUPABASE_ACCESS_TOKEN repository secret, then run this workflow manually."
