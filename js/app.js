@@ -39,7 +39,7 @@ const vaultController=window.LunarisVaultController.create({
  setLoading:value=>{vaultLoading=value},setError:value=>{vaultError=value},
  setAssets:value=>{vaultAssets=value},render
 });
-const stats=window.LunarisStats.create(()=> "");
+const stats=window.LunarisStats.create();
 function home(){
  if((scr==="prof"||scr==="lobby")&&!profileCover&&!profileCoverLoading){
   profileCoverLoading=true;
