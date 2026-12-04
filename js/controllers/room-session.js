@@ -9,13 +9,15 @@ function create(d){
   d.setCode(room.code);d.setHost(room.hostId===d.getMe());d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name})));
   const cfg=d.getConfig();
   d.setConfig({...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0});
-  const next=data.view||null;
-  if(next&&!d.getGame()){d.resetGame();d.setReveal(true)}
-  if(next){d.setGame(next);d.setScreen("game")}else{d.setGame(null);d.setScreen("wait")}
-  d.setSkip(new Set(data.skipVotes||[]));
-  d.setChat((data.chat||[]).map(m=>({n:m.name,t:m.text})));
-  d.setWolfChat((data.wolfChat||[]).map(m=>({n:m.name,t:m.text})));
-  d.setDeadChat((data.deadChat||[]).map(m=>({n:m.name,t:m.text})));
+  // The legacy match engine is retired. Room updates may refresh the
+  // roster and settings, but must never activate its old game view.
+  d.setGame(null);
+  d.setReveal(false);
+  d.setScreen("wait");
+  d.setSkip(new Set());
+  d.setChat([]);
+  d.setWolfChat([]);
+  d.setDeadChat([]);
   d.render();
  }
  async function ensureRemote(){
