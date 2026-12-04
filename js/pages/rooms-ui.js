@@ -28,7 +28,7 @@ function renderCreate({e,cfg}) {
   </div>
  </section>`;
 }
-function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc}) {
+function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc,gameStarted=false}) {
  const n=ROST.length,tot=cfg.fill?Math.max(cfg.n,n):n,okk=tot>=6&&tot<=18;
  const players=ROST.map((r,i)=>`<li class="wait-player"><span class="wait-player-avatar">${esc((r.name||"؟").trim().slice(0,1))}</span><span class="wait-player-name"><b>${esc(r.name)}</b><small>${i===0?"منشئ الغرفة":r.id===ME?"أنت":"لاعب"}</small></span><span class="wait-player-state ${i===0?"is-host":""}">${i===0?"المضيف":r.id===ME?"أنت · جاهز":"متصل · جاهز"}</span></li>`).join("");
  return `<section class="hero wait-hub">
@@ -50,7 +50,7 @@ function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc}) {
    </div>
   </section>
   <footer class="wait-footer">
-   ${HOST?`<button class="btn wait-start" type="button" data-a="forest-start" ${n<6?"disabled":""}>${n<6?"بانتظار 6 لاعبين":"ابدأ المباراة"}</button>`:'<p class="wait-host-note">بانتظار بدء المضيف للمباراة.</p>'}
+   ${gameStarted?`<button class="btn wait-start" type="button" data-a="forest-start">دخول المباراة</button>`:HOST?`<button class="btn wait-start" type="button" data-a="forest-start" ${n<6?"disabled":""}>${n<6?"بانتظار 6 لاعبين":"ابدأ المباراة"}</button>`:'<p class="wait-host-note">بانتظار بدء المضيف للمباراة.</p>'}
    <button class="link wait-exit" type="button" data-a="exit">مغادرة الغرفة</button>
   </footer>
  </section>`;
