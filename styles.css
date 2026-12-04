@@ -3661,3 +3661,10 @@ body[data-scr="lobby"] .lobby-stage::after {
   z-index:0 !important;
   pointer-events:none !important;
 }
+
+
+/* Lobby side rail: thin violet outline to separate controls from the background. */
+body[data-scr="lobby"] .lobby-rail button {
+  border:1px solid rgba(160,32,240,.48) !important;
+  box-shadow:0 0 0 1px rgba(160,32,240,.08),0 3px 8px rgba(0,0,0,.42) !important;
+}
