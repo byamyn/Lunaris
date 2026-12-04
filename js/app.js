@@ -127,6 +127,37 @@ window.LunarisFormEvents.bind({
  getAuthBusy:()=>authBusy,authController,getRemote:()=>remote,getGame:()=>G,
  getName:()=>myName,getHost:()=>HOST,post,hear,render
 });
+/* ===== Latin digit normalization ===== */
+const __latinDigits=s=>String(s).replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10));
+function __normalizeLatinDigits(root){
+  if(!root)return;
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+  for(const node of nodes){const value=__latinDigits(node.nodeValue);if(value!==node.nodeValue)node.nodeValue=value}
+  if(root.nodeType===1){
+    for(const el of [root,...root.querySelectorAll("*")]){
+      for(const attr of ["placeholder","aria-label","title","value"]){
+        if(el.hasAttribute?.(attr)){const value=__latinDigits(el.getAttribute(attr));if(value!==el.getAttribute(attr))el.setAttribute(attr,value)}
+      }
+      if(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement){
+        const value=__latinDigits(el.value);if(value!==el.value)el.value=value;
+      }
+    }
+  }
+}
+__normalizeLatinDigits(document.body);
+new MutationObserver(records=>{
+  for(const record of records){
+    for(const node of record.addedNodes)if(node.nodeType===1||node.nodeType===3)__normalizeLatinDigits(node);
+    if(record.type==="characterData")__normalizeLatinDigits(record.target.parentNode);
+  }
+}).observe(document.body,{subtree:true,childList:true,characterData:true});
+document.addEventListener("input",event=>{
+  const el=event.target;
+  if(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement){
+    const value=__latinDigits(el.value);if(value!==el.value){const start=el.selectionStart,end=el.selectionEnd;el.value=value;try{el.setSelectionRange(start,end)}catch{}}
+  }
+},true);
 /* ===== Lunaris UI layer (engine untouched) ===== */
 
 
