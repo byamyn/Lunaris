@@ -488,6 +488,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     document.getElementById('bRole').textContent = 'الدور: ' + RN[role]; announce('دورك: ' + RN[role] + ' — ' + RH[role], 5000);
   }
   function applyOnlineState(state) {
+    var previousPhase = phase;
     if (!onlineMode || !state || !state.game || !state.self || !state.self.role) return;
     var players = state.game.players || [];
     var me = players.find(function (p) { return p.userId === state.self.userId; });
@@ -515,7 +516,20 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     document.getElementById('bRole').textContent = 'الدور: ' + RN[role];
     ['bNight', 'bCount', 'bHero', 'bDebug', 'bJson'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
     document.getElementById('act').style.display = 'none';
-    document.getElementById('pick').style.display = 'none';
+    if (previousPhase !== phase) onlineLastTickPhase = '';
+    if (phase === 'vote' && previousPhase !== 'vote' && GP[0].alive) {
+      showPick('تصويت النفي: من تشكّ به؟',
+        GP.filter(function (p) { return p.id !== 0 && p.alive; }).map(function (p) { return { v: p.id, t: pname(p) }; }),
+        function (id) {
+          window.parent.postMessage({ type: 'lunaris:vote', targetUserId: GP[id].userId }, location.origin);
+          toast('تم إرسال صوتك إلى الخادم');
+        },
+        [{ t: 'امتناع', cb: function () {
+          window.parent.postMessage({ type: 'lunaris:vote', targetUserId: null }, location.origin);
+          toast('تم إرسال الامتناع إلى الخادم');
+        } }]
+      );
+    }
     document.getElementById('chat').style.display = 'none';
     document.getElementById('load').style.display = 'none';
     announce('تم الاتصال بالغرفة · دورك: ' + RN[role], 4500);
@@ -713,16 +727,20 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   });
   document.getElementById('bRole').addEventListener('click', function () { toast(RN[role] + ': ' + RH[role]); });
 
-  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false;
+  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false, onlineLastTickPhase = '';
   function frame(ms) {
     var t = ms / 1000, rawDt = t - last, dt = Math.min(.05, rawDt); last = t;
     NOW = t; if (!phEnd) phEnd = t + DAY_SEC;
     if (onlineMode && onlineDeadlineAt) phEnd = t + Math.max(0, (onlineDeadlineAt - Date.now()) / 1000);
+    if (onlineMode && onlineDeadlineAt && Date.now() >= onlineDeadlineAt && onlineLastTickPhase !== phase) {
+      onlineLastTickPhase = phase;
+      window.parent.postMessage({ type: 'lunaris:tick' }, location.origin);
+    }
     if (!onlineMode && t >= phEnd) advance();
     var me = GP[0], blackNow = phase === 'black' || (phase === 'turn' && !(me.alive && me.role === TURN[turnIdx])), bt = blackNow ? (phase === 'black' ? 'حلّ الليل... أغمضوا أعينكم' : 'الجميع نائم...') : '';
     if (bt !== blkTxt) { blkTxt = bt; blk.style.display = blackNow ? 'flex' : 'none'; blk.textContent = bt; }
     if (phase === 'day' && !GS.clue && me.alive && role !== 'wolf' && Object.keys(done).length >= 3) { GS.clue = true; var cl = pick1(liveP().filter(function (p) { return p.id !== 0 && p.role !== 'wolf'; })); if (cl) toast('دليل: ' + pname(cl) + ' ليس مستذئبًا'); }
-    var hud = onlineMode ? 'النهار ' + dayNo + ' · مباراة متصلة' : phase === 'day' ? 'النهار ' + dayNo + ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث · المهام ' + Object.keys(done).length + '/9' : phase === 'talk' ? 'النقاش · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'vote' ? 'التصويت · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'end' ? 'انتهت اللعبة' : phase === 'result' ? 'النتيجة' : phase === 'hunter' ? 'الصياد' : 'الليلة ' + dayNo;
+    var hud = onlineMode ? ({day:'النهار',talk:'النقاش',vote:'التصويت',result:'النتيجة',black:'الليل',turn:'الأدوار الخاصة',end:'انتهت المباراة'}[phase] || 'مباراة متصلة') + ' ' + dayNo + ' · متصل' : phase === 'day' ? 'النهار ' + dayNo + ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث · المهام ' + Object.keys(done).length + '/9' : phase === 'talk' ? 'النقاش · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'vote' ? 'التصويت · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'end' ? 'انتهت اللعبة' : phase === 'result' ? 'النتيجة' : phase === 'hunter' ? 'الصياد' : 'الليلة ' + dayNo;
     if (hud !== hudTxt) { hudTxt = hud; tasksEl.textContent = hud; }
     var pl = GP.map(function (p) { return '<span class="pc' + (p.alive ? '' : ' d') + '">' + (p.id === 0 ? 'أنت' : (p.name || (p.id + 1))) + (p.alive ? '' : ' · خارج') + '</span>'; }).join('');
     if (pl !== plTxt) { plTxt = pl; plistEl.innerHTML = pl; }
