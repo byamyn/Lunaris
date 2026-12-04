@@ -1,9 +1,15 @@
 (()=>{
 "use strict";
 function bind({rooms,getCode,getRemote,setError,render}){
- let readyFrame=null,pending=null,busy=false;
+ let readyFrame=null,pending=null,busy=false,moveBusy=false;
  function frame(){return document.querySelector(".forest-frame")}
  function deliver(state){
+  if(state?.type==="position"){
+   const current=frame();
+   if(current?.contentWindow&&readyFrame===current.contentWindow)
+    current.contentWindow.postMessage({type:"lunaris:position",position:state.position},location.origin);
+   return;
+  }
   pending=state;
   const current=frame();
   if(current?.contentWindow&&readyFrame===current.contentWindow){
@@ -27,6 +33,17 @@ function bind({rooms,getCode,getRemote,setError,render}){
     setError("تعذّر تحميل حالة المباراة: "+error.message);
     render();
    }finally{busy=false}
+   return;
+  }
+  if(data.type==="lunaris:move"&&getRemote()&&!moveBusy){
+   moveBusy=true;
+   try{
+    await rooms.request("move",{
+     code:getCode(),x:data.x,y:data.y,dx:data.dx,dy:data.dy,moving:!!data.moving
+    });
+   }catch(error){
+    if(error.message!=="move_too_fast")setError("انقطع اتصال حركة اللاعب: "+error.message);
+   }finally{moveBusy=false}
   }
  }
  window.addEventListener("message",onMessage);
