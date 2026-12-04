@@ -161,14 +161,15 @@ Deno.serve(async (req: Request) => {
       return {
         room: publicRoom(row),
         game: {
-          phase: game.phase, day: game.day, deadline: game.deadline, turnIndex: Number(game.turnIndex || 0), winner: game.winner || null,
+          phase: game.phase, day: game.day, deadline: game.deadline, turnIndex: Number(game.turnIndex || 0), turnRole: ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)] || null, winner: game.winner || null,
           players, status: game.status || "active"
         },
         self: mine ? {
           userId: viewerId, role: mine.role, alive: mine.alive !== false,
           wolfTeam: mine.role === "wolf"
             ? (game.players || []).filter((v: any) => v.role === "wolf").map((v: any) => v.userId)
-            : []
+            : [],
+          seerResult: game.seerResults?.[viewerId] || null
         } : { userId: viewerId }
       };
     }
@@ -324,6 +325,54 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, ...(await gameView(updated, user.id)) });
     }
 
+    if (event === "night-action") {
+      const row = await readRoom(input.code);
+      const payload = row.payload || {};
+      const game = payload.game;
+      if (!game || game.phase !== "turn") return fail("night_turn_not_open", 409);
+      const actor = (game.players || []).find((p: any) => p.userId === user.id);
+      if (!actor) return fail("not_a_room_member", 403);
+      if (actor.alive === false) return fail("player_eliminated", 403);
+      const turnRole = ["guardian", "wolf", "witch", "seer"][Number(game.turnIndex || 0)];
+      if (!turnRole || actor.role !== turnRole) return fail("not_your_night_turn", 403);
+      const actions = { ...(game.nightActions || {}) };
+      if (actions[turnRole] !== undefined) return fail("night_action_already_set", 409);
+      const action = String(input.action || "");
+      const targetId = input.targetUserId == null ? null : String(input.targetUserId);
+      const target = targetId ? (game.players || []).find((p: any) => p.userId === targetId && p.alive !== false) : null;
+      if (targetId && !target) return fail("invalid_action_target");
+      if (turnRole === "guardian") {
+        if (action !== "protect" || !target || targetId === user.id || targetId === actions.lastGuardianTarget) return fail("invalid_guardian_action");
+        actions.guardianTarget = targetId;
+        actions.lastGuardianTarget = targetId;
+      } else if (turnRole === "wolf") {
+        if (action !== "kill" || !target || target.role === "wolf") return fail("invalid_wolf_action");
+        actions.wolfTarget = targetId;
+      } else if (turnRole === "witch") {
+        if (action === "heal") {
+          if (!actions.wolfTarget || actions.witchHealed || actions.witchHealUsed) return fail("heal_unavailable");
+          actions.witchHealed = true;
+          actions.witchHealUsed = true;
+        } else if (action === "poison") {
+          if (!target || actions.witchPoisonUsed) return fail("poison_unavailable");
+          actions.witchPoisonTarget = targetId;
+          actions.witchPoisonUsed = true;
+        } else if (action !== "skip") return fail("invalid_witch_action");
+      } else if (turnRole === "seer") {
+        if (action !== "inspect" || !target || targetId === user.id) return fail("invalid_seer_action");
+        const seerResults = { ...(game.seerResults || {}) };
+        seerResults[user.id] = { targetUserId: targetId, result: target.role === "wolf" ? "wolf" : "safe", day: game.day };
+        const updatedGame = { ...game, nightActions: actions, seerResults, deadline: Date.now() + 2000 };
+        const updated = await saveRoom(row, { ...payload, game: updatedGame }, "night_action");
+        await publish(updated);
+        return json({ ok: true, ...(await gameView(updated, user.id)) });
+      }
+      const updatedGame = { ...game, nightActions: actions, deadline: Date.now() + 2000 };
+      const updated = await saveRoom(row, { ...payload, game: updatedGame }, "night_action");
+      await publish(updated);
+      return json({ ok: true, ...(await gameView(updated, user.id)) });
+    }
+
     if (event === "tick") {
       const row = await readRoom(input.code);
       const payload = row.payload || {};
@@ -382,12 +431,29 @@ Deno.serve(async (req: Request) => {
           nextGame.turnIndex = nextIndex;
           nextGame.deadline = duration(15);
         } else {
-          nextGame.phase = "day";
-          nextGame.day = Number(game.day || 1) + 1;
-          nextGame.turnIndex = 0;
-          nextGame.votes = {};
-          nextGame.nightActions = {};
-          nextGame.deadline = duration(75);
+          const actions = game.nightActions || {};
+          const killed = new Set<string>();
+          if (actions.wolfTarget && actions.wolfTarget !== actions.guardianTarget && !actions.witchHealed) killed.add(actions.wolfTarget);
+          if (actions.witchPoisonTarget) killed.add(actions.witchPoisonTarget);
+          nextGame.players = (game.players || []).map((p: any) =>
+            killed.has(p.userId) ? { ...p, alive: false } : p
+          );
+          nextGame.events.push({ type: "night_result", killed: [...killed], at: now });
+          const aliveAfterNight = nextGame.players.filter((p: any) => p.alive !== false);
+          const wolvesAfterNight = aliveAfterNight.filter((p: any) => p.role === "wolf").length;
+          if (wolvesAfterNight === 0 || wolvesAfterNight >= aliveAfterNight.length - wolvesAfterNight) {
+            nextGame.phase = "end";
+            nextGame.status = "finished";
+            nextGame.deadline = Number.MAX_SAFE_INTEGER;
+            nextGame.winner = wolvesAfterNight === 0 ? "villagers" : "wolves";
+          } else {
+            nextGame.phase = "day";
+            nextGame.day = Number(game.day || 1) + 1;
+            nextGame.turnIndex = 0;
+            nextGame.votes = {};
+            nextGame.nightActions = {};
+            nextGame.deadline = duration(75);
+          }
         }
       } else {
         return json({ ok: true, ...(await gameView(row, user.id)) });
