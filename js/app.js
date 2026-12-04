@@ -32,7 +32,7 @@ const roomSession=window.LunarisRoomSession.create({
  getRoster:()=>ROST,setRoster:value=>{ROST=value},
  getHost:()=>HOST,setHost:value=>{HOST=value},getCode:()=>code,setCode:value=>{code=value},
  getConfig:()=>cfg,setConfig:value=>{cfg=value},getName:()=>myName,
- getScreen:()=>scr,onGameState:data=>forestBridge?.deliver(data),
+ getScreen:()=>scr,onGameState:data=>forestBridge?.deliver(data),onRoomPosition:data=>forestBridge?.deliver({type:"position",position:data}),
  setScreen:value=>{scr=value},setError:value=>{err=value},setNet:value=>{net=value},render
 });
 forestBridge=window.LunarisForestBridge.bind({rooms:window.LunarisRooms,getCode:()=>code,getRemote:()=>remote,setError:value=>{err=value},render:()=>render()});
