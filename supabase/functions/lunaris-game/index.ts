@@ -405,6 +405,47 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, ...(await gameView(updated, user.id)) });
     }
 
+    if (event === "hunter-action") {
+      const row = await readRoom(input.code);
+      const payload = row.payload || {};
+      const game = payload.game;
+      if (!game || game.phase !== "hunter" || game.pendingHunterId !== user.id) return fail("hunter_action_not_available", 409);
+      if (Date.now() >= Number(game.deadline || 0)) return fail("hunter_turn_expired", 409);
+      const targetId = String(input.targetUserId || "");
+      const target = (game.players || []).find((p: any) => p.userId === targetId && p.alive !== false);
+      if (!target || targetId === user.id) return fail("invalid_hunter_target");
+      const players = (game.players || []).map((p: any) =>
+        p.userId === user.id ? { ...p, hunterShot: true } :
+        p.userId === targetId ? { ...p, alive: false } : p
+      );
+      const alive = players.filter((p: any) => p.alive !== false);
+      const wolves = alive.filter((p: any) => p.role === "wolf").length;
+      const nextGame: any = {
+        ...game, players, pendingHunterId: null,
+        lastResult: { ...(game.lastResult || {}), hunterId: user.id, hunterTargetId: targetId }
+      };
+      if (wolves === 0 || wolves >= alive.length - wolves) {
+        nextGame.phase = "end";
+        nextGame.status = "finished";
+        nextGame.winner = wolves === 0 ? "villagers" : "wolves";
+        nextGame.deadline = Number.MAX_SAFE_INTEGER;
+      } else if (game.resumePhase === "night_complete") {
+        nextGame.phase = "day";
+        nextGame.day = Number(game.day || 1) + 1;
+        nextGame.turnIndex = 0;
+        nextGame.votes = {};
+        nextGame.nightActions = {};
+        nextGame.deadline = Date.now() + 75000;
+      } else {
+        nextGame.phase = "result";
+        nextGame.deadline = Date.now() + 4000;
+      }
+      delete nextGame.resumePhase;
+      const updated = await saveRoom(row, { ...payload, status: nextGame.phase === "end" ? "FINISHED" : "PLAYING", game: nextGame }, "hunter_shot");
+      await publish(updated);
+      return json({ ok: true, ...(await gameView(updated, user.id)) });
+    }
+
     if (event === "tick") {
       const row = await readRoom(input.code);
       const payload = row.payload || {};
@@ -412,6 +453,19 @@ Deno.serve(async (req: Request) => {
       if (!game) return fail("game_not_started", 409);
       if (!(payload.members || []).some((m: any) => m.id === user.id)) return fail("not_a_room_member", 403);
       if (Date.now() < Number(game.deadline || 0)) return json({ ok: true, ...(await gameView(row, user.id)) });
+
+      if (game.phase === "hunter") {
+        const nextGame: any = { ...game, pendingHunterId: null };
+        if (game.resumePhase === "night_complete") {
+          nextGame.phase = "day"; nextGame.day = Number(game.day || 1) + 1;
+          nextGame.turnIndex = 0; nextGame.votes = {}; nextGame.nightActions = {};
+          nextGame.deadline = Date.now() + 75000;
+        } else { nextGame.phase = "result"; nextGame.deadline = Date.now() + 4000; }
+        delete nextGame.resumePhase;
+        const updated = await saveRoom(row, { ...payload, status: "PLAYING", game: nextGame }, "hunter_timeout");
+        await publish(updated);
+        return json({ ok: true, ...(await gameView(updated, user.id)) });
+      }
 
       const now = Date.now();
       const nextGame = { ...game, events: [...(game.events || [])] };
@@ -461,6 +515,11 @@ Deno.serve(async (req: Request) => {
           nextGame.status = "finished";
           nextGame.deadline = Number.MAX_SAFE_INTEGER;
           nextGame.winner = wolves === 0 ? "villagers" : "wolves";
+        } else if (eliminatedId && players.find((p: any) => p.userId === eliminatedId)?.role === "hunter") {
+          nextGame.phase = "hunter";
+          nextGame.pendingHunterId = eliminatedId;
+          nextGame.resumePhase = "result";
+          nextGame.deadline = duration(15);
         }
       } else if (game.phase === "result") {
         nextGame.phase = "black";
@@ -507,12 +566,20 @@ Deno.serve(async (req: Request) => {
             nextGame.deadline = Number.MAX_SAFE_INTEGER;
             nextGame.winner = wolvesAfterNight === 0 ? "villagers" : "wolves";
           } else {
-            nextGame.phase = "day";
-            nextGame.day = Number(game.day || 1) + 1;
-            nextGame.turnIndex = 0;
-            nextGame.votes = {};
-            nextGame.nightActions = {};
-            nextGame.deadline = duration(75);
+            const fallenHunter = nextGame.players.find((p: any) => killed.has(p.userId) && p.role === "hunter" && !p.hunterShot);
+            if (fallenHunter && aliveAfterNight.length) {
+              nextGame.phase = "hunter";
+              nextGame.pendingHunterId = fallenHunter.userId;
+              nextGame.resumePhase = "night_complete";
+              nextGame.deadline = duration(15);
+            } else {
+              nextGame.phase = "day";
+              nextGame.day = Number(game.day || 1) + 1;
+              nextGame.turnIndex = 0;
+              nextGame.votes = {};
+              nextGame.nightActions = {};
+              nextGame.deadline = duration(75);
+            }
           }
         }
       } else {
