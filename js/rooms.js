@@ -20,12 +20,19 @@ async function init(stateCb,statusCb){
  user=session.user;client.realtime.setAuth(session.access_token);
  channel=client.channel("user:"+user.id,{config:{private:true}});
  channel.on("broadcast",{event:"lunaris-state"},msg=>onState(msg?.payload||{}));
- await new Promise((resolve,reject)=>{
+ try {
+  await new Promise((resolve,reject)=>{
    channel.subscribe(status=>{
     if(status==="SUBSCRIBED"){ready=true;onStatus(true);resolve();}
     else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){const wasReady=ready;ready=false;onStatus(false);if(!wasReady)reject(new Error("realtime_unavailable"));}
    });
- });
+  });
+ } catch(error) {
+  ready=false;
+  if(channel){try{await client.removeChannel(channel)}catch{}channel=null}
+  onStatus(false);
+  throw error;
+ }
 
  return user;
 }
@@ -41,12 +48,18 @@ async function subscribeRoom(code,stateCb){
  client.realtime.setAuth(data.session.access_token);
  const next=client.channel("room:"+nextCode,{config:{private:true}});
  next.on("broadcast",{event:"lunaris-position"},msg=>onRoomState(msg?.payload||{}));
- await new Promise((resolve,reject)=>{
-  next.subscribe(status=>{
-   if(status==="SUBSCRIBED"){roomChannel=next;activeRoomCode=nextCode;resolve()}
-   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")reject(new Error("room_realtime_unavailable"));
+ try {
+  await new Promise((resolve,reject)=>{
+   next.subscribe(status=>{
+    if(status==="SUBSCRIBED"){roomChannel=next;activeRoomCode=nextCode;resolve()}
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")reject(new Error("room_realtime_unavailable"));
+   });
   });
- });
+ } catch(error) {
+  try{await client.removeChannel(next)}catch{}
+  if(roomChannel===next){roomChannel=null;activeRoomCode=""}
+  throw error;
+ }
 }
 async function unsubscribeRoom(){
  if(roomChannel&&client){try{await client.removeChannel(roomChannel)}catch{}}
