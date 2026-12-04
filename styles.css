@@ -4246,95 +4246,63 @@ body[data-scr="vault"] .vault-state.vault-error{color:#ff9292}
 }
 @media(prefers-reduced-motion:reduce){body[data-scr="vault"] .vault-loading-mark{animation:none}}
 
-/* Lobby profile card: compact square card with rounded corners and a clear equipped cover. */
+/* Lobby profile card: landscape cover card with rounded corners. */
 body[data-scr="lobby"] .lobby-top .hud{
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
   display:flex!important;
-  flex-direction:column!important;
+  flex-direction:row!important;
   align-items:center!important;
-  justify-content:center!important;
-  gap:4px!important;
-  width:116px!important;
-  min-width:116px!important;
-  max-width:116px!important;
-  height:116px!important;
-  min-height:116px!important;
-  padding:8px!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  box-sizing:border-box!important;
+  width:220px!important;
+  min-width:220px!important;
+  max-width:220px!important;
+  height:104px!important;
+  min-height:104px!important;
+  padding:10px 12px!important;
   border:1px solid rgba(201,167,255,.62)!important;
   border-radius:18px!important;
   background:rgba(5,4,10,.12)!important;
   box-shadow:0 7px 22px rgba(0,0,0,.36),inset 0 0 0 1px rgba(255,255,255,.06)!important;
 }
 body[data-scr="lobby"] .lobby-top .hud>.hud-cover{
-  position:absolute!important;
-  inset:0!important;
-  z-index:0!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  object-fit:cover!important;
-  object-position:center!important;
-  opacity:1!important;
-  filter:none!important;
-  pointer-events:none!important;
+  position:absolute!important;inset:0!important;z-index:0!important;display:block!important;
+  width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;
+  opacity:1!important;filter:none!important;pointer-events:none!important;
 }
 body[data-scr="lobby"] .lobby-top .hud::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  background:linear-gradient(180deg,rgba(5,3,12,.24),rgba(5,3,12,.58));
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(90deg,rgba(5,3,12,.58),rgba(5,3,12,.2) 65%,rgba(5,3,12,.34));
   pointer-events:none;
 }
 body[data-scr="lobby"] .lobby-top .hud>.pav,
 body[data-scr="lobby"] .lobby-top .hud>.hn{
-  position:relative!important;
-  z-index:2!important;
-  filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));
+  position:relative!important;z-index:2!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));
 }
 body[data-scr="lobby"] .lobby-top .hud>.pav{
-  flex:0 0 42px!important;
-  width:42px!important;
-  height:42px!important;
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
 }
 body[data-scr="lobby"] .lobby-top .hud>.hn{
-  flex:none!important;
-  width:100%!important;
-  max-width:100%!important;
-  text-align:center!important;
-  line-height:1.15!important;
+  flex:1 1 auto!important;width:auto!important;max-width:calc(100% - 58px)!important;
+  min-width:0!important;text-align:right!important;line-height:1.2!important;
 }
 body[data-scr="lobby"] .lobby-top .hud>.hn b{
-  max-width:100%!important;
-  font-size:.78rem!important;
+  display:block!important;max-width:100%!important;font-size:.82rem!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
 }
-body[data-scr="lobby"] .lobby-top .hud>.hn small{
-  display:block!important;
-  font-size:.68rem!important;
-}
+body[data-scr="lobby"] .lobby-top .hud>.hn small{display:block!important;font-size:.7rem!important}
 body[data-scr="lobby"] .lobby-top .hud>.hn .hud-xp{
-  display:block!important;
-  width:68px!important;
-  max-width:100%!important;
-  height:3px!important;
-  margin:3px auto 0!important;
+  display:block!important;width:100%!important;max-width:100%!important;height:3px!important;margin:5px 0 0!important;
 }
 @media(max-width:360px){
   body[data-scr="lobby"] .lobby-top .hud{
-    width:108px!important;
-    min-width:108px!important;
-    max-width:108px!important;
-    height:108px!important;
-    min-height:108px!important;
-    padding:7px!important;
+    width:196px!important;min-width:196px!important;max-width:196px!important;
+    height:96px!important;min-height:96px!important;padding:8px 10px!important;gap:8px!important;
   }
-  body[data-scr="lobby"] .lobby-top .hud>.pav{
-    flex-basis:38px!important;
-    width:38px!important;
-    height:38px!important;
-  }
+  body[data-scr="lobby"] .lobby-top .hud>.pav{flex-basis:42px!important;width:42px!important;height:42px!important}
 }
 /* Vault character collection uses the game's existing animated sprite. */
 body[data-scr="vault"] .vault-assets-characters{grid-template-columns:minmax(0,1fr);justify-items:center}
