@@ -12,6 +12,8 @@ const json = (body: unknown, status = 200) =>
 const fail = (error: string, status = 400) => json({ ok: false, error }, status);
 const cleanName = (value: unknown) =>
   String(value ?? "Player").replace(/[<>]/g, "").trim().slice(0, 14) || "Player";
+const cleanCharacterKey = (value: unknown) =>
+  value === "lunaris-maid-character" ? "lunaris-maid-character" : "lunaris-original-character";
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function randomCode(size: number) {
   const bytes = new Uint8Array(size);
@@ -50,7 +52,7 @@ function publicRoom(row: any) {
     fullCode: row.code,
     hostId: p.hostId,
     members: Array.isArray(p.members) ? p.members.map((m: any) => ({
-      id: m.id, name: m.name, seat: m.seat, status: m.status || "connected"
+      id: m.id, name: m.name, seat: m.seat, characterKey: cleanCharacterKey(m.characterKey), status: m.status || "connected"
     })) : [],
     settings: p.settings || {},
     status: p.status || row.room_status
@@ -152,7 +154,7 @@ Deno.serve(async (req: Request) => {
       const players = (game.players || []).map((v: any) => {
         const pos: any = posMap.get(v.userId);
         return {
-          userId: v.userId, name: v.isBot ? v.name + " · بوت" : v.name, seat: v.seat, alive: v.alive !== false, isBot: !!v.isBot,
+          userId: v.userId, name: v.isBot ? v.name + " · بوت" : v.name, seat: v.seat, characterKey: cleanCharacterKey(v.characterKey), alive: v.alive !== false, isBot: !!v.isBot,
           x: pos?.x ?? spawn(v.seat).x, y: pos?.y ?? spawn(v.seat).y,
           moving: false
         };
@@ -233,7 +235,7 @@ Deno.serve(async (req: Request) => {
           fillBots: !!input.fillBots,
           playerCount
         },
-        members: [{ id: user.id, name: cleanName(input.name), seat: 1, status: "connected" }],
+        members: [{ id: user.id, name: cleanName(input.name), seat: 1, characterKey: cleanCharacterKey(input.characterKey), status: "connected" }],
         chat: [], game: null
       };
       const row = await saveRoom({ code: fullCode, owner_id: user.id, version: 0 }, payload, "room_created");
@@ -256,7 +258,7 @@ Deno.serve(async (req: Request) => {
       const max = Number(payload.settings?.playerCount || 18);
       if (members.length >= max) return fail("room_full", 409);
       const seat = Math.max(0, ...members.map((m: any) => Number(m.seat) || 0)) + 1;
-      members.push({ id: user.id, name: cleanName(input.name), seat, status: "connected" });
+      members.push({ id: user.id, name: cleanName(input.name), seat, characterKey: cleanCharacterKey(input.characterKey), status: "connected" });
       const updated = await saveRoom(row, { ...payload, members }, "player_joined");
       await setPresence(row.code);
       await publish(updated);
@@ -743,6 +745,7 @@ Deno.serve(async (req: Request) => {
           members.push({
             id: "bot-" + crypto.randomUUID(),
             name: botNames[botIndex % botNames.length],
+            characterKey: botIndex % 2 === 0 ? "lunaris-original-character" : "lunaris-maid-character",
             seat,
             isBot: true,
             status: "bot"
@@ -753,7 +756,7 @@ Deno.serve(async (req: Request) => {
       if (members.length < 6) return fail("not_enough_players", 409);
       const roles = roleSet(members.length);
       const players = members.map((m: any, index: number) => ({
-        userId: m.id, name: m.name, seat: m.seat, role: roles[index], alive: true, isBot: !!m.isBot
+        userId: m.id, name: m.name, seat: m.seat, characterKey: cleanCharacterKey(m.characterKey), role: roles[index], alive: true, isBot: !!m.isBot
       }));
       const deadline = Date.now() + 75000;
       const game = {
