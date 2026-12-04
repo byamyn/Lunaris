@@ -3959,3 +3959,34 @@ body[data-scr="prof"] .profile-card-actions {
   body[data-scr="prof"] .profile-history { flex:0 0 auto !important; }
   body[data-scr="prof"] .profile-card-actions { padding-top:8px !important; }
 }
+
+
+/* Profile history clarification: count means shown matches / total, and columns are labeled. */
+body[data-scr="prof"] .profile-history-count {
+  width:auto !important;
+  min-width:0 !important;
+  padding:0 9px !important;
+  white-space:nowrap !important;
+  direction:rtl !important;
+  font-size:.7rem !important;
+}
+body[data-scr="prof"] .profile-match-head {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto;
+  gap:5px;
+  padding:0 1px 5px;
+  color:#C9A7FF;
+  font-size:.62rem;
+  font-weight:700;
+  opacity:.9;
+}
+body[data-scr="prof"] .profile-match-head span {
+  text-align:center;
+}
+body[data-scr="prof"] .profile-match-head span:first-child {
+  text-align:right;
+}
+body[data-scr="prof"] .profile-match-head span:last-child {
+  text-align:center;
+  min-width:42px;
+}
