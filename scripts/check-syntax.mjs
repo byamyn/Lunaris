@@ -103,6 +103,9 @@ if (!forest.includes("onlineCountdown") || !forest.includes("Math.ceil(phEnd - t
 if (!forest.includes("lunaris:action-result") || !forest.includes("escapePickText") || !forest.includes("pick-index")) {
   throw new Error("Player target selection must be readable, safely rendered, and show server action feedback.");
 }
+if (!forest.includes("pc-count") || !forest.includes("liveP().length") || !forest.includes("p.id === 0 ? ' me' : ''")) {
+  throw new Error("Match roster must distinguish the current player and show the living-player count.");
+}
 const roomsClient = await readFile("js/rooms.js", "utf8");
 if (!roomsClient.includes("subscribeRoom") || !roomsClient.includes('client.channel("room:"+nextCode')) {
   throw new Error("Room members must subscribe to their authorized private movement channel.");
