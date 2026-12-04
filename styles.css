@@ -3633,3 +3633,31 @@ body[data-scr="lobby"] .lobby-stage::after {
   filter:none !important;
   z-index:-1 !important;
 }
+
+
+/* Lobby final character integration: preserve original colors and add a very subtle lantern-side rim. */
+body[data-scr="lobby"] .lobby-character {
+  filter:saturate(.85) drop-shadow(-3px 0 5px rgba(150,90,255,.28)) !important;
+  -webkit-filter:saturate(.85) drop-shadow(-3px 0 5px rgba(150,90,255,.28)) !important;
+  position:absolute !important;
+  z-index:1 !important;
+}
+
+/* Visible contact shadow directly under the shoes, behind the character. */
+body[data-scr="lobby"] .lobby-stage::after {
+  content:"" !important;
+  position:absolute !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:-7px !important;
+  width:36% !important;
+  height:14px !important;
+  transform:translateX(-50%) !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:radial-gradient(ellipse,rgba(0,0,0,.72) 0%,rgba(0,0,0,.5) 48%,rgba(0,0,0,.12) 76%,transparent 100%) !important;
+  box-shadow:none !important;
+  filter:blur(1px) !important;
+  z-index:0 !important;
+  pointer-events:none !important;
+}
