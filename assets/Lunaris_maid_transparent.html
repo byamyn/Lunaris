@@ -7,12 +7,12 @@
 <style>
   :root { --bg:#08070d; --panel:#110e1c; --line:rgba(168,85,247,.3); --text:#f5f3ff; --muted:#a19bb8; --accent:#7e22ce; }
   * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-tap-highlight-color:transparent; }
-  html,body { height:100%; background:transparent!important; background-color:transparent!important; }
+  html,body { height:100%; background:transparent!important; background-color:rgba(0,0,0,0)!important; background-image:none!important; }
   body { font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; background:transparent; color:var(--text); display:flex; flex-direction:column; align-items:center; padding:12px; gap:10px; }
   .stage { position:relative; width:100%; max-width:760px; flex:1; min-height:300px; background:transparent; border:0; border-radius:0; overflow:visible; }
   .view { position:absolute; inset:0; }
   .hidden { display:none !important; }
-  canvas { display:block; width:100%; height:100%; }
+  canvas { display:block; width:100%; height:100%; background:transparent!important; background-color:rgba(0,0,0,0)!important; background-image:none!important; }
   #inspectorView { display:flex; flex-direction:column; }
   .cwrap { position:relative; flex:1; min-height:0; }
   .cwrap canvas { position:absolute; inset:0; }
@@ -23,7 +23,7 @@
   .anim { min-width:48px; font-size:.95rem !important; padding:8px 14px !important; }
   #mainCanvas { touch-action:pan-y; cursor:grab; }
   html.embed-mode,html.embed-mode body { width:100%;height:100%;overflow:hidden!important; }
-  html.embed-mode body { padding:0!important;gap:0!important;justify-content:stretch!important; }
+  html.embed-mode body { padding:0!important;gap:0!important;justify-content:stretch!important;background:transparent!important;background-color:rgba(0,0,0,0)!important; }
   html.embed-mode .stage { width:100%;max-width:none;min-height:0;height:100%;flex:1 1 auto; }
   html.embed-mode #inspectorView,html.embed-mode .cwrap { width:100%;height:100%;min-height:0; }
   html.embed-mode .anims { display:none!important; }
