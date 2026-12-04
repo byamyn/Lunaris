@@ -87,7 +87,7 @@ function home(){
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
   if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv:stats.readSummary,esc,profileAvatar,profileCover,myName,err});
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
-  if(scr==="forest")return '<div class="forest-shell"><iframe class="forest-frame" src="./Lunaris-forest.html" title="Lunaris — قرية الغابة" allow="autoplay; fullscreen" allowfullscreen></iframe><button class="forest-exit" type="button" data-a="forest-back">العودة إلى الردهة</button></div>';
+  if(scr==="forest")return window.LunarisForestPage.render();
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,profileCover,err});
   if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,profileCover,myName});
