@@ -3459,3 +3459,22 @@ body[data-scr="lobby"] .lobby-stage::after {
 @media(max-height:650px) {
   body[data-scr="lobby"] .lobby-character { top:56%; }
 }
+
+
+/* Lobby: remove the visible rectangular frame from the scene background */
+body[data-scr="lobby"] .hero.lob {
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+body[data-scr="lobby"] .lobby-stage {
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+body[data-scr="lobby"] .lobby-stage::before {
+  content:none !important;
+  display:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
