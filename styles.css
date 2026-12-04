@@ -4164,26 +4164,54 @@ body[data-scr="prof"] .profile-name-edit input {
   pointer-events:auto !important;
 }
 
-/* Vault redesign: preview, two tabs, collection grid and fixed equip action. */
-body[data-scr="vault"] #app{box-sizing:border-box;min-height:100dvh;height:100dvh;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom))}
-body[data-scr="vault"] .vault-screen{box-sizing:border-box;width:min(100%,560px);min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 10px);margin:0 auto;padding:0 0 22px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:14px}
+/* Vault page: one scroll container, floating controls, preview and collections. */
+body[data-scr="vault"] #app{
+  box-sizing:border-box;
+  width:100%;
+  height:100dvh;
+  min-height:0;
+  max-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  padding:calc(72px + env(safe-area-inset-top)) 14px 24px;
+}
+body[data-scr="vault"] .vault-screen{
+  box-sizing:border-box;
+  width:min(100%,560px);
+  min-height:0;
+  height:auto;
+  margin:0 auto;
+  padding:0 0 24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:stretch;
+  gap:14px;
+}
 body[data-scr="vault"] .vault-heading{position:relative;width:100%;min-height:74px;margin:0;padding:0 56px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 body[data-scr="vault"] .vault-heading h1{margin:0;padding:0;color:#E9D5FF!important;background:none!important;border:0!important;box-shadow:none!important;font-size:1.35rem;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 body[data-scr="vault"] .vault-heading p{margin:5px 0 0;color:#E9D5FF;opacity:.88;font-size:.78rem}
 body[data-scr="vault"] .vault-kicker{display:none!important}
 body[data-scr="vault"] .vault-back-icon{position:absolute;top:50%;right:0;transform:translateY(-50%);width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:1px solid rgba(177,75,255,.38);border-radius:12px;background:rgba(10,6,25,.72);color:#E9D5FF;font-size:1.8rem;line-height:1}
+body[data-scr="vault"] .vault-float-actions{position:fixed;z-index:35;top:calc(10px + env(safe-area-inset-top));left:14px;right:14px;width:min(560px,calc(100% - 28px));margin:0 auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+body[data-scr="vault"] .vault-float-actions button{pointer-events:auto;min-height:44px;height:44px;border:1px solid rgba(177,75,255,.42);border-radius:12px;background:rgba(10,6,25,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#E9D5FF;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+body[data-scr="vault"] .vault-float-actions .vault-back-icon{position:static;transform:none;width:44px;min-width:44px;padding:0;display:grid;place-items:center;font-size:1.8rem;line-height:1}
+body[data-scr="vault"] .vault-profile-preview{padding:0 16px;font:inherit;font-size:.82rem;font-weight:700;white-space:nowrap}
 body[data-scr="vault"] .vault-preview{position:relative;isolation:isolate;width:100%;min-height:142px;overflow:hidden;border:1px solid rgba(177,75,255,.42);border-radius:16px;background:rgba(10,6,25,.85);box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
-body[data-scr="vault"] .vault-preview-cover{position:absolute;z-index:-2;inset:0;background-position:center;background-size:cover;background-color:#171024}
-body[data-scr="vault"] .vault-preview-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(5,3,12,.86),rgba(5,3,12,.42) 55%,rgba(5,3,12,.68))}
-body[data-scr="vault"] .vault-preview-player{min-height:142px;box-sizing:border-box;padding:20px 16px;display:flex;align-items:center;gap:12px}
-body[data-scr="vault"] .vault-preview-avatar{width:68px;height:68px;flex:0 0 68px;display:block;object-fit:cover;border:2px solid #B14BFF;border-radius:50%;background:#10091c;box-shadow:0 0 16px rgba(177,75,255,.4)}
-body[data-scr="vault"] .vault-preview-meta{min-width:0;display:flex;flex-direction:column;gap:5px;color:#E9D5FF}
+body[data-scr="vault"] .vault-preview-cover{position:absolute;z-index:0;inset:0;width:100%;height:100%;background-position:center;background-size:cover;background-repeat:no-repeat;background-color:#171024;opacity:1;pointer-events:none}
+body[data-scr="vault"] .vault-preview-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(5,3,12,.42),rgba(5,3,12,.18) 55%,rgba(5,3,12,.34));pointer-events:none}
+body[data-scr="vault"] .vault-preview-player{position:relative;z-index:2;min-height:142px;box-sizing:border-box;padding:20px 16px;display:flex;align-items:center;gap:12px}
+body[data-scr="vault"] .vault-preview-avatar{position:relative;z-index:3;width:68px;height:68px;flex:0 0 68px;display:block;object-fit:cover;border:2px solid #B14BFF;border-radius:50%;background:#10091c;box-shadow:0 0 16px rgba(177,75,255,.4)}
+body[data-scr="vault"] .vault-preview-meta{position:relative;z-index:3;min-width:0;display:flex;flex-direction:column;gap:5px;color:#E9D5FF}
 body[data-scr="vault"] .vault-preview-meta strong{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
 body[data-scr="vault"] .vault-preview-meta span{color:#E9D5FF;font-size:.78rem}
 body[data-scr="vault"] .vault-preview-meta i{width:110px;height:4px;overflow:hidden;border-radius:9px;background:rgba(233,213,255,.25)}
 body[data-scr="vault"] .vault-preview-meta i b{display:block;height:100%;border-radius:inherit;background:#B14BFF}
-body[data-scr="vault"] .vault-preview-caption{position:absolute;right:12px;bottom:9px;color:#fff;font-size:.64rem;text-shadow:0 1px 5px #000}
-body[data-scr="vault"] .vault-tabs{box-sizing:border-box;width:100%;min-height:48px;height:48px;padding:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border:1px solid rgba(177,75,255,.28);border-radius:12px;background:rgba(10,6,25,.85)}
+body[data-scr="vault"] .vault-preview-caption{position:absolute;z-index:3;right:12px;bottom:9px;color:#fff;font-size:.64rem;text-shadow:0 1px 5px #000}
+body[data-scr="vault"] .vault-tabs{box-sizing:border-box;width:100%;min-height:48px;height:48px;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:1px solid rgba(177,75,255,.28);border-radius:12px;background:rgba(10,6,25,.85)}
 body[data-scr="vault"] .vault-tabs button{min-width:0;min-height:38px;height:38px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:#E9D5FF;font:inherit;font-size:.88rem;line-height:1;white-space:nowrap}
 body[data-scr="vault"] .vault-tabs button[aria-selected="true"]{border:0;background:linear-gradient(#B14BFF,#7A22D6);color:#fff;box-shadow:0 3px 12px rgba(177,75,255,.28)}
 body[data-scr="vault"] .vault-collection-head{width:100%;margin:0;padding:0 2px;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -4209,231 +4237,25 @@ body[data-scr="vault"] .vault-lock-caption{position:absolute;z-index:1;bottom:8p
 body[data-scr="vault"] .vault-item.is-locked small{color:rgba(233,213,255,.65)}
 body[data-scr="vault"] .vault-state{min-height:90px;display:grid;place-items:center;border:1px dashed rgba(177,75,255,.35);border-radius:12px;color:#E9D5FF;background:rgba(10,6,25,.85)}
 body[data-scr="vault"] .vault-state.vault-error{color:#ff9292}
-body[data-scr="vault"] .vault-action-bar{position:fixed!important;z-index:100!important;left:50%!important;right:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;box-sizing:border-box;width:min(320px,calc(100% - 36px));margin:0!important;padding:0;border:0;background:transparent;backdrop-filter:none;pointer-events:none;filter:drop-shadow(0 8px 20px rgba(122,34,214,.38))}
-body[data-scr="vault"] .vault-equip-button{pointer-events:auto;width:100%;min-height:52px;margin:0 auto;display:block;border:1px solid rgba(233,213,255,.22);border-radius:15px;background:linear-gradient(135deg,#B14BFF,#7A22D6);color:#fff;font:inherit;font-weight:800;font-size:.98rem;box-shadow:0 7px 24px rgba(122,34,214,.42),inset 0 1px 0 rgba(255,255,255,.2)}
-body[data-scr="vault"] .vault-equip-button:disabled{opacity:.72;box-shadow:none;filter:saturate(.7)}
+@media(max-width:380px){
+  body[data-scr="vault"] .vault-screen{gap:10px}
+  body[data-scr="vault"] .vault-tabs{gap:3px}
+  body[data-scr="vault"] .vault-tabs button{font-size:.78rem}
+  body[data-scr="vault"] .vault-assets{gap:8px}
+  body[data-scr="vault"] .vault-item{padding:6px}
+}
+@media(prefers-reduced-motion:reduce){body[data-scr="vault"] .vault-loading-mark{animation:none}}
 
-
-/* Vault: floating back and profile-preview controls on one row. */
-body[data-scr="vault"] #app{padding-top:calc(72px + env(safe-area-inset-top)) !important}
-body[data-scr="vault"] .vault-float-actions{position:fixed;z-index:35;top:calc(10px + env(safe-area-inset-top));left:14px;right:14px;width:min(560px,calc(100% - 28px));margin:0 auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
-body[data-scr="vault"] .vault-float-actions button{pointer-events:auto;min-height:44px;height:44px;border:1px solid rgba(177,75,255,.42);border-radius:12px;background:rgba(10,6,25,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#E9D5FF;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-body[data-scr="vault"] .vault-float-actions .vault-back-icon{position:static;transform:none;width:44px;min-width:44px;padding:0;display:grid;place-items:center;font-size:1.8rem;line-height:1}
-body[data-scr="vault"] .vault-profile-preview{padding:0 16px;font:inherit;font-size:.82rem;font-weight:700;white-space:nowrap}
-
-
-/* Equipped vault cover on the lobby player card. */
+/* Equipped cover on the lobby player card. */
 body[data-scr="lobby"] .lobby-top .hud{position:relative;isolation:isolate;overflow:hidden;background:rgba(6,4,12,.82)}
-body[data-scr="lobby"] .lobby-top .hud::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(5,3,10,.84),rgba(5,3,10,.48));pointer-events:none}
-body[data-scr="lobby"] .lobby-top .hud-cover{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:.62;pointer-events:none}
-body[data-scr="lobby"] .lobby-top .hud>*{position:relative;z-index:1}
+body[data-scr="lobby"] .lobby-top .hud::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,3,10,.5),rgba(5,3,10,.2));pointer-events:none}
+body[data-scr="lobby"] .lobby-top .hud>.hud-cover{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.9;filter:none;pointer-events:none}
+body[data-scr="lobby"] .lobby-top .hud>.pav,
+body[data-scr="lobby"] .lobby-top .hud>.hn{position:relative;z-index:2}
 
-
-/* Vault character collection: display the existing animated sprite. */
-body[data-scr="vault"] .vault-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Vault character collection uses the game's existing animated sprite. */
 body[data-scr="vault"] .vault-assets-characters{grid-template-columns:minmax(0,1fr);justify-items:center}
 body[data-scr="vault"] .vault-character-item{width:min(100%,230px)}
 body[data-scr="vault"] .vault-character-item .vault-item-art{aspect-ratio:4/5;display:grid;place-items:center;background:radial-gradient(ellipse,rgba(160,32,240,.16),rgba(0,0,0,.48) 70%)}
 body[data-scr="vault"] .vault-character-item .vault-item-art img{display:none}
 body[data-scr="vault"] .vault-character-item .vault-item-art:after{content:"";display:block;width:76%;height:94%;background-image:url("./assets/lunaris-lobby-character.webp");background-repeat:no-repeat;background-size:400% 400%;background-position:0 0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.65));animation:lobby-character-idle .9s steps(4,end) infinite}
-
-
-/* Cover layering fix: the cover is a fitted background; player identity stays above it. */
-body[data-scr="vault"] .vault-preview{position:relative;isolation:isolate;overflow:hidden}
-body[data-scr="vault"] .vault-preview-cover{z-index:0!important;inset:0;width:100%;height:100%;background-position:center;background-size:100% 100%;background-repeat:no-repeat;opacity:1}
-body[data-scr="vault"] .vault-preview-shade{z-index:1!important;inset:0;background:linear-gradient(90deg,rgba(5,3,12,.78),rgba(5,3,12,.58) 52%,rgba(5,3,12,.72))}
-body[data-scr="vault"] .vault-preview-player{position:relative;z-index:2;min-height:142px}
-body[data-scr="vault"] .vault-preview-avatar,
-body[data-scr="vault"] .vault-preview-meta,
-body[data-scr="vault"] .vault-preview-caption{position:relative;z-index:3}
-body[data-scr="lobby"] .lobby-top .hud{position:relative;isolation:isolate;overflow:hidden}
-body[data-scr="lobby"] .lobby-top .hud-cover{z-index:0!important;inset:0;width:100%;height:100%;object-fit:fill;object-position:center;opacity:.48}
-body[data-scr="lobby"] .lobby-top .hud::after{z-index:1!important;background:linear-gradient(90deg,rgba(5,3,10,.82),rgba(5,3,10,.64))}
-body[data-scr="lobby"] .lobby-top .hud>*{position:relative;z-index:2}
-
-
-/* Keep the vault equip action pinned to the viewport while the gallery scrolls. */
-body[data-scr="vault"] #app{height:auto!important;min-height:100dvh!important;overflow:visible!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
-body[data-scr="vault"] .vault-action-bar{position:fixed!important;left:50%!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;z-index:999!important}
-
-
-/* Keep cover artwork strictly behind player identity in vault preview and lobby HUD. */
-body[data-scr="vault"] .vault-preview{position:relative!important;isolation:isolate!important;overflow:hidden}
-body[data-scr="vault"] .vault-preview-cover{position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important}
-body[data-scr="vault"] .vault-preview-shade{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important}
-body[data-scr="vault"] .vault-preview-player{position:relative!important;z-index:2!important}
-body[data-scr="vault"] .vault-preview-avatar,
-body[data-scr="vault"] .vault-preview-meta,
-body[data-scr="vault"] .vault-preview-caption{z-index:3!important}
-body[data-scr="lobby"] .lobby-top .hud{position:relative!important;isolation:isolate!important;overflow:hidden!important}
-body[data-scr="lobby"] .lobby-top .hud>.hud-cover{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;pointer-events:none!important}
-body[data-scr="lobby"] .lobby-top .hud::after{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important}
-body[data-scr="lobby"] .lobby-top .hud>.pav,
-body[data-scr="lobby"] .lobby-top .hud>.hn{position:relative!important;z-index:2!important}
-
-
-/* Restore vault vertical scrolling while retaining the viewport-pinned equip button. */
-body[data-scr="vault"] #app{
-  box-sizing:border-box!important;
-  height:100dvh!important;
-  min-height:100dvh!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
-  padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;
-}
-body[data-scr="vault"] .vault-action-bar{
-  position:fixed!important;
-  left:50%!important;
-  bottom:calc(14px + env(safe-area-inset-bottom))!important;
-  top:auto!important;
-  transform:translateX(-50%)!important;
-  z-index:999!important;
-}
-
-
-/* Vault equip control: compact floating sticker rather than a wide action bar. */
-body[data-scr="vault"] .vault-action-bar{
-  width:auto!important;
-  min-width:0!important;
-  padding:0!important;
-  border:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  filter:drop-shadow(0 5px 12px rgba(177,75,255,.42));
-}
-body[data-scr="vault"] .vault-equip-button{
-  width:auto!important;
-  min-width:132px!important;
-  min-height:46px!important;
-  height:46px!important;
-  padding:0 25px!important;
-  border:2px solid #E9D5FF!important;
-  border-radius:999px!important;
-  outline:1px solid rgba(177,75,255,.72);
-  outline-offset:3px;
-  background:linear-gradient(145deg,#C56BFF 0%,#8C2BE2 58%,#6516B8 100%)!important;
-  color:#fff!important;
-  font-size:.92rem!important;
-  font-weight:900!important;
-  letter-spacing:.2px;
-  box-shadow:0 5px 0 #4B117F,0 9px 18px rgba(0,0,0,.48),inset 0 2px 0 rgba(255,255,255,.3)!important;
-}
-body[data-scr="vault"] .vault-equip-button:active:not(:disabled){
-  transform:translateY(2px);
-  box-shadow:0 3px 0 #4B117F,0 6px 12px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.25)!important;
-}
-body[data-scr="vault"] .vault-equip-button:disabled{
-  opacity:.78!important;
-  filter:saturate(.72);
-}
-
-
-/* Make the document the vault scroller so the equip sticker stays viewport-fixed
-   on mobile WebViews (fixed descendants of the scrolling #app can drift). */
-html:has(body[data-scr="vault"]),
-body[data-scr="vault"]{
-  height:auto!important;
-  min-height:100%!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-}
-body[data-scr="vault"] #app{
-  display:block!important;
-  height:auto!important;
-  min-height:100dvh!important;
-  max-height:none!important;
-  overflow:visible!important;
-  padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
-}
-body[data-scr="vault"] .vault-screen{
-  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
-}
-body[data-scr="vault"] .vault-action-bar{
-  position:fixed!important;
-  left:50%!important;
-  right:auto!important;
-  top:auto!important;
-  bottom:calc(18px + env(safe-area-inset-bottom))!important;
-  transform:translate3d(-50%,0,0)!important;
-  z-index:9999!important;
-}
-
-
-/* Fix: prevent the app entrance transform from trapping the fixed vault action. */
-body[data-scr="vault"] #app{
-  transform:none!important;
-  animation:none!important;
-}
-body[data-scr="vault"] .vault-action-bar{
-  display:block!important;
-  visibility:visible!important;
-  opacity:1!important;
-  position:fixed!important;
-  left:50%!important;
-  right:auto!important;
-  top:auto!important;
-  bottom:calc(18px + env(safe-area-inset-bottom))!important;
-  transform:translate3d(-50%,0,0)!important;
-  z-index:2147483000!important;
-  pointer-events:none!important;
-}
-body[data-scr="vault"] .vault-equip-button{
-  display:block!important;
-  visibility:visible!important;
-  pointer-events:auto!important;
-}
-
-
-/* Improve equipped-cover visibility: preserve image proportions and reduce dark overlays. */
-body[data-scr="vault"] .vault-preview-cover{
-  background-size:cover!important;
-  background-position:center!important;
-  background-repeat:no-repeat!important;
-  opacity:1!important;
-  filter:none!important;
-}
-body[data-scr="vault"] .vault-preview-shade{
-  background:linear-gradient(90deg,rgba(5,3,12,.42),rgba(5,3,12,.18) 55%,rgba(5,3,12,.34))!important;
-}
-body[data-scr="lobby"] .lobby-top .hud>.hud-cover{
-  object-fit:cover!important;
-  object-position:center!important;
-  opacity:.9!important;
-  filter:none!important;
-}
-body[data-scr="lobby"] .lobby-top .hud::after{
-  background:linear-gradient(90deg,rgba(5,3,10,.5),rgba(5,3,10,.2))!important;
-}
-
-
-/* Vault scroll fix after removing the fixed equip button: use one native app scroller. */
-html:has(body[data-scr="vault"]),
-body[data-scr="vault"]{
-  height:100%!important;
-  min-height:0!important;
-  overflow:hidden!important;
-}
-body[data-scr="vault"] #app{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  height:100dvh!important;
-  min-height:0!important;
-  max-height:100dvh!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain;
-  touch-action:pan-y!important;
-  padding-bottom:24px!important;
-  transform:none!important;
-  animation:none!important;
-}
-body[data-scr="vault"] .vault-screen{
-  min-height:0!important;
-  height:auto!important;
-  overflow:visible!important;
-  padding-bottom:24px!important;
-}
