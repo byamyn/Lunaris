@@ -410,6 +410,12 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 <!-- ============ منطق اللعبة والإدخال ============ -->
 <script>
 (function () {
+  var onlineCode = new URLSearchParams(location.search).get('room') || '';
+  var onlineMode = !!onlineCode, onlineReady = false, onlineFrameStarted = false, onlineDeadlineAt = 0;
+  window.addEventListener('message', function (event) {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    if (event.data && event.data.type === 'lunaris:state') applyOnlineState(event.data.state);
+  });
   var map = Forest.buildMap(), nav = Forest.buildNav(map), sight = Forest.buildSight(map), view = null;
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   var W = 0, H = 0, dpr = 1, follow = true, night = false, debug = false, barH = 110;
@@ -455,7 +461,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     rs = rs.concat(sp); while (rs.length < n) rs.push('villager'); return rs;
   }
   function vib(p) { if (navigator.vibrate) navigator.vibrate(p); }
-  function pname(p) { return p.id === 0 ? 'أنت' : 'لاعب ' + (p.id + 1); }
+  function pname(p) { return p.id === 0 ? 'أنت' : (p.name || 'لاعب ' + (p.id + 1)); }
   function liveP() { return GP.filter(function (p) { return p.alive; }); }
   function pick1(a) { return a[Math.floor(Math.random() * a.length)]; }
   function label(p) { return pname(p) + (seerKnown[p.id] ? ' (' + (seerKnown[p.id] === 'wolf' ? 'ذئب' : 'بريء') + ')' : '') + (role === 'wolf' && p.role === 'wolf' && p.id !== 0 ? ' (ذئب)' : ''); }
@@ -479,6 +485,39 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     role = GP[0].role; GS = { last: -1, heal: true, pois: true, victim: -1, protect: -1, healed: false, poison: -1, myVote: -2, clue: false, hf: null }; seerKnown = {};
     dayNo = 1; done = {}; night = false; phase = 'day'; phEnd = NOW ? NOW + DAY_SEC : 0; placeAll(); closePick(); busy = null; hudTxt = ''; plTxt = '';
     document.getElementById('bRole').textContent = 'الدور: ' + RN[role]; announce('دورك: ' + RN[role] + ' — ' + RH[role], 5000);
+  }
+  function applyOnlineState(state) {
+    if (!onlineMode || !state || !state.game || !state.self || !state.self.role) return;
+    var players = state.game.players || [];
+    var me = players.find(function (p) { return p.userId === state.self.userId; });
+    if (!me) { document.getElementById('load').textContent = 'لم يتم العثور على مقعدك في المباراة'; return; }
+    var ordered = [me].concat(players.filter(function (p) { return p.userId !== me.userId; }).sort(function (a, b) { return a.seat - b.seat; }));
+    GP = ordered.map(function (p, index) {
+      var spawn = map.spawns[Math.max(0, Math.min(map.spawns.length - 1, (p.seat || index + 1) - 1))] || map.start;
+      var teammate = state.self.role === 'wolf' && (state.self.wolfTeam || []).indexOf(p.userId) >= 0;
+      return {
+        id: index, userId: p.userId, name: p.name, seat: p.seat,
+        role: p.userId === me.userId ? state.self.role : (teammate ? 'wolf' : 'villager'),
+        alive: p.alive !== false, x: Number.isFinite(p.x) ? p.x : spawn.x,
+        y: Number.isFinite(p.y) ? p.y : spawn.y, dx: 0, dy: 1, mv: false, walk: 0
+      };
+    });
+    role = state.self.role;
+    if (!onlineReady) { P.x = GP[0].x; P.y = GP[0].y; P.dx = 0; P.dy = 1; }
+    GS = { last: -1, heal: true, pois: true, victim: -1, protect: -1, healed: false, poison: -1, myVote: -2, clue: false, hf: null };
+    dayNo = state.game.day || 1; phase = state.game.phase || 'day';
+    night = phase === 'night' || phase === 'black' || phase === 'turn';
+    onlineDeadlineAt = Number(state.game.deadline) || 0;
+    phEnd = NOW + Math.max(0, (onlineDeadlineAt - Date.now()) / 1000);
+    done = {}; busy = null; seerKnown = {}; onlineReady = true;
+    document.getElementById('bRole').textContent = 'الدور: ' + RN[role];
+    ['bNight', 'bCount', 'bHero', 'bDebug', 'bJson'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    document.getElementById('act').style.display = 'none';
+    document.getElementById('pick').style.display = 'none';
+    document.getElementById('chat').style.display = 'none';
+    document.getElementById('load').style.display = 'none';
+    announce('تم الاتصال بالغرفة · دورك: ' + RN[role], 4500);
+    if (!onlineFrameStarted) { onlineFrameStarted = true; requestAnimationFrame(frame); }
   }
   function winner() { var a = liveP(), w = a.filter(function (p) { return p.role === 'wolf'; }).length; if (!w) return 'v'; return w >= a.length - w ? 'w' : null; }
   function finish(next) { var w = winner(); if (w) endGame(w); else next(); }
@@ -664,13 +703,15 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   var last = 0, lastRoom = '';
   function frame(ms) {
     var t = ms / 1000, rawDt = t - last, dt = Math.min(.05, rawDt); last = t;
-    NOW = t; if (!phEnd) phEnd = t + DAY_SEC; if (t >= phEnd) advance();
+    NOW = t; if (!phEnd) phEnd = t + DAY_SEC;
+    if (onlineMode && onlineDeadlineAt) phEnd = t + Math.max(0, (onlineDeadlineAt - Date.now()) / 1000);
+    if (!onlineMode && t >= phEnd) advance();
     var me = GP[0], blackNow = phase === 'black' || (phase === 'turn' && !(me.alive && me.role === TURN[turnIdx])), bt = blackNow ? (phase === 'black' ? 'حلّ الليل... أغمضوا أعينكم' : 'الجميع نائم...') : '';
     if (bt !== blkTxt) { blkTxt = bt; blk.style.display = blackNow ? 'flex' : 'none'; blk.textContent = bt; }
     if (phase === 'day' && !GS.clue && me.alive && role !== 'wolf' && Object.keys(done).length >= 3) { GS.clue = true; var cl = pick1(liveP().filter(function (p) { return p.id !== 0 && p.role !== 'wolf'; })); if (cl) toast('دليل: ' + pname(cl) + ' ليس مستذئبًا'); }
     var hud = phase === 'day' ? 'النهار ' + dayNo + ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث · المهام ' + Object.keys(done).length + '/9' : phase === 'talk' ? 'النقاش · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'vote' ? 'التصويت · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'end' ? 'انتهت اللعبة' : phase === 'result' ? 'النتيجة' : phase === 'hunter' ? 'الصياد' : 'الليلة ' + dayNo;
     if (hud !== hudTxt) { hudTxt = hud; tasksEl.textContent = hud; }
-    var pl = GP.map(function (p) { return '<span class="pc' + (p.alive ? '' : ' d') + '">' + (p.id === 0 ? 'أنت' : p.id + 1) + (p.alive ? '' : ' ' + RN[p.role]) + '</span>'; }).join('');
+    var pl = GP.map(function (p) { return '<span class="pc' + (p.alive ? '' : ' d') + '">' + (p.id === 0 ? 'أنت' : (p.name || (p.id + 1))) + (p.alive ? '' : ' · خارج') + '</span>'; }).join('');
     if (pl !== plTxt) { plTxt = pl; plistEl.innerHTML = pl; }
     var vx = 0, vy = 0;
     if (keys.arrowleft || keys.a) vx -= 1; if (keys.arrowright || keys.d) vx += 1;
@@ -686,11 +727,11 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     P.mv = vm > .05 && Math.hypot(P.x - ox, P.y - oy) > .05;
     if (vm > .05) { P.dx = vx / vm; P.dy = vy / vm; }
     if (P.mv) P.walk += dt * 11;
-    if (phase === 'day') updateBots(t, dt);
-    updateChat(t);
+    if (!onlineMode && phase === 'day') updateBots(t, dt);
+    if (!onlineMode) updateChat(t);
     // التفاعل مع المحطات والممرات السرية
     var nearNow = null, k2;
-    if (!busy) {
+    if (!busy && !onlineMode) {
       for (k2 = 0; k2 < map.stations.length; k2++) {
         var zt = map.stations[k2], ok = zt.type === 'task' && phase === 'day' && GP[0].alive && !done[zt.id];
         if (ok && Math.hypot(zt.x - P.x, zt.y - P.y) < (zt.type === 'meeting' ? 90 : 34)) { nearNow = { kind: zt.type, st: zt }; break; }
@@ -781,7 +822,16 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 
   var img = new Image();
   var hero = new Image(), hero2 = new Image(), left = 3;
-  img.onload = hero.onload = hero2.onload = function () { if (--left) return; view = ForestView(map, img, [hero, hero2]); document.getElementById('load').style.display = 'none'; resize(); newGame(); requestAnimationFrame(frame); };
+  img.onload = hero.onload = hero2.onload = function () {
+    if (--left) return;
+    view = ForestView(map, img, [hero, hero2]); resize();
+    if (onlineMode) {
+      document.getElementById('load').textContent = 'جارٍ الاتصال بالمباراة…';
+      window.parent.postMessage({ type: 'lunaris:forest-ready', roomCode: onlineCode }, location.origin);
+    } else {
+      document.getElementById('load').style.display = 'none'; newGame(); requestAnimationFrame(frame);
+    }
+  };
   img.onerror = hero.onerror = hero2.onerror = function () { document.getElementById('load').textContent = 'تعذّر تحميل صورة الخريطة'; };
   img.src = window.FOREST_IMG || 'assets/forest.webp';
   hero.src = window.HERO_IMG || 'assets/character.webp';
