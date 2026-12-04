@@ -2020,3 +2020,35 @@ body[data-scr="events"] .events-empty-copy h3{margin:0 0 5px;color:#eee3f4;font-
 body[data-scr="events"] .events-empty-copy p{margin:0;color:#a99eaf;font-size:.78rem;line-height:1.7}
 body[data-scr="events"] .events-back{width:100%;min-height:44px;margin:0;border:1px solid rgba(160,32,240,.24);border-radius:8px;background:rgba(160,32,240,.05);color:#cdb6d9;font-size:.82rem}
 @media(max-width:380px){body[data-scr="events"] .events-screen{gap:12px}body[data-scr="events"] .events-feed{padding:12px}body[data-scr="events"] .events-empty{min-height:205px}}
+
+
+/* Original lobby character sprite — unchanged source frames */
+body[data-scr="lobby"] .lobby-character{
+  position:absolute;
+  z-index:2;
+  left:43%;
+  top:48%;
+  width:min(27vw,116px);
+  height:min(41vw,174px);
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  background-image:url("/assets/lunaris-lobby-character.webp");
+  background-repeat:no-repeat;
+  background-size:400% 400%;
+  background-position:0 0;
+  image-rendering:auto;
+  filter:drop-shadow(0 12px 18px rgba(0,0,0,.55));
+  animation:lobby-character-idle .9s steps(4,end) infinite;
+}
+@keyframes lobby-character-idle{
+  from{background-position:0 0}
+  to{background-position:100% 0}
+}
+@media(max-width:390px){
+  body[data-scr="lobby"] .lobby-character{
+    width:25vw;
+    height:38vw;
+    left:41%;
+    top:48%;
+  }
+}
