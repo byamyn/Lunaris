@@ -65,6 +65,9 @@ if (!forest.includes("lunaris:forest-ready") || !forest.includes("applyOnlineSta
 if (!roomUi.includes("characterMarkup(r.characterKey") || !roomUi.includes("wait-character-frame")) {
   throw new Error("Waiting room must render each member's equipped character.");
 }
+if (roomUi.includes("جاهز") || !roomUi.includes("أنت · متصل") || !roomUi.includes("المضيف · متصل")) {
+  throw new Error("Waiting room must not claim players are ready without a readiness system.");
+}
 if (!roomSession.includes("equippedCharacter()") || !roomSession.includes("characterKey:equippedCharacter()")) {
   throw new Error("Room creation and joining must transmit the equipped character identity.");
 }
@@ -90,6 +93,15 @@ if (!bridge.includes('rooms.request("move"') || !bridge.includes("lunaris:move")
 }
 if (!forest.includes("lunaris:position") || !forest.includes("applyOnlinePosition(position)")) {
   throw new Error("Forest must apply room-channel position updates to remote players.");
+}
+if (forest.includes('id="bNight"') || forest.includes('id="bCount"') || forest.includes('id="bHero"') || forest.includes('id="bDebug"') || forest.includes('id="bJson"') || forest.includes('id="json"')) {
+  throw new Error("Developer-only match controls must not appear in the player interface.");
+}
+if (!forest.includes("onlineCountdown") || !forest.includes("Math.ceil(phEnd - t)") || !forest.includes("onlineMode || !(z.type === 'task' && !night)")) {
+  throw new Error("Online match HUD must show the phase countdown and hide unsupported local task markers.");
+}
+if (!forest.includes("lunaris:action-result") || !forest.includes("escapePickText") || !forest.includes("pick-index")) {
+  throw new Error("Player target selection must be readable, safely rendered, and show server action feedback.");
 }
 const roomsClient = await readFile("js/rooms.js", "utf8");
 if (!roomsClient.includes("subscribeRoom") || !roomsClient.includes('client.channel("room:"+nextCode')) {
