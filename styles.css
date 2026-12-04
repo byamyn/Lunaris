@@ -4200,17 +4200,55 @@ body[data-scr="vault"] .vault-float-actions{position:fixed;z-index:35;top:calc(1
 body[data-scr="vault"] .vault-float-actions button{pointer-events:auto;min-height:44px;height:44px;border:1px solid rgba(177,75,255,.42);border-radius:12px;background:rgba(10,6,25,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#E9D5FF;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 body[data-scr="vault"] .vault-float-actions .vault-back-icon{position:static;transform:none;width:44px;min-width:44px;padding:0;display:grid;place-items:center;font-size:1.8rem;line-height:1}
 body[data-scr="vault"] .vault-profile-preview{padding:0 16px;font:inherit;font-size:.82rem;font-weight:700;white-space:nowrap}
-body[data-scr="vault"] .vault-preview{position:relative;isolation:isolate;width:100%;min-height:142px;overflow:hidden;border:1px solid rgba(177,75,255,.42);border-radius:16px;background:rgba(10,6,25,.85);box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
-body[data-scr="vault"] .vault-preview-cover{position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;background-color:#171024;opacity:1;pointer-events:none}
-body[data-scr="vault"] .vault-preview-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(5,3,12,.42),rgba(5,3,12,.18) 55%,rgba(5,3,12,.34));pointer-events:none}
-body[data-scr="vault"] .vault-preview-player{position:relative;z-index:2;min-height:142px;box-sizing:border-box;padding:20px 16px;display:flex;align-items:center;gap:12px}
-body[data-scr="vault"] .vault-preview-avatar{position:relative;z-index:3;width:68px;height:68px;flex:0 0 68px;display:block;object-fit:cover;border:2px solid #B14BFF;border-radius:50%;background:#10091c;box-shadow:0 0 16px rgba(177,75,255,.4)}
-body[data-scr="vault"] .vault-preview-meta{position:relative;z-index:3;min-width:0;display:flex;flex-direction:column;gap:5px;color:#E9D5FF}
-body[data-scr="vault"] .vault-preview-meta strong{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
-body[data-scr="vault"] .vault-preview-meta span{color:#E9D5FF;font-size:.78rem}
-body[data-scr="vault"] .vault-preview-meta i{width:110px;height:4px;overflow:hidden;border-radius:9px;background:rgba(233,213,255,.25)}
-body[data-scr="vault"] .vault-preview-meta i b{display:block;height:100%;border-radius:inherit;background:#B14BFF}
-body[data-scr="vault"] .vault-preview-caption{position:absolute;z-index:3;right:12px;bottom:9px;color:#fff;font-size:.64rem;text-shadow:0 1px 5px #000}
+/* Vault preview reuses the exact lobby profile-card proportions and structure. */
+body[data-scr="vault"] .vault-preview{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  gap:10px!important;box-sizing:border-box!important;width:220px!important;min-width:220px!important;max-width:220px!important;
+  height:48px!important;min-height:48px!important;padding:0 12px!important;
+  border:1px solid rgba(201,167,255,.62)!important;border-radius:18px!important;
+  background:rgba(5,4,10,.12)!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.36),inset 0 0 0 1px rgba(255,255,255,.06)!important;
+  margin:0 auto!important;
+}
+body[data-scr="vault"] .vault-preview>.hud-cover{
+  position:absolute!important;inset:0!important;z-index:0!important;display:block!important;
+  width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;
+  opacity:1!important;filter:none!important;pointer-events:none!important;
+}
+body[data-scr="vault"] .vault-preview::after{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(90deg,rgba(5,3,12,.58),rgba(5,3,12,.2) 65%,rgba(5,3,12,.34));
+  pointer-events:none;
+}
+body[data-scr="vault"] .vault-preview>.pav,
+body[data-scr="vault"] .vault-preview>.hn{
+  position:relative!important;z-index:2!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));
+}
+body[data-scr="vault"] .vault-preview>.pav{
+  box-sizing:border-box!important;flex:0 0 48px!important;width:48px!important;height:48px!important;
+  overflow:hidden!important;border-radius:10px!important;
+}
+body[data-scr="vault"] .vault-preview>.pav img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:8px!important;
+}
+body[data-scr="vault"] .vault-preview>.hn{
+  flex:1 1 auto!important;width:auto!important;max-width:calc(100% - 58px)!important;
+  min-width:0!important;text-align:right!important;line-height:1.2!important;
+}
+body[data-scr="vault"] .vault-preview>.hn b{
+  display:block!important;max-width:100%!important;font-size:.82rem!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+body[data-scr="vault"] .vault-preview>.hn small{display:block!important;font-size:.7rem!important}
+body[data-scr="vault"] .vault-avatar-fallback{display:grid!important;place-items:center!important;color:#E9D5FF!important;font-weight:800!important}
+@media(max-width:360px){
+  body[data-scr="vault"] .vault-preview{
+    width:196px!important;min-width:196px!important;max-width:196px!important;
+    height:42px!important;min-height:42px!important;padding:0 8px!important;gap:8px!important;
+  }
+  body[data-scr="vault"] .vault-preview>.pav{flex-basis:42px!important;width:42px!important;height:42px!important}
+}
 body[data-scr="vault"] .vault-tabs{box-sizing:border-box;width:100%;min-height:48px;height:48px;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:1px solid rgba(177,75,255,.28);border-radius:12px;background:rgba(10,6,25,.85)}
 body[data-scr="vault"] .vault-tabs button{min-width:0;min-height:38px;height:38px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:#E9D5FF;font:inherit;font-size:.88rem;line-height:1;white-space:nowrap}
 body[data-scr="vault"] .vault-tabs button[aria-selected="true"]{border:0;background:linear-gradient(#B14BFF,#7A22D6);color:#fff;box-shadow:0 3px 12px rgba(177,75,255,.28)}
