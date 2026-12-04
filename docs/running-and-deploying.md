@@ -1,35 +1,36 @@
-# تشغيل Lunaris ونشرها
+# التشغيل والبناء والنشر
 
 ## المتطلبات
 
 - Node.js 22
 - مشروع Supabase
-- مشروع Vercel مرتبط بمستودع GitHub
-
-## الإعداد
-
-1. فعّل Anonymous Sign-Ins من إعدادات Supabase Auth حتى يتمكن الضيوف من الدخول.
-2. أضف في إعدادات Vercel متغيري البيئة:
-   - `SUPABASE_URL`
-   - `SUPABASE_PUBLISHABLE_KEY`
-3. تأكد من نشر Edge Function باسم `lunaris-game` ومن وجود ملفاتها في `supabase/functions/lunaris-game`.
-4. لا تضع مفتاح `service_role` في ملفات الواجهة أو في المستودع. 
-5. مصدر محرك اللعبة الوحيد هو `supabase/functions/_shared/engine.js`؛ يُنسخ تلقائياً إلى ملفات الواجهة أثناء إعداد بناء Vercel.
+- قيمتا الإعداد العامتان: `SUPABASE_URL` و`SUPABASE_PUBLISHABLE_KEY`
 
 ## الفحص محلياً
 
 ```sh
 npm install
 npm run build
-npm run prepare:vercel
+npm run prepare:static
 ```
 
-يُنشأ مجلد `public` تلقائياً للنشر، وهو ناتج بناء لا يُحفظ في Git.
+ينشئ الأمر مجلد `public/` محلياً. هذا المجلد ناتج بناء ولا يُحفظ في Git.
 
-## النشر
+## النشر إلى GitHub Pages
 
-ادفع التغييرات إلى فرع `main`. يتحقق GitHub Actions من صياغة JavaScript وTypeScript، ثم يتولى Vercel بناء ونشر الواجهة وواجهات API.
+1. احفظ القيمتين `SUPABASE_URL` و`SUPABASE_PUBLISHABLE_KEY` في GitHub Actions Secrets.
+2. ادفع التغييرات إلى فرع `main`.
+3. يشغّل GitHub Actions فحوصات المشروع، ثم يجهز ملفات Pages وينشرها.
+4. تابع النتيجة من تبويب Actions. لا يُعد التعديل منشوراً حتى ينجح بناء Pages والنشر.
 
-## البنية الحالية
+## Vercel وSupabase
 
-اللعب الجماعي يُدار عبر Supabase Edge Function وRealtime. لم يعد خادم Socket.IO القديم أو واجهة `/play` المنفصلة جزءاً من التطبيق النشط.
+إعداد Vercel وواجهة `api/config.ts` محفوظان للتوافق مع النشر الحالي على Vercel. لا تستخدم مفتاح `service_role`؛ الواجهة تحتاج فقط المفتاح العام publishable.
+
+توفّر Supabase المصادقة وقاعدة البيانات وRealtime ووظيفة `lunaris-game`. يجب نشر وظيفة Supabase وترحيلاتها بشكل منفصل عن GitHub Pages.
+
+## ملاحظات
+
+- لا ترفع `.env` أو أسرار الاتصال إلى Git.
+- لا تحذف ملفات الترحيلات التي سبق تطبيقها.
+- محرك اللعبة المشترك موجود في `supabase/functions/_shared/engine.js`.
