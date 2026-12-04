@@ -752,7 +752,8 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     if (on !== chatOn) {
       chatOn = on; chatEl.style.display = on ? 'flex' : 'none';
       if (on) {
-        cmsgs.textContent = ''; cin.value = ''; replyBy = null; chatNext = t + 1.2;
+        if (!onlineMode) { cmsgs.textContent = ''; cin.value = ''; }
+        replyBy = null; chatNext = t + 1.2;
         cin.disabled = !GP[0].alive; cin.placeholder = GP[0].alive ? 'اكتب رسالتك…' : 'الموتى لا يتكلمون';
       } else { cin.blur(); keys = {}; }
     }
