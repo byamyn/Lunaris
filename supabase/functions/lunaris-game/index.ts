@@ -595,45 +595,6 @@ Deno.serve(async (req: Request) => {
           }
         }
       } else {
-          const actions = game.nightActions || {};
-          const killed = new Set<string>();
-          if (actions.wolfTarget && actions.wolfTarget !== actions.guardianTarget && !actions.witchHealed) killed.add(actions.wolfTarget);
-          if (actions.witchPoisonTarget) killed.add(actions.witchPoisonTarget);
-          nextGame.players = (game.players || []).map((p: any) =>
-            killed.has(p.userId) ? { ...p, alive: false } : p
-          );
-          nextGame.events.push({ type: "night_result", killed: [...killed], at: now });
-          nextGame.lastResult = {
-            type: "night", killed: [...killed], day: game.day, at: now,
-            ...(payload.settings?.revealRoles
-              ? { revealedRoles: nextGame.players.filter((p: any) => killed.has(p.userId)).map((p: any) => ({ userId: p.userId, role: p.role })) }
-              : {})
-          };
-          const aliveAfterNight = nextGame.players.filter((p: any) => p.alive !== false);
-          const wolvesAfterNight = aliveAfterNight.filter((p: any) => p.role === "wolf").length;
-          if (wolvesAfterNight === 0 || wolvesAfterNight >= aliveAfterNight.length - wolvesAfterNight) {
-            nextGame.phase = "end";
-            nextGame.status = "finished";
-            nextGame.deadline = Number.MAX_SAFE_INTEGER;
-            nextGame.winner = wolvesAfterNight === 0 ? "villagers" : "wolves";
-          } else {
-            const fallenHunter = nextGame.players.find((p: any) => killed.has(p.userId) && p.role === "hunter" && !p.hunterShot);
-            if (fallenHunter && aliveAfterNight.length) {
-              nextGame.phase = "hunter";
-              nextGame.pendingHunterId = fallenHunter.userId;
-              nextGame.resumePhase = "night_complete";
-              nextGame.deadline = duration(15);
-            } else {
-              nextGame.phase = "day";
-              nextGame.day = Number(game.day || 1) + 1;
-              nextGame.turnIndex = 0;
-              nextGame.votes = {};
-              nextGame.nightActions = {};
-              nextGame.deadline = duration(75);
-            }
-          }
-        }
-      } else {
         return json({ ok: true, ...(await gameView(row, user.id)) });
       }
 
