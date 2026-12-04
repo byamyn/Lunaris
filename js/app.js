@@ -131,6 +131,7 @@ window.LunarisFormEvents.bind({
 const __latinDigits=s=>String(s).replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10));
 function __normalizeLatinDigits(root){
   if(!root)return;
+  if(root.nodeType===3){const value=__latinDigits(root.nodeValue);if(value!==root.nodeValue)root.nodeValue=value;return;}
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
   for(const node of nodes){const value=__latinDigits(node.nodeValue);if(value!==node.nodeValue)node.nodeValue=value}
