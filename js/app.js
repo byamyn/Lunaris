@@ -89,7 +89,7 @@ function home(){
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,profileCover,err});
-  if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,myName});
+  if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,profileCover,myName});
   if(scr==="hist")return window.LunarisHomePage.renderHistory({history:stats.readHistory(),ROLE});
   if(scr==="events")return window.LunarisHomePage.renderEvents()
   return window.LunarisRoomsPage.renderWait({e,ROST,cfg,remote,code,HOST,ME,esc});
