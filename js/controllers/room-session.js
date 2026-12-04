@@ -3,6 +3,7 @@
 function create(d){
  const rooms=window.LunarisRooms;
  let fullCode="",gameStarted=false;
+ function equippedCharacter(){try{return localStorage.getItem("lg_vault_equipped_character")||"lunaris-original-character"}catch{return"lunaris-original-character"}}
  function watchRoom(room){
   if(!room?.fullCode)return;
   fullCode=room.fullCode;
@@ -24,7 +25,7 @@ function create(d){
   if(d.getScreen()==="forest")return;
   const room=data.room||null;
   if(!room){gameStarted=false;d.setRoster([]);d.setHost(true);d.setScreen("lobby");d.render();return}
-  d.setCode(room.code);d.setHost(room.hostId===d.getMe());d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));
+  d.setCode(room.code);d.setHost(room.hostId===d.getMe());d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat,characterKey:m.characterKey||"lunaris-original-character"})));
   const cfg=d.getConfig();
   d.setConfig({...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0});
   d.setScreen("wait");d.render();
@@ -63,7 +64,7 @@ function create(d){
    if(d.getRemote()){d.render();return}
    d.setRemote(true);d.setRoster([]);d.setHost(host);d.setCode(code);d.setError("");d.setScreen("wait");d.render();
    const cfg=d.getConfig(),event=host?"create":"join";
-   const payload=host?{code,name:d.getName(),discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code,name:d.getName()};
+   const payload=host?{code,name:d.getName(),characterKey:equippedCharacter(),discussionSec:cfg.d,voteSec:cfg.v,publicVotes:!!cfg.pv,revealRoles:!!cfg.rr,public:!!cfg.pub,fillBots:!!cfg.fill,playerCount:cfg.n}:{code,name:d.getName(),characterKey:equippedCharacter()};
    const result=await rooms.request(event,payload);d.setCode(result.code||code);
    if(result.room){watchRoom(result.room);d.setRoster((result.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));d.setHost(result.room.hostId===d.getMe());}
    d.render();
