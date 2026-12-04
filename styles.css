@@ -4246,12 +4246,69 @@ body[data-scr="vault"] .vault-state.vault-error{color:#ff9292}
 }
 @media(prefers-reduced-motion:reduce){body[data-scr="vault"] .vault-loading-mark{animation:none}}
 
-/* Equipped cover on the lobby player card. */
-body[data-scr="lobby"] .lobby-top .hud{position:relative;isolation:isolate;overflow:hidden;background:rgba(6,4,12,.82)}
-body[data-scr="lobby"] .lobby-top .hud::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,3,10,.5),rgba(5,3,10,.2));pointer-events:none}
-body[data-scr="lobby"] .lobby-top .hud>.hud-cover{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.9;filter:none;pointer-events:none}
+/* Lobby profile card: show the equipped cover clearly behind readable player details. */
+body[data-scr="lobby"] .lobby-top .hud{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  width:auto!important;
+  max-width:min(250px,calc(100vw - 16px))!important;
+  min-height:76px!important;
+  padding:10px 14px!important;
+  gap:11px!important;
+  border:1px solid rgba(201,167,255,.62)!important;
+  border-radius:0 0 0 14px!important;
+  background:rgba(5,4,10,.12)!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.36),inset 0 0 0 1px rgba(255,255,255,.06)!important;
+}
+body[data-scr="lobby"] .lobby-top .hud>.hud-cover{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  opacity:1!important;
+  filter:none!important;
+  pointer-events:none!important;
+}
+body[data-scr="lobby"] .lobby-top .hud::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(90deg,rgba(5,3,12,.42),rgba(5,3,12,.18) 52%,rgba(5,3,12,.34));
+  pointer-events:none;
+}
 body[data-scr="lobby"] .lobby-top .hud>.pav,
-body[data-scr="lobby"] .lobby-top .hud>.hn{position:relative;z-index:2}
+body[data-scr="lobby"] .lobby-top .hud>.hn{
+  position:relative!important;
+  z-index:2!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));
+}
+body[data-scr="lobby"] .lobby-top .hud>.pav{
+  flex:0 0 44px!important;
+  width:44px!important;
+  height:44px!important;
+}
+body[data-scr="lobby"] .lobby-top .hud>.hn{max-width:156px!important}
+body[data-scr="lobby"] .lobby-top .hud>.hn b,
+body[data-scr="lobby"] .lobby-top .hud>.hn small{ text-shadow:0 1px 4px rgba(0,0,0,.95) }
+@media(max-width:360px){
+  body[data-scr="lobby"] .lobby-top .hud{
+    max-width:min(220px,calc(100vw - 12px))!important;
+    min-height:70px!important;
+    padding:8px 10px!important;
+    gap:8px!important;
+  }
+  body[data-scr="lobby"] .lobby-top .hud>.pav{
+    flex-basis:40px!important;
+    width:40px!important;
+    height:40px!important;
+  }
+}
 
 /* Vault character collection uses the game's existing animated sprite. */
 body[data-scr="vault"] .vault-assets-characters{grid-template-columns:minmax(0,1fr);justify-items:center}
