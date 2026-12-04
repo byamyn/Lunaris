@@ -2638,3 +2638,162 @@ body[data-scr="prof"] .profile-error {
   body[data-scr="prof"] .profile-character { width: 70px; height: 106px; }
 }
 
+/* ===== Mobile visual corrections: lobby and player profile ===== */
+body[data-scr="lobby"] .lobby-stage{
+  left:42%;
+  top:50%;
+  width:min(68vw,330px);
+  height:min(76vw,370px);
+}
+body[data-scr="lobby"] .lobby-character{
+  left:50%;
+  top:47%;
+  width:clamp(124px,33vw,164px);
+  height:clamp(188px,50vw,250px);
+}
+body[data-scr="lobby"] .lobby-rail{
+  gap:7px;
+  padding:5px;
+}
+body[data-scr="lobby"] .lobby-rail button{
+  width:70px;
+  min-height:72px;
+  padding:7px 4px;
+  gap:3px;
+  border-radius:12px;
+}
+body[data-scr="lobby"] .lobby-rail button i{
+  font-size:1.12rem;
+  line-height:1.2;
+}
+body[data-scr="lobby"] .lobby-rail button span{
+  font-size:.72rem;
+  line-height:1.35;
+}
+body[data-scr="lobby"] .lobby-play{
+  width:min(78vw,260px);
+  min-height:54px;
+  margin-inline:auto;
+  border-radius:13px;
+  font-size:1rem;
+}
+body[data-scr="prof"] #app{
+  width:100%;
+  max-width:560px;
+  padding-inline:12px;
+}
+body[data-scr="prof"] .profile-screen{
+  width:100%;
+  min-width:0;
+  gap:10px;
+}
+body[data-scr="prof"] .profile-card{
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:clamp(12px,3.4vw,18px);
+}
+body[data-scr="prof"] .profile-card-content{
+  gap:12px;
+}
+body[data-scr="prof"] .profile-card-heading{
+  align-items:center;
+  gap:9px;
+  padding-bottom:10px;
+}
+body[data-scr="prof"] .profile-card-heading h1{
+  font-size:clamp(1.15rem,5.2vw,1.45rem);
+}
+body[data-scr="prof"] .profile-heading-back{
+  min-width:66px;
+  min-height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  text-decoration:none;
+}
+body[data-scr="prof"] .profile-identity-panel{
+  grid-template-columns:100px minmax(0,1fr);
+  gap:12px;
+}
+body[data-scr="prof"] .profile-character-showcase{
+  height:146px;
+  min-height:146px;
+}
+body[data-scr="prof"] .profile-character{
+  top:30%;
+  width:76px;
+  height:115px;
+}
+body[data-scr="prof"] .profile-character-platform{
+  bottom:6%;
+  height:18%;
+}
+body[data-scr="prof"] .profile-identity-details{
+  gap:6px;
+}
+body[data-scr="prof"] .profile-name-edit{
+  gap:6px;
+}
+body[data-scr="prof"] .profile-name-edit input{
+  height:42px;
+  min-height:42px;
+  font-size:16px!important;
+}
+body[data-scr="prof"] .profile-name-edit .btn{
+  min-width:58px;
+  padding-inline:9px;
+}
+body[data-scr="prof"] .profile-stats{
+  padding-block:9px;
+}
+body[data-scr="prof"] .profile-stat{
+  min-height:54px;
+}
+body[data-scr="prof"] .profile-match{
+  grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto;
+  gap:6px;
+  padding:8px 2px;
+}
+body[data-scr="prof"] .profile-match-date,
+body[data-scr="prof"] .profile-match-role{
+  font-size:.72rem;
+}
+body[data-scr="prof"] .profile-history-button{
+  min-height:44px;
+}
+@media(max-width:360px){
+  body[data-scr="prof"] .profile-identity-panel{
+    grid-template-columns:88px minmax(0,1fr);
+    gap:9px;
+  }
+  body[data-scr="prof"] .profile-character-showcase{
+    height:136px;
+    min-height:136px;
+  }
+  body[data-scr="prof"] .profile-character{
+    width:70px;
+    height:106px;
+  }
+  body[data-scr="prof"] .profile-name-edit .btn{
+    min-width:52px;
+    padding-inline:7px;
+  }
+}
+@media(max-height:700px){
+  body[data-scr="prof"] .profile-screen{
+    min-height:0;
+  }
+  body[data-scr="prof"] .profile-card-content{
+    gap:9px;
+  }
+  body[data-scr="prof"] .profile-character-showcase{
+    height:126px;
+    min-height:126px;
+  }
+  body[data-scr="prof"] .profile-character{
+    width:66px;
+    height:100px;
+  }
+}
