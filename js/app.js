@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const {ROLE,DESC,NAMES}=window.LunarisConfig;
+const {ROLE,DESC}=window.LunarisConfig;
 let app=$("#app"),ov=$("#ov"),remote=false;
 let mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false,help=false,profileAvatar="",profileCover="",profileCoverLoading=false;
@@ -73,7 +73,7 @@ function render(){
  window.LunarisOverlay.render({ov,ROLE,DESC,settings,help,mute});
 }
 const clickContext={
- $,clean,get render(){return render},refreshPlayRooms,authController,roomSession,vaultController,NAMES,
+ $,clean,get render(){return render},refreshPlayRooms,authController,roomSession,vaultController,
  get authMode(){return authMode},set authMode(v){authMode=v},get authMessage(){return authMessage},set authMessage(v){authMessage=v},
  get scr(){return scr},set scr(v){scr=v},get err(){return err},set err(v){err=v},get roomsLoading(){return roomsLoading},set roomsLoading(v){roomsLoading=v},
  get myName(){return myName},set myName(v){myName=v},get profileAvatar(){return profileAvatar},set profileAvatar(v){profileAvatar=v},get profileCover(){return profileCover},set profileCover(v){profileCover=v},
