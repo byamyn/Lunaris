@@ -4620,3 +4620,19 @@ body[data-scr="vault"] .vault-preview>.hn small{
 body[data-scr="vault"] .vault-assets-characters .vault-character-item--second .vault-item-art{position:relative!important;overflow:hidden!important;isolation:isolate!important;background:radial-gradient(ellipse,rgba(160,32,240,.16),rgba(0,0,0,.48) 70%)!important}
 body[data-scr="vault"] .vault-assets-characters .vault-character-item--second .vault-item-art:after{content:none!important;display:none!important}
 body[data-scr="vault"] .vault-assets-characters .vault-character-item--second .vault-character-frame{position:absolute!important;top:-80px!important;left:0!important;width:100%!important;height:300px!important;border:0!important;background:transparent!important;pointer-events:none!important;overflow:hidden!important}
+
+
+/* Render the equipped second character in the same lobby/profile character slots. */
+body[data-scr="lobby"] .lobby-character-frame,
+body[data-scr="prof"] .profile-character-frame{
+  display:block!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  overflow:hidden!important;
+  pointer-events:auto!important;
+}
+body[data-scr="lobby"] .lobby-character-frame{z-index:2!important;}
+body[data-scr="prof"] .profile-character-frame{z-index:2!important;}
