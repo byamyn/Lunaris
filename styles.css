@@ -3478,3 +3478,18 @@ body[data-scr="lobby"] .lobby-stage::before {
   border:0 !important;
   box-shadow:none !important;
 }
+
+
+/* Lobby: place the character directly above the Play button */
+body[data-scr="lobby"] .lobby-character {
+  position:fixed !important;
+  left:50% !important;
+  top:auto !important;
+  bottom:calc(24px + env(safe-area-inset-bottom) + 56px + 12px) !important;
+  transform:translateX(-50%) !important;
+}
+@media(max-height:650px) {
+  body[data-scr="lobby"] .lobby-character {
+    bottom:calc(8px + env(safe-area-inset-bottom) + 46px + 10px) !important;
+  }
+}
