@@ -123,6 +123,7 @@ const clickContext={
  get say(){return say},set say(v){say=v},get remote(){return remote},set remote(v){remote=v},skip
 };
 window.LunarisClickEvents.bind(clickContext);
+window.LunarisForestNavigation.bind(clickContext);
 
 window.LunarisFormEvents.bind({
  getAuthBusy:()=>authBusy,authController,getRemote:()=>remote,getGame:()=>G,
