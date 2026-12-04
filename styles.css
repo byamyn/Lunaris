@@ -4370,3 +4370,11 @@ body[data-scr="lobby"] .lobby-top .hud>.pav,
 body[data-scr="vault"] .vault-preview>.pav{
   border:1px solid rgba(201,167,255,.62)!important;
 }
+
+
+/* Vault back control shares the collection-title row. */
+body[data-scr="vault"] #app{padding-top:calc(12px + env(safe-area-inset-top))!important}
+body[data-scr="vault"] .vault-float-actions{display:none!important}
+body[data-scr="vault"] .vault-collection-head{display:flex;align-items:center;gap:10px}
+body[data-scr="vault"] .vault-collection-head .vault-back-icon{box-sizing:border-box;flex:0 0 44px;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0;padding:0!important;display:grid;place-items:center;border:1px solid rgba(177,75,255,.42);border-radius:10px;background:rgba(10,6,25,.78);color:#E9D5FF;font-size:1.8rem;line-height:1}
+body[data-scr="vault"] .vault-collection-head h2{flex:1;min-width:0}
