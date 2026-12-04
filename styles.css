@@ -1900,6 +1900,7 @@ body[data-scr="create"] .create-group{padding-bottom:13px;border-bottom:1px soli
 body[data-scr="create"] .create-group-title{display:flex;align-items:center;gap:9px;margin-bottom:9px}
 body[data-scr="create"] .create-group-title span{color:#b45be9;font:600 .68rem/1 system-ui,sans-serif;letter-spacing:.12em}
 body[data-scr="create"] .create-group-title h2{margin:0;color:#eee7f4;font-size:.94rem;font-weight:600}
+body[data-scr="create"] .create-static{min-height:43px;display:flex;align-items:center;padding:0 12px;border:1px solid rgba(160,32,240,.22);border-radius:7px;background:rgba(0,0,0,.32);color:#ddd1e7;font-size:.84rem}
 body[data-scr="create"] .create-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 body[data-scr="create"] .create-field{display:flex;flex-direction:column;min-width:0;gap:4px}
 body[data-scr="create"] .create-field label{margin:0!important;color:#e1d8e9;font-size:.82rem!important;font-weight:600}
