@@ -559,6 +559,23 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
           function (id) { sendNight('inspect', id); });
       }
     }
+    if (state.game.lastResult) {
+      var result = state.game.lastResult;
+      var resultKey = result.type + ':' + result.day + ':' + (result.eliminatedId || (result.killed || []).join(',') || 'none');
+      if (resultKey !== onlineLastResultKey) {
+        onlineLastResultKey = resultKey;
+        if (result.type === 'vote') {
+          var votedOut = GP.find(function (p) { return p.userId === result.eliminatedId; });
+          toast(votedOut ? 'تم نفي ' + pname(votedOut) : 'تعادل الأصوات، لا نفي اليوم');
+        } else {
+          var killedNames = (result.killed || []).map(function (id) {
+            var deadPlayer = GP.find(function (p) { return p.userId === id; });
+            return deadPlayer ? pname(deadPlayer) : '';
+          }).filter(Boolean);
+          toast(killedNames.length ? 'مات الليلة: ' + killedNames.join(' و ') : 'ليلة هادئة، لم يمت أحد');
+        }
+      }
+    }
     if (state.self.seerResult) {
       var clueKey = state.self.seerResult.day + ':' + state.self.seerResult.targetUserId + ':' + state.self.seerResult.result;
       if (clueKey !== onlineLastSeerResult) {
@@ -768,7 +785,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   });
   document.getElementById('bRole').addEventListener('click', function () { toast(RN[role] + ': ' + RH[role]); });
 
-  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false, onlineLastTickPhase = '', onlineTurnIndex = -1, onlineLastSeerResult = '';
+  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false, onlineLastTickPhase = '', onlineTurnIndex = -1, onlineLastSeerResult = '', onlineLastResultKey = '';
   function frame(ms) {
     var t = ms / 1000, rawDt = t - last, dt = Math.min(.05, rawDt); last = t;
     NOW = t; if (!phEnd) phEnd = t + DAY_SEC;
