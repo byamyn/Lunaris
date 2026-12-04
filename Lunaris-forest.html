@@ -488,7 +488,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     document.getElementById('bRole').textContent = 'الدور: ' + RN[role]; announce('دورك: ' + RN[role] + ' — ' + RH[role], 5000);
   }
   function applyOnlineState(state) {
-    var previousPhase = phase, previousTurnIndex = onlineTurnIndex;
+    var firstOnlineState = !onlineReady, previousPhase = phase, previousTurnIndex = onlineTurnIndex;
     if (!onlineMode || !state || !state.game || !state.self || !state.self.role) return;
     var players = state.game.players || [];
     var me = players.find(function (p) { return p.userId === state.self.userId; });
@@ -573,7 +573,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     }
     document.getElementById('chat').style.display = 'none';
     document.getElementById('load').style.display = 'none';
-    announce('تم الاتصال بالغرفة · دورك: ' + RN[role], 4500);
+    if (firstOnlineState) announce('تم الاتصال بالغرفة · دورك: ' + RN[role], 4500);
     if (!onlineFrameStarted) { onlineFrameStarted = true; requestAnimationFrame(frame); }
   }
   function applyOnlinePosition(position) {
