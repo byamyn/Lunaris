@@ -1,26 +1,23 @@
+import { readdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+
+async function collect(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await collect(path));
+    else if (/\.(?:js|mjs|cjs)$/.test(entry.name)) files.push(path);
+  }
+  return files;
+}
 
 const files = [
-  "js/core/config.js",
-  "js/core/stats.js",
-  "js/core/audio.js",
-  "js/core/character-viewer.js",
-  "js/controllers/auth.js",
-  "js/controllers/room-session.js",
-  "js/controllers/vault.js",
-  "js/controllers/form-events.js",
-  "js/controllers/click-events.js",
-  "js/pages/profile.js",
-  "js/pages/vault.js",
-  "js/pages/auth.js",
-  "js/pages/home.js",
-  "js/pages/dialogs.js",
-  "js/pages/overlay.js",
-  "js/pages/rooms-ui.js",
-  "js/rooms.js",
-  "js/core/game-disabled.js",
-  "js/app.js",
-];
+  "admin.js",
+  ...await collect("js"),
+  ...await collect("scripts"),
+].sort();
 
 for (const file of files) {
   const result = spawnSync(process.execPath, ["--check", file], { stdio: "inherit" });
