@@ -68,9 +68,6 @@ if (!roomUi.includes("characterMarkup(r.characterKey") || !roomUi.includes("wait
 if (!roomSession.includes("equippedCharacter()") || !roomSession.includes("characterKey:equippedCharacter()")) {
   throw new Error("Room creation and joining must transmit the equipped character identity.");
 }
-if (!edge.includes("cleanCharacterKey") || !edge.includes("characterKey: cleanCharacterKey(v.characterKey)")) {
-  throw new Error("Server room and match state must preserve validated character identities.");
-}
 if (!forest.includes("myHero = me.characterKey") || !forest.includes("p.characterKey === 'lunaris-maid-character'")) {
   throw new Error("Forest actors must use each player's equipped character sprite.");
 }
@@ -79,6 +76,9 @@ if (!bridge.includes("event.source!==current.contentWindow") || !bridge.includes
   throw new Error("Forest parent bridge must validate iframe origin and source.");
 }
 const edge = await readFile("supabase/functions/lunaris-game/index.ts", "utf8");
+if (!edge.includes("cleanCharacterKey") || !edge.includes("characterKey: cleanCharacterKey(v.characterKey)")) {
+  throw new Error("Server room and match state must preserve validated character identities.");
+}
 if (edge.includes("game_system_removed") || !edge.includes('event === "start"') || !edge.includes("commit_room_snapshot")) {
   throw new Error("Supabase game endpoint must provide the server-backed room and start flow.");
 }
