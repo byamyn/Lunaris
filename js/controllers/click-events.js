@@ -49,7 +49,7 @@ function bind(ctx){
     case"mk2":{ctx.cfg={n:+ctx.$("#cn").value,d:+ctx.$("#cd").value,v:+ctx.$("#cv").value,pv:+ctx.$("#cp").value,rr:1,fill:+ctx.$("#cf").value,pub:+ctx.$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];ctx.err="";ctx.roomSession.connect(c,true);break}
     case"join":{const field=ctx.$("#join-code");const c=(field?.value||"").trim().toLowerCase();if(!/^[a-z0-9]{4}$/i.test(c)){ctx.err="الرمز من ٤ أحرف أو أرقام";ctx.render();break}ctx.err="";ctx.roomSession.connect(c,false);break}
     case"solo":ctx.err="نمط المباراة المحلي القديم متوقف؛ الدخول الحالي يتم عبر خريطة الغابة.";ctx.render();break;
-    case"exit":ctx.roomSession.leave();ctx.G=null;ctx.scr="lobby";ctx.err="";ctx.render();break;
+    case"exit":ctx.roomSession.leave();ctx.scr="lobby";ctx.err="";ctx.render();break;
     case"go":ctx.err="بدء المباريات بالنظام القديم متوقف حالياً. خريطة الغابة هي مسار اللعب الحالي.";ctx.render();break;
     case"snd":ctx.mute=!ctx.mute;try{localStorage.setItem("lg_mute",ctx.mute?"1":"0")}catch{}ctx.render();break;
     case"help":ctx.help=true;ctx.render();break;case"hclose":ctx.help=false;ctx.render();break;
