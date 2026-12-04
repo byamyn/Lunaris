@@ -29,7 +29,7 @@ function create(d){
  }
  async function ensureRemote(){
   if(d.getRemote()&&rooms?.ready)return;
-  await rooms.init(data=>applyRemoteState(data),connected=>{d.setNet(!connected);d.render()});
+  await rooms.init(data=>applyRemoteState(data),connected=>{d.setNet(!connected);if(d.getScreen()!=="forest")d.render()});
   d.setMe(rooms.user.id);
   if(!d.getRemote()){
    d.setRemote(true);
