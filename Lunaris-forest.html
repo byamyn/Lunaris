@@ -38,6 +38,8 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 #pick button.on { background: #b8851f; color: #2a1a04; }
 #plist { position: absolute; z-index: 4; top: calc(env(safe-area-inset-top, 0px) + 84px); left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; font-size: 11px; }
 .pc { background: rgba(8,12,16,.75); color: #f0e6c8; border: 1px solid #4a4030; border-radius: 8px; padding: 2px 7px; }
+.pc.me { color:#ffe08a; border-color:rgba(240,207,122,.9); background:rgba(65,43,10,.82); font-weight:800; }
+.pc.pc-count { color:#f0cf7a; border-color:rgba(184,133,31,.55); font-weight:800; }
 .pc.d { opacity: .5; text-decoration: line-through; }
 #pick button { background: #222a33; color: #f0e6c8; border: 1px solid #4a4030; border-radius: 10px; padding: 10px 4px; font: inherit; font-size: 13px; }
 #pick button:disabled { opacity: .35; }
@@ -844,7 +846,7 @@ remove test event handlers  // ---------- مواضع اللاعبين وحركة
     var onlineCountdown = phase === 'end' ? '' : ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث متبقية';
     var hud = onlineMode ? onlinePhaseLabel + ' ' + dayNo + onlineCountdown + ' · متصل' : phase === 'day' ? 'النهار ' + dayNo + ' · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث · المهام ' + Object.keys(done).length + '/9' : phase === 'talk' ? 'النقاش · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'vote' ? 'التصويت · ' + Math.max(0, Math.ceil(phEnd - t)) + 'ث' : phase === 'end' ? 'انتهت اللعبة' : phase === 'result' ? 'النتيجة' : phase === 'hunter' ? 'الصياد' : 'الليلة ' + dayNo;
     if (hud !== hudTxt) { hudTxt = hud; tasksEl.textContent = hud; }
-    var pl = GP.map(function (p) { return '<span class="pc' + (p.alive ? '' : ' d') + '">' + (p.id === 0 ? 'أنت' : (p.name || (p.id + 1))) + (p.alive ? '' : ' · خارج') + '</span>'; }).join('');
+    var pl = '<span class="pc pc-count">الأحياء ' + liveP().length + '/' + GP.length + '</span>' + GP.map(function (p) { return '<span class="pc' + (p.id === 0 ? ' me' : '') + (p.alive ? '' : ' d') + '">' + escapePickText(p.id === 0 ? 'أنت' : (p.name || (p.id + 1))) + (p.alive ? '' : ' · خارج') + '</span>'; }).join('');
     if (pl !== plTxt) { plTxt = pl; plistEl.innerHTML = pl; }
     var vx = 0, vy = 0;
     if (keys.arrowleft || keys.a) vx -= 1; if (keys.arrowright || keys.d) vx += 1;
