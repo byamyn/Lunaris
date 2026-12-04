@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 function bind({rooms,getCode,getRemote,setError,render}){
- let readyFrame=null,pending=null,busy=false,moveBusy=false,tickBusy=false,voteBusy=false,nightBusy=false;
+ let readyFrame=null,pending=null,busy=false,moveBusy=false,tickBusy=false,voteBusy=false,nightBusy=false,chatBusy=false;
  function frame(){return document.querySelector(".forest-frame")}
  function deliver(state){
   if(state?.type==="position"){
@@ -65,6 +65,16 @@ function bind({rooms,getCode,getRemote,setError,render}){
    }catch(error){
     setError("تعذّر تنفيذ دورك الليلي: "+error.message);
    }finally{nightBusy=false}
+   return;
+  }
+  if(data.type==="lunaris:chat"&&getRemote()&&!chatBusy){
+   chatBusy=true;
+   try{
+    const state=await rooms.request("chat",{code:getCode(),message:data.message});
+    deliver(state);
+   }catch(error){
+    setError(error.message==="chat_closed"?"انتهى وقت النقاش":error.message==="player_eliminated"?"اللاعب الميت لا يستطيع المشاركة في النقاش":"تعذّر إرسال الرسالة: "+error.message);
+   }finally{chatBusy=false}
    return;
   }
   if(data.type==="lunaris:move"&&getRemote()&&!moveBusy){
