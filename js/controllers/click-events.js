@@ -43,7 +43,7 @@ function bind(ctx){
     case"hist":ctx.scr="hist";ctx.render();break;
     case"events":ctx.err="";ctx.scr="events";ctx.render();break;
     case"vault":ctx.vaultTab="avatars";ctx.scr="vault";ctx.render();ctx.vaultController.loadVaultAssets();break;
-    case"vault-tab":if(t==="avatars"||t==="covers"||t==="frames"){ctx.vaultTab=t;ctx.vaultController.loadVaultAssets()}break;
+    case"vault-tab":if(t==="avatars"||t==="covers"){ctx.vaultTab=t;ctx.vaultController.loadVaultAssets()}break;
     case"back":ctx.scr="lobby";ctx.err="";ctx.render();break;
     case"mk":ctx.err="";ctx.scr="create";ctx.render();break;
     case"mk2":{ctx.cfg={n:+ctx.$("#cn").value,d:+ctx.$("#cd").value,v:+ctx.$("#cv").value,pv:+ctx.$("#cp").value,rr:1,fill:+ctx.$("#cf").value,pub:+ctx.$("#cb").value};const al="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<4;i++)c+=al[Math.floor(Math.random()*al.length)];ctx.err="";ctx.roomSession.connect(c,true);break}
