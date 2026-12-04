@@ -303,6 +303,49 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, ...(await gameView(row, user.id)) });
     }
 
+    if (event === "move") {
+      const row = await readRoom(input.code);
+      const game = row.payload?.game;
+      if (!game) return fail("game_not_started", 409);
+      const player = (game.players || []).find((v: any) => v.userId === user.id);
+      if (!player) return fail("not_a_room_member", 403);
+      if (player.alive === false) return fail("player_eliminated", 403);
+      const x = Number(input.x), y = Number(input.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1672 || y < 0 || y > 941) {
+        return fail("invalid_position");
+      }
+      const { data: current, error: positionError } = await admin.from("room_presence")
+        .select("x,y,position_updated_at")
+        .eq("user_id", user.id).eq("room_code", row.code).maybeSingle();
+      if (positionError) throw positionError;
+      if (!current || current.x === null || current.y === null) return fail("position_not_initialized", 409);
+      const previousAt = current.position_updated_at ? Date.parse(current.position_updated_at) : Date.now() - 400;
+      const elapsed = Math.max(0.08, Math.min(1.5, (Date.now() - previousAt) / 1000));
+      const distance = Math.hypot(x - Number(current.x), y - Number(current.y));
+      if (distance > 135 * elapsed + 20) return fail("move_too_fast", 429);
+      const updatedAt = new Date().toISOString();
+      const { error: updateError } = await admin.from("room_presence").update({
+        x, y, position_updated_at: updatedAt,
+        expires_at: new Date(Date.now() + 30000).toISOString(),
+        updated_at: updatedAt
+      }).eq("user_id", user.id).eq("room_code", row.code);
+      if (updateError) throw updateError;
+      const channel = admin.channel("room:" + row.code, { config: { private: true } });
+      try {
+        await channel.send({
+          type: "broadcast", event: "lunaris-position",
+          payload: {
+            userId: user.id, x, y,
+            dx: Number(input.dx) || 0, dy: Number(input.dy) || 0,
+            moving: !!input.moving, at: Date.now()
+          }
+        });
+      } finally {
+        await admin.removeChannel(channel);
+      }
+      return json({ ok: true, x, y, at: Date.now() });
+    }
+
     if (event === "start") {
       const presence = await admin.from("room_presence").select("room_code")
         .eq("user_id", user.id).maybeSingle();
