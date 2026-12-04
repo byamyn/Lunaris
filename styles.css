@@ -4291,3 +4291,40 @@ body[data-scr="vault"] .vault-action-bar{
   transform:translateX(-50%)!important;
   z-index:999!important;
 }
+
+
+/* Vault equip control: compact floating sticker rather than a wide action bar. */
+body[data-scr="vault"] .vault-action-bar{
+  width:auto!important;
+  min-width:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 5px 12px rgba(177,75,255,.42));
+}
+body[data-scr="vault"] .vault-equip-button{
+  width:auto!important;
+  min-width:132px!important;
+  min-height:46px!important;
+  height:46px!important;
+  padding:0 25px!important;
+  border:2px solid #E9D5FF!important;
+  border-radius:999px!important;
+  outline:1px solid rgba(177,75,255,.72);
+  outline-offset:3px;
+  background:linear-gradient(145deg,#C56BFF 0%,#8C2BE2 58%,#6516B8 100%)!important;
+  color:#fff!important;
+  font-size:.92rem!important;
+  font-weight:900!important;
+  letter-spacing:.2px;
+  box-shadow:0 5px 0 #4B117F,0 9px 18px rgba(0,0,0,.48),inset 0 2px 0 rgba(255,255,255,.3)!important;
+}
+body[data-scr="vault"] .vault-equip-button:active:not(:disabled){
+  transform:translateY(2px);
+  box-shadow:0 3px 0 #4B117F,0 6px 12px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.25)!important;
+}
+body[data-scr="vault"] .vault-equip-button:disabled{
+  opacity:.78!important;
+  filter:saturate(.72);
+}
