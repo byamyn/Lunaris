@@ -4572,3 +4572,45 @@ body[data-scr="vault"] .vault-assets-characters .vault-character-item.is-locked 
   text-align:right!important;
   font-size:.78rem!important;
 }
+
+
+/* Vault character cards: keep title and equipped state in one right-aligned stack. */
+body[data-scr="vault"] .vault-assets-characters .vault-character-item .vault-item-meta{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:5px!important;
+  direction:rtl!important;
+  text-align:right!important;
+}
+body[data-scr="vault"] .vault-assets-characters .vault-character-item .vault-item-meta strong,
+body[data-scr="vault"] .vault-assets-characters .vault-character-item .vault-item-meta small{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  direction:rtl!important;
+  text-align:right!important;
+  white-space:normal!important;
+}
+body[data-scr="vault"] .vault-assets-characters .vault-character-item.is-locked .vault-item-art:after{
+  display:none!important;
+  content:none!important;
+}
+
+/* Improve the level label contrast over dark profile covers. */
+body[data-scr="vault"] .vault-preview>.hn small{
+  display:inline-block!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin-top:4px!important;
+  padding:2px 8px!important;
+  border:1px solid rgba(233,213,255,.58)!important;
+  border-radius:6px!important;
+  background:rgba(5,3,12,.78)!important;
+  color:#FFFFFF!important;
+  font-weight:800!important;
+  text-shadow:0 1px 3px #000,0 0 8px rgba(177,75,255,.55)!important;
+}
