@@ -151,6 +151,9 @@ const bridgeSource = await readFile("js/controllers/forest-bridge.js", "utf8");
 if (!bridgeSource.includes('pending=null;') || !bridgeSource.includes('type:"lunaris:load-error"')) {
   throw new Error("Forest boot must discard stale pending state and report invalid server responses.");
 }
+if (!bridgeSource.includes("async function loadForestState()") || !bridgeSource.includes("frame()?.contentWindow!==targetWindow")) {
+  throw new Error("Forest boot must retry state loading when the iframe is replaced during a pending request.");
+}
 if (!forestGame.includes("وصلت استجابة غير مكتملة للمباراة")) {
   throw new Error("Forest must show an actionable message instead of an endless loading screen.");
 }
