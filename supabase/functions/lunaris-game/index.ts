@@ -330,6 +330,7 @@ Deno.serve(async (req: Request) => {
       const payload = row.payload || {};
       const game = payload.game;
       if (!game || game.phase !== "turn") return fail("night_turn_not_open", 409);
+      if (Date.now() >= Number(game.deadline || 0)) return fail("night_turn_expired", 409);
       const actor = (game.players || []).find((p: any) => p.userId === user.id);
       if (!actor) return fail("not_a_room_member", 403);
       if (actor.alive === false) return fail("player_eliminated", 403);
