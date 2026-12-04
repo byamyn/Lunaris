@@ -29,7 +29,7 @@ for (const match of css.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi)) {
   await verify(match[2], "styles.css");
 }
 
-await verify("Lunaris-forest.html", "js/app.js");
+await verify("Lunaris-forest.html", "index.html");
 
 if (missing.length) {
   for (const item of missing) {
