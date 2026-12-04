@@ -12,6 +12,8 @@ async function setupClient(){
 async function init(stateCb,statusCb){
  onState=stateCb||(()=>{});onStatus=statusCb||(()=>{});
  if(ready)return user;
+ if(channel){try{await client.removeChannel(channel)}catch{}channel=null}
+ if(roomChannel){try{await client.removeChannel(roomChannel)}catch{}roomChannel=null;activeRoomCode=""}
  await setupClient();
  const sessionResult=await client.auth.getSession();
  if(sessionResult.error)throw sessionResult.error;
