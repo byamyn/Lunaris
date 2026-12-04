@@ -62,6 +62,18 @@ const forest = await readFile("Lunaris-forest.html", "utf8");
 if (!forest.includes("lunaris:forest-ready") || !forest.includes("applyOnlineState(state)")) {
   throw new Error("Forest engine must receive server-authoritative match state through its parent bridge.");
 }
+if (!roomUi.includes("characterMarkup(r.characterKey") || !roomUi.includes("wait-character-frame")) {
+  throw new Error("Waiting room must render each member's equipped character.");
+}
+if (!roomSession.includes("equippedCharacter()") || !roomSession.includes("characterKey:equippedCharacter()")) {
+  throw new Error("Room creation and joining must transmit the equipped character identity.");
+}
+if (!edge.includes("cleanCharacterKey") || !edge.includes("characterKey: cleanCharacterKey(v.characterKey)")) {
+  throw new Error("Server room and match state must preserve validated character identities.");
+}
+if (!forest.includes("myHero = me.characterKey") || !forest.includes("p.characterKey === 'lunaris-maid-character'")) {
+  throw new Error("Forest actors must use each player's equipped character sprite.");
+}
 const bridge = await readFile("js/controllers/forest-bridge.js", "utf8");
 if (!bridge.includes("event.source!==current.contentWindow") || !bridge.includes("event.origin!==location.origin")) {
   throw new Error("Forest parent bridge must validate iframe origin and source.");
