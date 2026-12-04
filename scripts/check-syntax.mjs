@@ -144,11 +144,6 @@ if (!forestBoot.includes("function finishForestBoot()") || !forestBoot.includes(
   throw new Error("Forest startup must detect failed or stalled image assets instead of remaining on the loading screen.");
 }
 const forestPageSource = await readFile("js/pages/forest.js", "utf8");
-if (!forestPageSource.includes("v=forest-boot-8099070")) {
-  throw new Error("Forest iframe URL must use a new cache-busting version after boot fixes.");
-}
-
-const forestPageSource = await readFile("js/pages/forest.js", "utf8");
 if (!forestPageSource.includes("forest-boot-20261204-2")) {
   throw new Error("Forest iframe must use a fresh cache-busting version.");
 }
