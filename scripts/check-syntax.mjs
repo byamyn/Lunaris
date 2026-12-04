@@ -147,7 +147,7 @@ if (!forestBoot.includes("function finishForestBoot()") || !forestBoot.includes(
   throw new Error("Forest startup must detect failed or stalled image assets instead of remaining on the loading screen.");
 }
 const forestPageSource = await readFile("js/pages/forest.js", "utf8");
-if (!forestPageSource.includes("forest-boot-20261204-2")) {
+if (!forestPageSource.includes("forest-boot-20261204-3")) {
   throw new Error("Forest iframe must use a fresh cache-busting version.");
 }
 const bridgeSource = await readFile("js/controllers/forest-bridge.js", "utf8");
