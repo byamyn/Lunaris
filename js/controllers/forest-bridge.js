@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 function bind({rooms,getCode,getRemote,setError,render}){
- let readyFrame=null,pending=null,busy=false,moveBusy=false,tickBusy=false,voteBusy=false;
+ let readyFrame=null,pending=null,busy=false,moveBusy=false,tickBusy=false,voteBusy=false,nightBusy=false;
  function frame(){return document.querySelector(".forest-frame")}
  function deliver(state){
   if(state?.type==="position"){
@@ -53,6 +53,18 @@ function bind({rooms,getCode,getRemote,setError,render}){
    }catch(error){
     setError("تعذّر تسجيل التصويت: "+error.message);
    }finally{voteBusy=false}
+   return;
+  }
+  if(data.type==="lunaris:night-action"&&getRemote()&&!nightBusy){
+   nightBusy=true;
+   try{
+    const state=await rooms.request("night-action",{
+     code:getCode(),action:data.action,targetUserId:data.targetUserId??null
+    });
+    deliver(state);
+   }catch(error){
+    setError("تعذّر تنفيذ دورك الليلي: "+error.message);
+   }finally{nightBusy=false}
    return;
   }
   if(data.type==="lunaris:move"&&getRemote()&&!moveBusy){
