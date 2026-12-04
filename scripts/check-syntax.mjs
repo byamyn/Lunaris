@@ -5,7 +5,6 @@ const files = [
   "js/core/config.js",
   "js/core/stats.js",
   "js/core/audio.js",
-  "js/core/background-effects.js",
   "js/core/character-viewer.js",
   "js/core/bots.js",
   "js/controllers/local-game-loop.js",
