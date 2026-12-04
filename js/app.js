@@ -81,11 +81,11 @@ function act(a){if(remote){void window.LunarisRooms.request("action",{action:a})
 
 /* ───── views ───── */
 function home(){
-  if(scr==="prof"&&!profileCover&&!profileCoverLoading){profileCoverLoading=true;window.LunarisRooms.listAssets("cover").then(items=>{const item=items.find(x=>x.asset_key==="default-profile-cover");profileCover=item?.imageUrl||""}).catch(()=>{}).finally(()=>{profileCoverLoading=false;if(scr==="prof")render()})}
+  if((scr==="prof"||scr==="lobby")&&!profileCover&&!profileCoverLoading){profileCoverLoading=true;window.LunarisRooms.listAssets("cover").then(items=>{let key="";try{key=localStorage.getItem("lg_vault_equipped_cover")||""}catch{}const item=items.find(x=>x.asset_key===key)||items.find(x=>x.asset_key==="default-profile-cover");profileCover=item?.imageUrl||""}).catch(()=>{}).finally(()=>{profileCoverLoading=false;if(scr==="prof"||scr==="lobby")render()})}
   const e=err?'<p class="mute sm" style="color:var(--blood)">'+esc(err)+'</p>':"";
   if(scr==="boot")return '<div class="boot-screen" role="status" aria-label="جارٍ التحقق من الجلسة"><span></span></div>';
   if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
-  if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv:stats.readSummary,esc,profileAvatar,myName,err});
+  if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv:stats.readSummary,esc,profileAvatar,profileCover,myName,err});
   if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
   if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
   if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,profileCover,err});
