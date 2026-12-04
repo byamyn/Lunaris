@@ -5,7 +5,7 @@ const {ROLE,DESC,NAMES}=window.LunarisConfig;
 let app=$("#app"),ov=$("#ov"),remote=false;
 let mute=false;try{mute=localStorage.getItem("lg_mute")==="1"}catch{}
 let authMode="signin",authBusy=false,authMessage="",settings=false,help=false,profileAvatar="",profileCover="",profileCoverLoading=false;
-let HOST=true,ROST=[],scr="boot",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:0,pub:0},myName="",err="",net=false,rooms=[],roomsLoading=false,vaultTab="avatars",vaultAssets={avatars:[],covers:[]},vaultLoading=false,vaultError="",vaultLoadToken=0,ME="me";
+let forestBridge=null,HOST=true,ROST=[],scr="boot",code="",cfg={n:8,d:120,v:45,pv:0,rr:1,fill:0,pub:0},myName="",err="",net=false,rooms=[],roomsLoading=false,vaultTab="avatars",vaultAssets={avatars:[],covers:[]},vaultLoading=false,vaultError="",vaultLoadToken=0,ME="me";
 try{myName=localStorage.getItem("lg_name")||"";localStorage.removeItem("lg_av")}catch{}
 async function refreshPlayRooms(){
  if(roomsLoading)return;
@@ -32,8 +32,10 @@ const roomSession=window.LunarisRoomSession.create({
  getRoster:()=>ROST,setRoster:value=>{ROST=value},
  getHost:()=>HOST,setHost:value=>{HOST=value},getCode:()=>code,setCode:value=>{code=value},
  getConfig:()=>cfg,setConfig:value=>{cfg=value},getName:()=>myName,
+ getScreen:()=>scr,onGameState:data=>forestBridge?.deliver(data),
  setScreen:value=>{scr=value},setError:value=>{err=value},setNet:value=>{net=value},render
 });
+forestBridge=window.LunarisForestBridge.bind({rooms:window.LunarisRooms,getCode:()=>code,getRemote:()=>remote,setError:value=>{err=value},render:()=>render()});
 const vaultController=window.LunarisVaultController.create({
  getTab:()=>vaultTab,getToken:()=>vaultLoadToken,setToken:value=>{vaultLoadToken=value},
  setLoading:value=>{vaultLoading=value},setError:value=>{vaultError=value},
@@ -54,7 +56,7 @@ function home(){
  if(scr==="login")return window.LunarisAuthPage.render({esc,authMode,authBusy,authMessage});
  if(scr==="lobby")return window.LunarisHomePage.renderLobby({sv:stats.readSummary,esc,profileAvatar,profileCover,myName,err});
  if(scr==="play")return window.LunarisHomePage.renderPlay({e,rooms,roomsLoading,esc});
- if(scr==="forest")return window.LunarisForestPage.render();
+ if(scr==="forest")return window.LunarisForestPage.render({code});
  if(scr==="create")return window.LunarisRoomsPage.renderCreate({e,cfg});
  if(scr==="prof")return window.LunarisProfilePage.render({esc,ROLE,myName,profileAvatar,profileCover,err});
  if(scr==="vault")return window.LunarisVaultPage.render({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAvatar,profileCover,myName});
