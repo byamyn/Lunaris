@@ -3434,3 +3434,38 @@ body[data-scr="lobby"] .lobby-play:active {
 @media(prefers-reduced-motion:reduce) {
   body[data-scr="lobby"] .lobby-play { animation:none; }
 }
+
+
+/* ===== Lobby task 7: grounded feet, compact contact shadow and visible fire rim-light ===== */
+body[data-scr="lobby"] .lobby-character {
+  top:56%;
+  animation:none !important;
+  transform:translate(-50%,-50%) !important;
+  filter:
+    drop-shadow(8px 0 4px rgba(255,116, forty, .0));
+}
+body[data-scr="lobby"] .lobby-character {
+  filter:
+    drop-shadow(7px 0 3px rgba(255,116,40,.88))
+    drop-shadow(3px 0 10px rgba(255,145,64,.38))
+    drop-shadow(0 7px 10px rgba(0,0,0,.72));
+}
+body[data-scr="lobby"] .lobby-stage::after {
+  left:50%;
+  bottom:11%;
+  width:42%;
+  height:7%;
+  transform:translateX(-50%);
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.96) 0%,rgba(0,0,0,.84) 54%,rgba(0,0,0,.3) 78%,transparent 100%);
+  box-shadow:0 2px 5px rgba(0,0,0,.62);
+  filter:blur(2px);
+}
+@media(max-width:390px) {
+  body[data-scr="lobby"] .lobby-character { top:56%; }
+  body[data-scr="lobby"] .lobby-stage::after { width:44%; height:7%; bottom:11%; }
+}
+@media(max-height:650px) {
+  body[data-scr="lobby"] .lobby-character { top:56%; }
+}
