@@ -4482,3 +4482,15 @@ body[data-scr="vault"] .vault-item.is-locked .vault-lock-condition{
   line-height:1.4!important;
   font-size:.68rem!important;
 }
+
+
+/* Hide the visible scrollbar on the vault scroll container. */
+body[data-scr="vault"] #app{
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+body[data-scr="vault"] #app::-webkit-scrollbar{
+  display:none;
+  width:0;
+  height:0;
+}
