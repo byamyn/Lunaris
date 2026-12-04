@@ -4636,3 +4636,7 @@ body[data-scr="prof"] .profile-character-frame{
 }
 body[data-scr="lobby"] .lobby-character-frame{z-index:2!important;}
 body[data-scr="prof"] .profile-character-frame{z-index:2!important;}
+
+
+/* Keep the embedded second lobby character fully transparent. */
+body[data-scr="lobby"] iframe.lobby-character-frame{background:transparent!important;background-color:rgba(0,0,0,0)!important;background-image:none!important;mix-blend-mode:normal!important;}
