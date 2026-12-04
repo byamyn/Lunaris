@@ -4260,8 +4260,8 @@ body[data-scr="lobby"] .lobby-top .hud{
   width:220px!important;
   min-width:220px!important;
   max-width:220px!important;
-  height:104px!important;
-  min-height:104px!important;
+  height:48px!important;
+  min-height:48px!important;
   padding:10px 12px!important;
   border:1px solid rgba(201,167,255,.62)!important;
   border-radius:18px!important;
@@ -4303,7 +4303,7 @@ body[data-scr="lobby"] .lobby-top .hud>.hn small{display:block!important;font-si
 @media(max-width:360px){
   body[data-scr="lobby"] .lobby-top .hud{
     width:196px!important;min-width:196px!important;max-width:196px!important;
-    height:96px!important;min-height:96px!important;padding:8px 10px!important;gap:8px!important;
+    height:42px!important;min-height:42px!important;padding:6px 8px!important;gap:8px!important;
   }
   body[data-scr="lobby"] .lobby-top .hud>.pav{flex-basis:42px!important;width:42px!important;height:42px!important}
 }
