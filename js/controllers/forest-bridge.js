@@ -3,6 +3,11 @@
 function bind({rooms,getCode,getRemote,setError,render}){
  let readyFrame=null,pending=null,busy=false,moveBusy=false,tickBusy=false,voteBusy=false,nightBusy=false,chatBusy=false;
  function frame(){return document.querySelector(".forest-frame")}
+ function notifyAction(action,ok,message){
+  const current=frame();
+  if(current?.contentWindow&&readyFrame===current.contentWindow)
+   current.contentWindow.postMessage({type:"lunaris:action-result",action,ok,message},location.origin);
+ }
  function deliver(state){
   if(state?.type==="position"){
    const current=frame();
@@ -58,7 +63,9 @@ function bind({rooms,getCode,getRemote,setError,render}){
    try{
     const state=await rooms.request("hunter-action",{code:getCode(),targetUserId:data.targetUserId});
     deliver(state);
+    notifyAction("hunter",true,"تم تأكيد طلقة الصياد من الخادم");
    }catch(error){
+    notifyAction("hunter",false,"لم تُنفّذ الطلقة: "+error.message);
     setError("تعذّر تنفيذ طلقة الصياد: "+error.message);
    }finally{nightBusy=false}
    return;
@@ -68,7 +75,9 @@ function bind({rooms,getCode,getRemote,setError,render}){
    try{
     const state=await rooms.request("vote",{code:getCode(),targetUserId:data.targetUserId??null});
     deliver(state);
+    notifyAction("vote",true,"تم تسجيل تصويتك بنجاح");
    }catch(error){
+    notifyAction("vote",false,"لم يُسجّل التصويت: "+error.message);
     setError("تعذّر تسجيل التصويت: "+error.message);
    }finally{voteBusy=false}
    return;
@@ -80,7 +89,9 @@ function bind({rooms,getCode,getRemote,setError,render}){
      code:getCode(),action:data.action,targetUserId:data.targetUserId??null
     });
     deliver(state);
+    notifyAction("night",true,"تم تأكيد قرارك من الخادم");
    }catch(error){
+    notifyAction("night",false,"لم يُنفّذ قرارك: "+error.message);
     setError("تعذّر تنفيذ دورك الليلي: "+error.message);
    }finally{nightBusy=false}
    return;
