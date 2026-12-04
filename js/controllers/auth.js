@@ -38,7 +38,7 @@ function create(d){
    ]);
    if(account?.user&&!account.user.is_anonymous){
     let playerName=account.profile?.display_name||account.user.user_metadata?.display_name||account.user.email?.split("@")[0]||"لاعب";
-    try{const saved=await rooms.saveProfile(playerName);playerName=saved?.display_name||playerName;d.setAvatar(saved?.avatar_url||account.profile?.avatar_url||"")}
+    try{const saved=await Promise.race([rooms.saveProfile(playerName),new Promise((_,reject)=>window.setTimeout(()=>reject(new Error("profile_save_timeout")),10000))]);playerName=saved?.display_name||playerName;d.setAvatar(saved?.avatar_url||account.profile?.avatar_url||"")}
     catch(error){d.setAvatar(account.profile?.avatar_url||"");console.warn("Profile bootstrap failed",error)}
     d.setName(playerName);try{localStorage.setItem("lg_name",playerName)}catch{}d.setScreen("lobby");
    }else{
