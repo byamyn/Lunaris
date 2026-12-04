@@ -4236,3 +4236,17 @@ body[data-scr="vault"] .vault-character-item{width:min(100%,230px)}
 body[data-scr="vault"] .vault-character-item .vault-item-art{aspect-ratio:4/5;display:grid;place-items:center;background:radial-gradient(ellipse,rgba(160,32,240,.16),rgba(0,0,0,.48) 70%)}
 body[data-scr="vault"] .vault-character-item .vault-item-art img{display:none}
 body[data-scr="vault"] .vault-character-item .vault-item-art:after{content:"";display:block;width:76%;height:94%;background-image:url("./assets/lunaris-lobby-character.webp");background-repeat:no-repeat;background-size:400% 400%;background-position:0 0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.65));animation:lobby-character-idle .9s steps(4,end) infinite}
+
+
+/* Cover layering fix: the cover is a fitted background; player identity stays above it. */
+body[data-scr="vault"] .vault-preview{position:relative;isolation:isolate;overflow:hidden}
+body[data-scr="vault"] .vault-preview-cover{z-index:0!important;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1}
+body[data-scr="vault"] .vault-preview-shade{z-index:1!important;inset:0;background:linear-gradient(90deg,rgba(5,3,12,.78),rgba(5,3,12,.58) 52%,rgba(5,3,12,.72))}
+body[data-scr="vault"] .vault-preview-player{position:relative;z-index:2;min-height:142px}
+body[data-scr="vault"] .vault-preview-avatar,
+body[data-scr="vault"] .vault-preview-meta,
+body[data-scr="vault"] .vault-preview-caption{position:relative;z-index:3}
+body[data-scr="lobby"] .lobby-top .hud{position:relative;isolation:isolate;overflow:hidden}
+body[data-scr="lobby"] .lobby-top .hud-cover{z-index:0!important;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.48}
+body[data-scr="lobby"] .lobby-top .hud::after{z-index:1!important;background:linear-gradient(90deg,rgba(5,3,10,.82),rgba(5,3,10,.64))}
+body[data-scr="lobby"] .lobby-top .hud>*{position:relative;z-index:2}
