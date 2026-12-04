@@ -4240,13 +4240,13 @@ body[data-scr="vault"] .vault-character-item .vault-item-art:after{content:"";di
 
 /* Cover layering fix: the cover is a fitted background; player identity stays above it. */
 body[data-scr="vault"] .vault-preview{position:relative;isolation:isolate;overflow:hidden}
-body[data-scr="vault"] .vault-preview-cover{z-index:0!important;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1}
+body[data-scr="vault"] .vault-preview-cover{z-index:0!important;inset:0;width:100%;height:100%;background-position:center;background-size:100% 100%;background-repeat:no-repeat;opacity:1}
 body[data-scr="vault"] .vault-preview-shade{z-index:1!important;inset:0;background:linear-gradient(90deg,rgba(5,3,12,.78),rgba(5,3,12,.58) 52%,rgba(5,3,12,.72))}
 body[data-scr="vault"] .vault-preview-player{position:relative;z-index:2;min-height:142px}
 body[data-scr="vault"] .vault-preview-avatar,
 body[data-scr="vault"] .vault-preview-meta,
 body[data-scr="vault"] .vault-preview-caption{position:relative;z-index:3}
 body[data-scr="lobby"] .lobby-top .hud{position:relative;isolation:isolate;overflow:hidden}
-body[data-scr="lobby"] .lobby-top .hud-cover{z-index:0!important;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.48}
+body[data-scr="lobby"] .lobby-top .hud-cover{z-index:0!important;inset:0;width:100%;height:100%;object-fit:fill;object-position:center;opacity:.48}
 body[data-scr="lobby"] .lobby-top .hud::after{z-index:1!important;background:linear-gradient(90deg,rgba(5,3,10,.82),rgba(5,3,10,.64))}
 body[data-scr="lobby"] .lobby-top .hud>*{position:relative;z-index:2}
