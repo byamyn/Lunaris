@@ -4250,3 +4250,8 @@ body[data-scr="lobby"] .lobby-top .hud{position:relative;isolation:isolate;overf
 body[data-scr="lobby"] .lobby-top .hud-cover{z-index:0!important;inset:0;width:100%;height:100%;object-fit:fill;object-position:center;opacity:.48}
 body[data-scr="lobby"] .lobby-top .hud::after{z-index:1!important;background:linear-gradient(90deg,rgba(5,3,10,.82),rgba(5,3,10,.64))}
 body[data-scr="lobby"] .lobby-top .hud>*{position:relative;z-index:2}
+
+
+/* Keep the vault equip action pinned to the viewport while the gallery scrolls. */
+body[data-scr="vault"] #app{height:auto!important;min-height:100dvh!important;overflow:visible!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+body[data-scr="vault"] .vault-action-bar{position:fixed!important;left:50%!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;z-index:999!important}
