@@ -3610,3 +3610,26 @@ body[data-scr="lobby"] .lobby-character {
   filter:none !important;
   -webkit-filter:none !important;
 }
+
+
+/* Lobby character: restrained color, contrast, and lantern-side violet light. */
+body[data-scr="lobby"] .lobby-character {
+  filter:saturate(.75) brightness(.92) contrast(1.05)
+    drop-shadow(-6px 0 10px rgba(150,90,255,.35)) !important;
+  -webkit-filter:saturate(.75) brightness(.92) contrast(1.05)
+    drop-shadow(-6px 0 10px rgba(150,90,255,.35)) !important;
+}
+
+/* Ground shadow beneath the character, kept within the character stage. */
+body[data-scr="lobby"] .lobby-stage::after {
+  left:20% !important;
+  right:20% !important;
+  bottom:-6px !important;
+  width:auto !important;
+  height:22px !important;
+  border-radius:50% !important;
+  background:radial-gradient(ellipse,rgba(0,0,0,.65),transparent 70%) !important;
+  box-shadow:none !important;
+  filter:none !important;
+  z-index:-1 !important;
+}
