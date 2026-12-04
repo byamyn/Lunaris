@@ -7,7 +7,7 @@ const output = join(root, "public");
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 
-for (const file of ["index.html", "styles.css", "admin.html", "admin.css", "admin.js", "js", "assets"]) {
+for (const file of ["index.html", "styles.css", "admin.html", "admin.css", "admin.js", "Lunaris-forest.html", "js", "assets"]) {
   await cp(join(root, file), join(output, file), { recursive: true });
 }
 
