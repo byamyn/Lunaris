@@ -47,7 +47,6 @@ function renderWait({e,ROST,cfg,remote,code,HOST,ME,esc,gameStarted=false}) {
     <div class="wait-rule"><small>النقاش</small><b>${cfg.d} ثانية</b></div>
     <div class="wait-rule"><small>التصويت</small><b>${cfg.v} ثانية</b></div>
     <div class="wait-rule"><small>النتائج</small><b>${cfg.pv?"علنية":"سرية"}</b></div>
-    <div class="wait-rule"><small>هوية الخارج</small><b>${cfg.rr?"تُكشف":"مخفية"}</b></div>
    </div>
   </section>
   <footer class="wait-footer">
