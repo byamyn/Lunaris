@@ -7,17 +7,12 @@ function bind(ctx){
   if(!control)return;
   switch(control.dataset.a){
    case"forest-start":
-    ctx.G=null;
+    if(!ctx.remote||!ctx.code){ctx.err="أنشئ غرفة أو انضم إلى غرفة أولاً.";ctx.scr="play";ctx.render();break;}
     ctx.err="";
-    ctx.scr="forest";
-    ctx.render();
+    ctx.roomSession.startGame().catch(error=>{ctx.err=error.message==="not_enough_players"?"تحتاج الغرفة إلى 6 لاعبين حقيقيين على الأقل لبدء المباراة.":error.message==="host_only"?"المضيف وحده يستطيع بدء المباراة.":"تعذّر بدء المباراة: "+error.message;ctx.render()});
     break;
    case"forest-back":
-    ctx.G=null;
-    ctx.err="";
-    ctx.scr="lobby";
-    ctx.render();
-    break;
+    ctx.err="";ctx.scr="wait";ctx.render();break;
   }
  });
 }
