@@ -26,11 +26,12 @@ function renderPublicRooms({rooms,roomsLoading,esc}) {
  return head+'<ul class="pl public-rooms-list">'+list+'</ul>';
 }
 function renderPlay() {
- return `<section class="hero play-hub play-disabled">
-  <header class="play-heading"><span class="play-kicker">LUNARIS · MULTIPLAYER</span><h1>العب الآن</h1></header>
-  <div class="card play-disabled-card">
-   <p>تمت إزالة نظام المباراة القديم.</p>
-   <p class="mute">سيبقى هذا القسم جاهزاً لربط نظام اللعب الجديد داخل الخريطة.</p>
+ return `<section class="hero play-hub forest-entry">
+  <header class="play-heading"><span class="play-kicker">LUNARIS · FOREST MODE</span><h1>قرية الغابة</h1><p>ادخل إلى ساحة اللعب الجديدة</p></header>
+  <div class="card forest-entry-card">
+   <div class="forest-entry-art" aria-hidden="true"></div>
+   <div class="forest-entry-copy"><strong>نظام الخريطة الجديد</strong><span>حركة حرة داخل القرية، مهام، أدوار ومراحل المباراة</span><small>نسخة تجريبية محلية · 6 إلى 18 لاعباً آلياً/افتراضياً</small></div>
+   <button class="btn go forest-launch-button" type="button" data-a="forest-start">دخول الخريطة</button>
   </div>
   <button class="link play-back" type="button" data-a="back">العودة إلى الردهة</button>
  </section>`;
