@@ -4460,3 +4460,25 @@ body[data-scr="vault"] .vault-item.is-equipped{
     0 0 12px rgba(177,75,255,.38),
     inset 0 0 0 1px rgba(177,75,255,.16)!important;
 }
+
+
+/* Vault locked placeholders: compact lock tile with only its unlock condition. */
+body[data-scr="vault"] .vault-item.is-locked{
+  gap:4px!important;
+  padding:6px!important;
+}
+body[data-scr="vault"] .vault-item.is-locked .vault-item-art{
+  height:58px!important;
+  min-height:58px!important;
+  aspect-ratio:auto!important;
+}
+body[data-scr="vault"] .vault-item.is-locked .vault-lock-caption,
+body[data-scr="vault"] .vault-item.is-locked>strong{display:none!important}
+body[data-scr="vault"] .vault-item.is-locked .vault-lock-condition{
+  display:block!important;
+  min-height:1.5em!important;
+  margin:0!important;
+  text-align:center!important;
+  line-height:1.4!important;
+  font-size:.68rem!important;
+}
