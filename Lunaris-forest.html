@@ -436,6 +436,11 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   window.addEventListener('message', function (event) {
     if (event.origin !== location.origin || event.source !== window.parent) return;
     if (event.data && event.data.type === 'lunaris:state') applyOnlineState(event.data.state);
+    if (event.data && event.data.type === 'lunaris:load-error') {
+      var loadMessage=document.getElementById('load');
+      loadMessage.style.display='flex';
+      loadMessage.textContent=event.data.message||'تعذّر تحميل المباراة. ارجع إلى غرفة الانتظار وحاول مجدداً.';
+    }
     if (event.data && event.data.type === 'lunaris:position') applyOnlinePosition(event.data.position);
     if (event.data && event.data.type === 'lunaris:action-result') toast(event.data.message || (event.data.ok ? 'تم تأكيد القرار' : 'تعذّر تنفيذ القرار'));
   });
@@ -568,10 +573,15 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   }
   function applyOnlineState(state) {
     var firstOnlineState = !onlineReady, previousPhase = phase, previousTurnIndex = onlineTurnIndex;
-    if (!onlineMode || !state || !state.game || !state.self || !state.self.role) return;
+    if (!onlineMode) return;
+    if (!state || !state.game || !state.self || !state.self.role) {
+      document.getElementById('load').style.display='flex';
+      document.getElementById('load').textContent='وصلت استجابة غير مكتملة للمباراة. ارجع إلى غرفة الانتظار وأعد الدخول.';
+      return;
+    }
     var players = state.game.players || [];
     var me = players.find(function (p) { return p.userId === state.self.userId; });
-    if (!me) { document.getElementById('load').textContent = 'لم يتم العثور على مقعدك في المباراة'; return; }
+    if (!me) { document.getElementById('load').style.display='flex'; document.getElementById('load').textContent = 'لم يتم العثور على مقعدك في هذه المباراة. أعد الدخول إلى الغرفة بحسابك.'; return; }
     var ordered = [me].concat(players.filter(function (p) { return p.userId !== me.userId; }).sort(function (a, b) { return a.seat - b.seat; }));
     GP = ordered.map(function (p, index) {
       var spawn = map.spawns[Math.max(0, Math.min(map.spawns.length - 1, (p.seat || index + 1) - 1))] || map.start;
