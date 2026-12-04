@@ -1,10 +1,10 @@
 /* Character ground alignment: keep the sprite's feet on the visible floor/platform. */
 body[data-scr="lobby"] .lobby-character {
-  top: 48%;
+  top: 54%;
 }
 @media (max-width: 390px) {
   body[data-scr="lobby"] .lobby-character {
-    top: 48%;
+    top: 54%;
   }
 }
 body[data-scr="prof"] .profile-character {
