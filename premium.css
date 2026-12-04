@@ -2032,7 +2032,7 @@ body[data-scr="lobby"] .lobby-character{
   height:min(41vw,174px);
   transform:translate(-50%,-50%);
   pointer-events:none;
-  background-image:url("/assets/lunaris-lobby-character.webp");
+  background-image:url("./assets/lunaris-lobby-character.webp");
   background-repeat:no-repeat;
   background-size:400% 400%;
   background-position:0 0;
