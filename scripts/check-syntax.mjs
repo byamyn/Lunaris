@@ -121,7 +121,7 @@ if (!roomRealtimeMigration.includes("can_receive_lunaris_room_broadcast") || !ro
 console.log(`Syntax checks passed for ${files.length} JavaScript files; legacy removal and multiplayer bridge guards passed.`);
 
 const forestGame = await readFile("Lunaris-forest.html", "utf8");
-if (!forestGame.includes('id="joystick"') || !forestGame.includes("joystickEl.setPointerCapture") || !forestGame.includes("var limit=34")) {
+if (!forestGame.includes('id="joystick"') || !forestGame.includes("joystickEl.setPointerCapture") || !forestGame.includes("limit=34")) {
   throw new Error("Mobile movement must use a bounded, dedicated virtual joystick.");
 }
 if (!forestGame.includes('id="round-result"') || !forestGame.includes('id="event-log"') || !forestGame.includes("renderEventLog(state.game.events || [])")) {
