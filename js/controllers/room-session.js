@@ -5,8 +5,8 @@ function create(d){
  function applyRemoteState(data){
   if(!d.getRemote())return;
   if(data?.game){
-   if(d.getScreen()!=="forest")d.setScreen("forest");
-   d.onGameState(data);d.render();return;
+   if(d.getScreen()!=="forest"){d.setScreen("forest");d.render();}
+   d.onGameState(data);return;
   }
   if(d.getScreen()==="forest")return;
   const room=data.room||null;
@@ -49,7 +49,8 @@ function create(d){
  async function startGame(){
   await ensureRemote();
   const result=await rooms.request("start");
-  d.setScreen("forest");d.onGameState(result);d.render();
+  if(d.getScreen()!=="forest"){d.setScreen("forest");d.onGameState(result);d.render()}
+  else d.onGameState(result);
   return result;
  }
  function leave(){
