@@ -4255,3 +4255,18 @@ body[data-scr="lobby"] .lobby-top .hud>*{position:relative;z-index:2}
 /* Keep the vault equip action pinned to the viewport while the gallery scrolls. */
 body[data-scr="vault"] #app{height:auto!important;min-height:100dvh!important;overflow:visible!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 body[data-scr="vault"] .vault-action-bar{position:fixed!important;left:50%!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;z-index:999!important}
+
+
+/* Keep cover artwork strictly behind player identity in vault preview and lobby HUD. */
+body[data-scr="vault"] .vault-preview{position:relative!important;isolation:isolate!important;overflow:hidden}
+body[data-scr="vault"] .vault-preview-cover{position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important}
+body[data-scr="vault"] .vault-preview-shade{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important}
+body[data-scr="vault"] .vault-preview-player{position:relative!important;z-index:2!important}
+body[data-scr="vault"] .vault-preview-avatar,
+body[data-scr="vault"] .vault-preview-meta,
+body[data-scr="vault"] .vault-preview-caption{z-index:3!important}
+body[data-scr="lobby"] .lobby-top .hud{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+body[data-scr="lobby"] .lobby-top .hud>.hud-cover{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;pointer-events:none!important}
+body[data-scr="lobby"] .lobby-top .hud::after{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important}
+body[data-scr="lobby"] .lobby-top .hud>.pav,
+body[data-scr="lobby"] .lobby-top .hud>.hn{position:relative!important;z-index:2!important}
