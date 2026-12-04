@@ -3603,3 +3603,10 @@ body[data-scr="lobby"] .lobby-stage::after {
   box-shadow:none !important;
   filter:blur(1px) !important;
 }
+
+
+/* Lobby: remove the added character color grading and rim-light effects. */
+body[data-scr="lobby"] .lobby-character {
+  filter:none !important;
+  -webkit-filter:none !important;
+}
