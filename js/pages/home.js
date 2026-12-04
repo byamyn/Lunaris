@@ -5,6 +5,7 @@ function renderLobby({sv,esc,profileAvatar,myName,err}) {
 <header class="lobby-top">
   <button class="hud" type="button" data-a="prof" aria-label="فتح الملف الشخصي"><span class="pav">${profileAvatar?`<img src="${esc(profileAvatar)}" alt="" loading="lazy">`:esc((myName||"ل").trim().slice(0,1))}</span><span class="hn"><b>${esc(myName)}</b><small>المستوى ${lv}</small><span class="hud-xp" aria-hidden="true"><i style="width:${xp}%"></i></span></span></button>
 </header>
+<div class="lobby-brand" aria-label="لوناريس"><span>لوناريس</span></div>
 <div class="lobby-stage" aria-hidden="true"><div class="lobby-stage-character"></div><div class="lobby-character"></div></div>
 <div class="lobby-feedback">${e}</div>
 <nav class="dock lobby-rail" aria-label="التنقل الرئيسي">
