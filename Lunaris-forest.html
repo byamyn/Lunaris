@@ -415,6 +415,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   window.addEventListener('message', function (event) {
     if (event.origin !== location.origin || event.source !== window.parent) return;
     if (event.data && event.data.type === 'lunaris:state') applyOnlineState(event.data.state);
+    if (event.data && event.data.type === 'lunaris:position') applyOnlinePosition(event.data.position);
   });
   var map = Forest.buildMap(), nav = Forest.buildNav(map), sight = Forest.buildSight(map), view = null;
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -499,7 +500,8 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
         id: index, userId: p.userId, name: p.name, seat: p.seat,
         role: p.userId === me.userId ? state.self.role : (teammate ? 'wolf' : 'villager'),
         alive: p.alive !== false, x: Number.isFinite(p.x) ? p.x : spawn.x,
-        y: Number.isFinite(p.y) ? p.y : spawn.y, dx: 0, dy: 1, mv: false, walk: 0
+        y: Number.isFinite(p.y) ? p.y : spawn.y, targetX: Number.isFinite(p.x) ? p.x : spawn.x,
+        targetY: Number.isFinite(p.y) ? p.y : spawn.y, dx: 0, dy: 1, mv: false, walk: 0, remoteMoving: false
       };
     });
     role = state.self.role;
@@ -518,6 +520,17 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     document.getElementById('load').style.display = 'none';
     announce('تم الاتصال بالغرفة · دورك: ' + RN[role], 4500);
     if (!onlineFrameStarted) { onlineFrameStarted = true; requestAnimationFrame(frame); }
+  }
+  function applyOnlinePosition(position) {
+    if (!onlineMode || !onlineReady || !position || !position.userId) return;
+    var player = GP.find(function (p) { return p.userId === position.userId; });
+    if (!player || player.id === 0) return;
+    var x = Number(position.x), y = Number(position.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    player.targetX = x; player.targetY = y;
+    player.dx = Number(position.dx) || player.dx;
+    player.dy = Number(position.dy) || player.dy;
+    player.remoteMoving = !!position.moving;
   }
   function winner() { var a = liveP(), w = a.filter(function (p) { return p.role === 'wolf'; }).length; if (!w) return 'v'; return w >= a.length - w ? 'w' : null; }
   function finish(next) { var w = winner(); if (w) endGame(w); else next(); }
@@ -700,7 +713,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   });
   document.getElementById('bRole').addEventListener('click', function () { toast(RN[role] + ': ' + RH[role]); });
 
-  var last = 0, lastRoom = '';
+  var last = 0, lastRoom = '', lastMoveSentAt = 0, lastMoveWasActive = false;
   function frame(ms) {
     var t = ms / 1000, rawDt = t - last, dt = Math.min(.05, rawDt); last = t;
     NOW = t; if (!phEnd) phEnd = t + DAY_SEC;
@@ -727,6 +740,25 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     P.mv = vm > .05 && Math.hypot(P.x - ox, P.y - oy) > .05;
     if (vm > .05) { P.dx = vx / vm; P.dy = vy / vm; }
     if (P.mv) P.walk += dt * 11;
+    if (onlineMode && onlineReady) {
+      var shouldSendMove = P.mv && t - lastMoveSentAt >= .35;
+      var shouldSendStop = !P.mv && lastMoveWasActive;
+      if (shouldSendMove || shouldSendStop) {
+        window.parent.postMessage({
+          type: 'lunaris:move', x: P.x, y: P.y, dx: P.dx, dy: P.dy, moving: P.mv
+        }, location.origin);
+        lastMoveSentAt = t; lastMoveWasActive = P.mv;
+      }
+    }
+    if (onlineMode) GP.forEach(function (p) {
+      if (p.id === 0 || !Number.isFinite(p.targetX) || !Number.isFinite(p.targetY)) return;
+      var rx = p.targetX - p.x, ry = p.targetY - p.y, rd = Math.hypot(rx, ry);
+      if (rd > .8) {
+        var rs = Math.min(rd, 190 * dt);
+        p.x += rx / rd * rs; p.y += ry / rd * rs; p.mv = true;
+      } else { p.x = p.targetX; p.y = p.targetY; p.mv = !!p.remoteMoving; }
+      if (p.mv) p.walk += dt * 10;
+    });
     if (!onlineMode && phase === 'day') updateBots(t, dt);
     if (!onlineMode) updateChat(t);
     // التفاعل مع المحطات والممرات السرية
