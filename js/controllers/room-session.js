@@ -34,14 +34,27 @@ function create(d){
   await rooms.init(data=>applyRemoteState(data),connected=>{d.setNet(!connected);if(d.getScreen()!=="forest")d.render()});
   d.setMe(rooms.user.id);
   if(!d.getRemote()){
-   d.setRemote(true);
    try{
     const resumed=await rooms.request("resume");
-    d.setCode(resumed.code||resumed.room?.code||d.getCode());
-    if(resumed.room)watchRoom(resumed.room);
-    if(resumed.game){gameStarted=true;d.setScreen("forest");d.onGameState(resumed);d.render()}
-    else if(resumed.room){d.setScreen("wait");d.setRoster((resumed.room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})))}
-   }catch{d.setRemote(false)}
+    const room=resumed.room||null;
+    if(room||resumed.game){
+     d.setRemote(true);
+     d.setCode(resumed.code||room?.code||d.getCode());
+     if(room){
+      watchRoom(room);
+      d.setHost(room.hostId===d.getMe());
+      d.setRoster((room.members||[]).map(m=>({id:m.id,name:m.name,seat:m.seat})));
+      const cfg=d.getConfig();
+      d.setConfig({...cfg,d:room.settings?.discussionSec||120,v:room.settings?.voteSec||45,pv:room.settings?.publicVotes?1:0,rr:room.settings?.revealRoles?1:0,pub:room.settings?.public?1:0,n:room.settings?.playerCount||cfg.n,fill:room.settings?.fillBots?1:0});
+     }
+     if(resumed.game){gameStarted=true;d.setScreen("forest");d.onGameState(resumed);d.render()}
+     else if(room){d.setScreen("wait");d.render()}
+    }else{
+     d.setRemote(false);
+    }
+   }catch{
+    d.setRemote(false);
+   }
   }
  }
  async function connect(code,host){
