@@ -10,7 +10,7 @@ function renderVault({esc,vaultTab,vaultLoading,vaultError,vaultAssets,profileAv
  const avList=tab==="avatars"?assets:tab==="covers"?other:(vaultAssets?.avatars||[]),cvList=tab==="covers"?assets:tab==="avatars"?other:(vaultAssets?.covers||[]);
  const avatar=avList.find(x=>x.asset_key===avKey)||avList.find(x=>x.asset_key==="default-profile")||avList[0];
  const cover=cvList.find(x=>x.asset_key===cvKey)||cvList.find(x=>x.asset_key==="default-profile-cover")||cvList[0];
- const avatarUrl=(tab==="avatars"?(chosen?.imageUrl||profileAvatar):(avatar?.imageUrl||profileAvatar))||"",coverUrl=cover?.imageUrl||"";
+ const avatarUrl=(tab==="avatars"?(chosen?.imageUrl||profileAvatar):(avatar?.imageUrl||profileAvatar))||"",coverUrl=(tab==="covers"?(chosen?.imageUrl||profileCover):(cover?.imageUrl||profileCover))||"";
  let stats={};try{stats=JSON.parse(localStorage.getItem("lg_stats")||"{}")}catch{}
  const level=Math.floor((Number(stats.p)||0)/3)+1,total=tab==="characters"?1:Math.max(8,assets.length),selectedIndex=Math.max(0,assets.findIndex(x=>x.asset_key===selected)),count=tab==="characters"?1:(assets.length?Math.min(selectedIndex+1,total):0);
  const cards=Array.from({length:total},(_,i)=>assets[i]||null).map((item,i)=>{
