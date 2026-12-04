@@ -73,5 +73,22 @@ if (edge.includes("game_system_removed") || !edge.includes('event === "start"') 
 if (!html.includes("forest-bridge.js")) {
   throw new Error("Forest bridge must be loaded by index.html.");
 }
+if (!bridge.includes('rooms.request("move"') || !bridge.includes("lunaris:move")) {
+  throw new Error("Forest movement must pass through the authenticated server endpoint.");
+}
+if (!forest.includes("lunaris:position") || !forest.includes("applyOnlinePosition(position)")) {
+  throw new Error("Forest must apply room-channel position updates to remote players.");
+}
+const roomsClient = await readFile("js/rooms.js", "utf8");
+if (!roomsClient.includes("subscribeRoom") || !roomsClient.includes('client.channel("room:"+nextCode')) {
+  throw new Error("Room members must subscribe to their authorized private movement channel.");
+}
+if (!edge.includes('event === "move"') || !edge.includes("move_too_fast")) {
+  throw new Error("The server must validate movement speed before broadcasting positions.");
+}
+const roomRealtimeMigration = await readFile("supabase/migrations/20261204132840_lunaris_room_realtime_broadcast_authorization.sql", "utf8");
+if (!roomRealtimeMigration.includes("can_receive_lunaris_room_broadcast") || !roomRealtimeMigration.includes("for select")) {
+  throw new Error("Private room movement broadcasts must be restricted to active members.");
+}
 
 console.log(`Syntax checks passed for ${files.length} JavaScript files; legacy removal and multiplayer bridge guards passed.`);
