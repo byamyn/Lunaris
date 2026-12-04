@@ -42,7 +42,13 @@ function bind({rooms,getCode,getRemote,setError,render}){
     deliver(state);
    }catch(error){
     if(error.message==="conflict"){
-     try{deliver(await rooms.request("state",{code:getCode()}));}catch(refreshError){setError("تعذّر تحديث حالة المباراة: "+refreshError.message);}
+     try{
+      const fresh=await rooms.request("state",{code:getCode()});
+      deliver(fresh);
+      if(fresh?.game&&Number(fresh.game.deadline||0)<=Date.now()){
+       deliver(await rooms.request("tick",{code:getCode()}));
+      }
+     }catch(refreshError){setError("تعذّر تحديث حالة المباراة: "+refreshError.message);}
     }else setError("تعذّر تحديث مرحلة المباراة: "+error.message);
    }finally{tickBusy=false}
    return;
