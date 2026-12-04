@@ -30,12 +30,17 @@ function renderPlay({e,rooms,roomsLoading,esc}) {
   <header class="play-heading"><span class="play-kicker">LUNARIS · MULTIPLAYER</span><h1>قرية الغابة</h1><p>أنشئ غرفة أو انضم إلى لاعبين آخرين</p></header>
   ${e||""}
   <div class="card forest-entry-card">
-   <div class="forest-entry-copy"><strong>الغرف العامة</strong><span>اختر غرفة متاحة للانضمام إليها</span></div>
-   ${renderPublicRooms({rooms:rooms||[],roomsLoading:!!roomsLoading,esc})}
-   <div class="play-room-actions">
-    <button class="btn go forest-launch-button" type="button" data-a="mk">إنشاء غرفة</button>
-    <div class="play-join-row"><input id="join-code" type="text" maxlength="4" inputmode="text" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="btn public-join" type="button" data-a="join">انضمام</button></div>
-   </div>
+   <section class="play-public-panel">
+    <div class="play-section-heading"><span class="play-section-index">01</span><h2>الغرف العامة</h2></div>
+    ${renderPublicRooms({rooms:rooms||[],roomsLoading:!!roomsLoading,esc})}
+   </section>
+   <section class="play-join-panel">
+    <div class="play-section-heading"><span class="play-section-index">02</span><h2>دخول غرفة</h2></div>
+    <div class="play-room-actions">
+     <button class="btn go forest-launch-button" type="button" data-a="mk">إنشاء غرفة</button>
+     <div class="play-join-row"><input id="join-code" type="text" maxlength="4" inputmode="text" autocomplete="off" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="btn public-join" type="button" data-a="join">انضمام</button></div>
+    </div>
+   </section>
   </div>
   <button class="link play-back" type="button" data-a="back">العودة إلى الردهة</button>
  </section>`;
