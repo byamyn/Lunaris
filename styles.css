@@ -4450,3 +4450,13 @@ body[data-scr="vault"] .vault-preview>.hn small{font-size:.8rem!important}
     flex-basis:68px!important;width:68px!important;height:68px!important;
   }
 }
+
+
+/* Vault: make the equipped item unmistakable before its status label is read. */
+body[data-scr="vault"] .vault-item.is-equipped{
+  border:2px solid #B14BFF!important;
+  box-shadow:
+    0 0 0 1px rgba(177,75,255,.42),
+    0 0 12px rgba(177,75,255,.38),
+    inset 0 0 0 1px rgba(177,75,255,.16)!important;
+}
