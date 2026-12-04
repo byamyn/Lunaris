@@ -566,13 +566,28 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
         onlineLastResultKey = resultKey;
         if (result.type === 'vote') {
           var votedOut = GP.find(function (p) { return p.userId === result.eliminatedId; });
-          toast(votedOut ? 'تم نفي ' + pname(votedOut) : 'تعادل الأصوات، لا نفي اليوم');
+          var voteText = votedOut ? 'تم نفي ' + pname(votedOut) : 'تعادل الأصوات، لا نفي اليوم';
+          if (result.revealedRole && votedOut) voteText += ' · دوره: ' + (RN[result.revealedRole] || result.revealedRole);
+          announce(voteText, 4500);
+          if (Array.isArray(state.game.voteBreakdown) && state.game.voteBreakdown.length) {
+            var breakdownText = state.game.voteBreakdown.map(function (vote) {
+              return (vote.voterName || 'لاعب') + ' ← ' + (vote.targetName || 'امتناع');
+            }).join(' | ');
+            announce('تفاصيل التصويت: ' + breakdownText, 7000);
+          }
         } else {
           var killedNames = (result.killed || []).map(function (id) {
             var deadPlayer = GP.find(function (p) { return p.userId === id; });
             return deadPlayer ? pname(deadPlayer) : '';
           }).filter(Boolean);
-          toast(killedNames.length ? 'مات الليلة: ' + killedNames.join(' و ') : 'ليلة هادئة، لم يمت أحد');
+          var nightText = killedNames.length ? 'مات الليلة: ' + killedNames.join(' و ') : 'ليلة هادئة، لم يمت أحد';
+          if (Array.isArray(result.revealedRoles) && result.revealedRoles.length) {
+            nightText += ' · ' + result.revealedRoles.map(function (entry) {
+              var revealedPlayer = GP.find(function (p) { return p.userId === entry.userId; });
+              return (revealedPlayer ? pname(revealedPlayer) : 'لاعب') + ': ' + (RN[entry.role] || entry.role);
+            }).join('، ');
+          }
+          announce(nightText, 6000);
         }
       }
     }
