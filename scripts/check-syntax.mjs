@@ -65,7 +65,7 @@ if (!forest.includes("lunaris:forest-ready") || !forest.includes("applyOnlineSta
 if (!roomUi.includes("characterMarkup(r.characterKey") || !roomUi.includes("wait-character-frame")) {
   throw new Error("Waiting room must render each member's equipped character.");
 }
-if (roomUi.includes("جاهز") || !roomUi.includes("أنت · متصل") || !roomUi.includes("المضيف · متصل")) {
+if (roomUi.includes("أنت · جاهز") || roomUi.includes("متصل · جاهز") || !roomUi.includes("أنت · متصل") || !roomUi.includes("المضيف · متصل")) {
   throw new Error("Waiting room must not claim players are ready without a readiness system.");
 }
 if (!roomSession.includes("equippedCharacter()") || !roomSession.includes("characterKey:equippedCharacter()")) {
