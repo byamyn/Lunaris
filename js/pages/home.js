@@ -9,9 +9,9 @@ function renderLobby({sv,esc,profileAvatar,myName,err}) {
 <div class="lobby-stage" aria-hidden="true"><div class="lobby-stage-character"></div><div class="lobby-character"></div></div>
 <div class="lobby-feedback">${e}</div>
 <nav class="dock lobby-rail" aria-label="التنقل الرئيسي">
-  <button type="button" data-a="vault"><i aria-hidden="true">▣</i><span>الخزنة</span></button>
-  <button type="button" data-a="events"><i aria-hidden="true">◇</i><span>الأحداث</span></button>
-  <button type="button" data-a="settings"><i aria-hidden="true">⚙</i><span>الإعدادات</span></button>
+  <button type="button" data-a="vault" aria-label="الخزنة"><i class="rail-icon rail-vault" aria-hidden="true"></i><span>الخزنة</span></button>
+  <button type="button" data-a="events" aria-label="الأحداث" data-new="false"><i class="rail-icon rail-events" aria-hidden="true">✦</i><span>الأحداث</span></button>
+  <button type="button" data-a="settings" aria-label="الإعدادات"><i class="rail-icon rail-settings" aria-hidden="true">⚙</i><span>الإعدادات</span></button>
 </nav>
 <button class="btn go play lobby-play" type="button" data-a="play">العب الآن</button>
 </section>`;
