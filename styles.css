@@ -3525,3 +3525,12 @@ body[data-scr="lobby"] .lobby-character {
     width:clamp(129px,35vw,154px) !important;
   }
 }
+
+
+/* Lobby: remove the purple backdrop panel behind the character. */
+body[data-scr="lobby"] .lobby-stage-character {
+  display:none !important;
+  background:none !important;
+  filter:none !important;
+  box-shadow:none !important;
+}
