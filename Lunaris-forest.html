@@ -1052,18 +1052,40 @@ remove test event handlers  // ---------- مواضع اللاعبين وحركة
   }
 
   var img = new Image();
-  var hero = new Image(), hero2 = new Image(), left = 3;
-  img.onload = hero.onload = hero2.onload = function () {
-    if (--left) return;
-    view = ForestView(map, img, [hero, hero2]); resize();
-    if (onlineMode) {
-      document.getElementById('load').textContent = 'جارٍ الاتصال بالمباراة…';
-      window.parent.postMessage({ type: 'lunaris:forest-ready', roomCode: onlineCode }, location.origin);
-    } else {
-      document.getElementById('load').style.display = 'none'; newGame(); requestAnimationFrame(frame);
+  var hero = new Image(), hero2 = new Image();
+  var assetsReady = { map:false, hero:false, hero2:false }, assetsFailed = false, assetTimer = 0;
+  function finishForestBoot() {
+    if (assetsFailed || !assetsReady.map || !assetsReady.hero || !assetsReady.hero2 || view) return;
+    clearTimeout(assetTimer);
+    try {
+      view = ForestView(map, img, [hero, hero2]); resize();
+      if (onlineMode) {
+        document.getElementById('load').textContent = 'جارٍ الاتصال بالمباراة…';
+        window.parent.postMessage({ type:'lunaris:forest-ready', roomCode:onlineCode }, location.origin);
+      } else {
+        document.getElementById('load').style.display = 'none'; newGame(); requestAnimationFrame(frame);
+      }
+    } catch (error) {
+      assetsFailed = true;
+      document.getElementById('load').textContent = 'تعذّر تهيئة خريطة الغابة: ' + (error.message || 'خطأ غير معروف');
+      console.error('Lunaris forest boot failed', error);
     }
-  };
-  img.onerror = hero.onerror = hero2.onerror = function () { document.getElementById('load').textContent = 'تعذّر تحميل صورة الخريطة'; };
+  }
+  function assetLoaded(key) { assetsReady[key] = true; finishForestBoot(); }
+  function assetFailed(key) {
+    if (assetsFailed) return;
+    assetsFailed = true; clearTimeout(assetTimer);
+    document.getElementById('load').textContent = 'تعذّر تحميل أحد ملفات الغابة (' + key + '). أعد فتح المباراة.';
+    console.error('Lunaris forest asset failed:', key);
+  }
+  img.onload = function(){assetLoaded('map')}; hero.onload = function(){assetLoaded('hero')}; hero2.onload = function(){assetLoaded('hero2')};
+  img.onerror = function(){assetFailed('map')}; hero.onerror = function(){assetFailed('hero')}; hero2.onerror = function(){assetFailed('hero2')};
+  assetTimer = setTimeout(function(){
+    if (!assetsReady.map || !assetsReady.hero || !assetsReady.hero2) {
+      assetsFailed = true;
+      document.getElementById('load').textContent = 'تأخر تحميل ملفات الغابة. تحقق من الاتصال ثم أعد المحاولة.';
+    }
+  }, 18000);
   img.src = window.FOREST_IMG || 'assets/forest.webp';
   hero.src = window.HERO_IMG || 'assets/character.webp';
   hero2.src = window.HERO2_IMG || 'assets/character2.webp';
