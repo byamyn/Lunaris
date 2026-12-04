@@ -1,28 +1,44 @@
-# Lunaris architecture
+# Lunaris — بنية المشروع
 
-Lunaris is a mobile-first Arabic RTL Werewolf game.
+Lunaris لعبة ذئب مستذئب جماعية، بواجهة عربية RTL ومصممة للهواتف.
 
-## Active application
+## نقاط الدخول
 
-- `index.html`, `styles.css`, `premium.css`: the single web interface and its visual overrides.
-- `supabase/functions/_shared/engine.js`: the single source of game rules and player-safe projections. The Vercel build copies it to `public/js/engine.js` for the browser; the Supabase Edge Function imports it directly.
-- `assets/`: static media copied into Vercel's public output by `scripts/prepare-vercel-public.mjs`.
-- `js/app.js`: screens, rendering, local practice mode and interaction.
-- `js/rooms.js`: Supabase Auth, private Realtime state subscription and room requests.
-- `api/config.ts`: exposes only the public Supabase URL and publishable key.
-- `supabase/functions/lunaris-game`: authoritative room and game commands, timers, bots and player-specific state.
-- `supabase/migrations`: database schema and security policies.
+- `index.html`: نقطة دخول اللعبة.
+- `styles.css`: ملف التنسيقات الوحيد لواجهة اللعبة.
+- `admin.html`: لوحة إدارة أصول اللعبة، وتستخدم `admin.css` و`admin.js`.
+- `package.json`: أوامر الفحص وتجهيز ملفات النشر.
 
-## Security boundaries
+## تنظيم المجلدات
 
-- The browser never receives the full authoritative game state.
-- Role-specific information is projected for each authenticated player.
-- Room commands are validated by the Supabase Edge Function.
-- Realtime subscriptions use private per-user channels.
-- The Supabase service-role key must never be exposed to browser code or committed to this repository.
+| المسار | المسؤولية |
+|---|---|
+| `assets/` | صور وخامات اللعبة الثابتة |
+| `js/core/` | الإعدادات والصوت والمؤثرات والشخصيات والإحصائيات والبوتات |
+| `js/pages/` | بناء الشاشات والواجهات |
+| `js/controllers/` | التفاعلات وتدفق اللعب والجلسات |
+| `supabase/functions/` | منطق اللعب الموثوق الذي يعمل على الخادم |
+| `supabase/migrations/` | تغييرات قاعدة البيانات وسياسات الحماية |
+| `scripts/` | تجهيز ملفات الواجهة وإصدار نسخ الأصول |
+| `.github/workflows/` | فحوصات GitHub Actions ونشر GitHub Pages |
+| `docs/` | التوثيق |
 
-## Deployment
+## محرك اللعبة
 
-Vercel serves the static frontend and the small public configuration endpoint. Supabase provides authentication, the authoritative game function, persistence and Realtime broadcasts.
+المصدر الأساسي لقواعد اللعبة هو `supabase/functions/_shared/engine.js`. أثناء تجهيز الواجهة يُنسخ هذا الملف إلى `public/js/engine.js` حتى تستخدمه نسخة المتصفح، بينما تستورده وظيفة Supabase مباشرة. لا تنشئ نسخة يدوية ثانية للمحرك.
 
-Anonymous sign-ins must be enabled in Supabase Auth for guest play.
+## حدود الأمان
+
+- لا تضع مفتاح Supabase من نوع service_role في الواجهة أو المستودع.
+- الواجهة تستخدم عنوان المشروع ومفتاح publishable فقط.
+- أوامر الغرف وتغييرات حالة المباراة الحساسة تُعالج عبر Supabase Edge Function.
+- ملفات `supabase/migrations` سجل ترحيلات تاريخي؛ لا تحذف أو تعِد تسمية ترحيل مطبق. أضف ترحيلاً جديداً عند الحاجة.
+
+## البناء والنشر
+
+- `npm run build`: فحص TypeScript وصياغة JavaScript.
+- `npm run prepare:static`: إنشاء `public/` وإضافة بصمات CSS وJavaScript.
+- `npm run prepare:github-pages`: تجهيز المسارات وإعدادات GitHub Pages.
+- `npm run prepare:vercel`: اسم توافق قديم لتجهيز الواجهة الثابتة، أبقيناه حتى لا نكسر إعداد Vercel.
+
+المجلد `public/` ناتج بناء مؤقت ولا يُرفع إلى Git.
