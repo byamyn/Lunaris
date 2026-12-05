@@ -75,6 +75,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 #cin { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: #fff; background: #1a212a; border: 1px solid #4a4030; border-radius: 999px; padding: 7px 12px; -webkit-user-select: text; user-select: text; }
 #load { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; color: #f0cf7a; background: #060908; }
 </style>
+<link rel="stylesheet" href="./forest-hud.css">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -92,10 +93,11 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
 <div id="toast"></div>
 <div id="chat"><div class="ch"><span>دردشة النقاش</span><span id="ctime"></span></div><div id="cmsgs"></div><form id="cform"><input id="cin" maxlength="140" autocomplete="off" enterkeyhint="send"><button type="submit">إرسال</button></form></div>
 <button id="act"></button>
-<div class="bar">
-  <button id="bView" type="button">الخريطة كاملة</button>
-  <button id="bRole" type="button">الدور: قروي</button>
-  <button id="bEvents" type="button">سجل الأحداث</button>
+<div class="bar" aria-label="أدوات اللعب">
+  <button id="bView" type="button" aria-label="تبديل عرض الخريطة"><svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span class="control-label">الخريطة كاملة</span></button>
+  <button id="bRole" type="button" aria-label="عرض معلومات الدور"><svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span class="control-label">الدور: قروي</span></button>
+  <button id="bPlayers" type="button" aria-label="عرض قائمة اللاعبين" aria-controls="plist" aria-expanded="false"><svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="control-label">اللاعبون</span></button>
+  <button id="bEvents" type="button" aria-label="فتح سجل الأحداث"><svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="control-label">الأحداث</span></button>
 </div>
 
 <!-- ============ الخريطة: بيانات وتصادم / رسم ============ -->
@@ -504,8 +506,13 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   document.getElementById('result-close').addEventListener('click',function(){document.getElementById('round-result').style.display='none';});
 
   var bView = document.getElementById('bView'), roomEl = document.getElementById('room');
-  bView.addEventListener('click', function () { follow = !follow; bView.textContent = follow ? 'الخريطة كاملة' : 'تتبّع اللاعب'; });
+  bView.addEventListener('click', function () { follow = !follow; bView.querySelector('.control-label').textContent = follow ? 'الخريطة كاملة' : 'تتبّع اللاعب'; });
   var bannerEl = document.getElementById('banner'), blk = document.getElementById('blk'), pickEl = document.getElementById('pick'), plistEl = document.getElementById('plist');
+  var bPlayers = document.getElementById('bPlayers');
+  bPlayers.addEventListener('click', function () {
+    var open = plistEl.classList.toggle('is-open');
+    bPlayers.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
   function announce(msg, ms) { bannerEl.textContent = msg; bannerEl.style.opacity = 1; clearTimeout(bannerT); bannerT = setTimeout(function () { bannerEl.style.opacity = 0; }, ms || 2800); }
   function showRoundResult(title, summary, breakdown) {
     document.getElementById('result-title').textContent=title;
@@ -551,13 +558,13 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   function pick1(a) { return a[Math.floor(Math.random() * a.length)]; }
   function label(p) { return pname(p) + (seerKnown[p.id] ? ' (' + (seerKnown[p.id] === 'wolf' ? 'ذئب' : 'بريء') + ')' : '') + (role === 'wolf' && p.role === 'wolf' && p.id !== 0 ? ' (ذئب)' : ''); }
   function escapePickText(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]; }); }
-  function closePick() { pickEl.style.display = 'none'; }
+  function closePick() { pickEl.style.display = 'none'; document.body.classList.remove('hud-pick-open'); }
   function showPick(title, items, cb, extras) {
     pickCb = cb; pickItems = items; pickEx = extras || [];
     var h = '<div class="pt">' + escapePickText(title) + '</div>';
     if (pickEx.length) h += '<div class="pm">' + pickEx.map(function (e, i) { return '<button type="button" data-x="' + i + '"' + (e.dis ? ' disabled' : '') + '>' + escapePickText(e.t) + '</button>'; }).join('') + '</div>';
     h += '<div class="pl">' + items.map(function (it, i) { return '<button type="button" data-i="' + i + '" aria-label="' + escapePickText(it.t) + '"' + (it.dis ? ' disabled' : '') + '><span class="pick-index">' + (i + 1) + '</span><span class="pick-name">' + escapePickText(it.t) + '</span></button>'; }).join('') + '</div>';
-    pickEl.innerHTML = h; pickEl.style.display = 'block';
+    pickEl.innerHTML = h; pickEl.style.display = 'block'; document.body.classList.add('hud-pick-open');
   }
   pickEl.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -570,7 +577,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     GP = rs.map(function (r, k) { return { id: k, role: r, alive: true, x: 0, y: 0, nt: 0, shot: false }; });
     role = GP[0].role; GS = { last: -1, heal: true, pois: true, victim: -1, protect: -1, healed: false, poison: -1, myVote: -2, clue: false, hf: null }; seerKnown = {};
     dayNo = 1; done = {}; night = false; phase = 'day'; phEnd = NOW ? NOW + DAY_SEC : 0; placeAll(); closePick(); busy = null; hudTxt = ''; plTxt = '';
-    document.getElementById('bRole').textContent = 'الدور: ' + RN[role]; announce('دورك: ' + RN[role] + ' — ' + RH[role], 5000);
+    document.getElementById('bRole').querySelector('.control-label').textContent = 'الدور: ' + RN[role]; announce('دورك: ' + RN[role] + ' — ' + RH[role], 5000);
   }
   function applyOnlineState(state) {
     var firstOnlineState = !onlineReady, previousPhase = phase, previousTurnIndex = onlineTurnIndex;
@@ -604,7 +611,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     onlineDeadlineAt = Number(state.game.deadline) || 0;
     phEnd = NOW + Math.max(0, (onlineDeadlineAt - Date.now()) / 1000);
     done = {}; busy = null; seerKnown = {}; onlineReady = true;
-    document.getElementById('bRole').textContent = 'الدور: ' + RN[role];
+    document.getElementById('bRole').querySelector('.control-label').textContent = 'الدور: ' + RN[role];
     ['bNight', 'bCount', 'bHero', 'bDebug', 'bJson'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
     document.getElementById('act').style.display = 'none';
     if (previousPhase !== phase || previousTurnIndex !== onlineTurnIndex) onlineLastTickPhase = '';
@@ -722,6 +729,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     }
     var onlineChat = document.getElementById('chat');
     onlineChat.style.display = phase === 'talk' ? 'flex' : 'none';
+    document.body.classList.toggle('hud-chat-open', phase === 'talk');
     if (phase === 'talk') {
       if (previousPhase !== 'talk') { cmsgs.textContent = ''; onlineChatSeen = Object.create(null); }
       (state.game.chat || []).forEach(function (message) {
@@ -804,7 +812,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   function beginTurn() {
     closePick(); var tr = TURN[turnIdx], me = GP[0], mine = me.alive && me.role === tr; phase = 'turn'; phEnd = NOW + (mine ? TURN_ME : TURN_OTHER);
     if (!mine) botTurn(tr);
-    else { var s0 = map.stations.filter(function (z) { return z.id === 'n_' + tr; })[0]; P.x = s0.x; P.y = s0.y; follow = true; bView.textContent = 'الخريطة كاملة'; humanTurn(tr); }
+    else { var s0 = map.stations.filter(function (z) { return z.id === 'n_' + tr; })[0]; P.x = s0.x; P.y = s0.y; follow = true; bView.querySelector('.control-label').textContent = 'الخريطة كاملة'; humanTurn(tr); }
   }
   function startVote() {
     phase = 'vote'; GS.myVote = -2; closePick();
@@ -878,7 +886,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   function updateChat(t) {
     var on = phase === 'talk';
     if (on !== chatOn) {
-      chatOn = on; chatEl.style.display = on ? 'flex' : 'none';
+      chatOn = on; chatEl.style.display = on ? 'flex' : 'none'; document.body.classList.toggle('hud-chat-open', on);
       if (on) {
         if (!onlineMode) { cmsgs.textContent = ''; cin.value = ''; }
         replyBy = null; chatNext = t + 1.2;
@@ -906,7 +914,16 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   ['keydown', 'keyup'].forEach(function (k) { cin.addEventListener(k, function (e) { e.stopPropagation(); }); });
   // إبقاء حقل الكتابة فوق لوحة مفاتيح الهاتف
   if (window.visualViewport) visualViewport.addEventListener('resize', function () {
-    var hidden = innerHeight - visualViewport.height; chatEl.style.bottom = hidden > 120 ? (hidden + 4) + 'px' : '';
+    var hidden = innerHeight - visualViewport.height;
+    if (hidden > 120) {
+      chatEl.style.top = 'auto';
+      chatEl.style.bottom = (hidden + 6) + 'px';
+      chatEl.style.height = Math.max(150, Math.min(visualViewport.height * .55, 320)) + 'px';
+    } else {
+      chatEl.style.top = '';
+      chatEl.style.bottom = '';
+      chatEl.style.height = '';
+    }
   });
 
   function ray(x, y, a, max) { var dx = Math.cos(a), dy = Math.sin(a), d = 0; while (d < max) { d += 4; if (sight(x + dx * d, y + dy * d)) return d + 9; } return max; }
