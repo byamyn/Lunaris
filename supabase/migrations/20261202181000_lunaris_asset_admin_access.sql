@@ -1,0 +1,1 @@
+-- Migration history is represented by the two preceding timestamped files.
