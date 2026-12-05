@@ -29,6 +29,11 @@ for (const match of css.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi)) {
   await verify(match[2], "styles.css");
 }
 
+const forestHtml = await readFile(join(root, "Lunaris-forest.html"), "utf8");
+for (const match of forestHtml.matchAll(/\b(?:src|href)=(["'])(.*?)\1/gi)) {
+  await verify(match[2], "Lunaris-forest.html");
+}
+
 await verify("Lunaris-forest.html", "index.html");
 
 if (missing.length) {
