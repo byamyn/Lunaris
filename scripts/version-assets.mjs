@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const output = join(process.cwd(), "public");
-const htmlFiles = ["index.html", "admin.html"];
+const htmlFiles = ["index.html", "admin.html", "Lunaris-forest.html"];
 const assetPattern = /\b(href|src)=(["'])([^"']+\.(?:css|js)(?:\?[^"']*)?)\2/gi;
 
 function localAssetPath(reference) {
