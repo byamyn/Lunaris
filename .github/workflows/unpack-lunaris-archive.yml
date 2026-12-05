@@ -7,17 +7,17 @@ permissions:
   contents: write
 
 concurrency:
-  group: unpack-lunaris-empty-workspace
+  group: unpack-lunaris-main
   cancel-in-progress: false
 
 jobs:
   unpack:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout archive branch
+      - name: Checkout main branch
         uses: actions/checkout@v4
         with:
-          ref: empty-workspace
+          ref: main
           fetch-depth: 0
 
       - name: Validate and extract archive
@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f Lunaris-main-v2.zip || {
-            echo "::error::Lunaris-main-v2.zip was not found in empty-workspace."
+            echo "::error::Lunaris-main-v2.zip was not found in main."
             exit 1
           }
 
@@ -86,7 +86,7 @@ jobs:
               )
 
           # Preserve Git metadata, the uploaded archive, and ALL existing GitHub
-          # configuration/workflows on empty-workspace. Never import .github from ZIP.
+          # configuration/workflows on main. Never import .github from ZIP.
           for item in source.iterdir():
               if item.name in {".git", ".github", "Lunaris-main-v2.zip"}:
                   continue
@@ -103,7 +103,7 @@ jobs:
           print("Archive integrity and Lunaris structure checks passed.")
           PY
 
-      - name: Commit extracted project to empty-workspace
+      - name: Commit extracted project to main
         shell: bash
         run: |
           set -euo pipefail
@@ -116,4 +116,4 @@ jobs:
             exit 0
           fi
           git commit -m "Extract Lunaris main v2 archive"
-          git push origin HEAD:empty-workspace
+          git push origin HEAD:main
