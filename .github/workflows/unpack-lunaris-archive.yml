@@ -1,0 +1,115 @@
+name: Unpack Lunaris archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpack-lunaris-empty-workspace
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout empty-workspace
+        uses: actions/checkout@v4
+        with:
+          ref: empty-workspace
+          fetch-depth: 0
+
+      - name: Validate and extract archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f Lunaris-main-v2.zip || {
+            echo "::error::Lunaris-main-v2.zip was not found in the repository root."
+            exit 1
+          }
+
+          python3 <<'PY'
+          from pathlib import Path, PurePosixPath
+          import shutil, stat, zipfile
+
+          archive = Path("Lunaris-main-v2.zip")
+          temp = Path("/tmp/lunaris-unpack")
+          if temp.exists():
+              shutil.rmtree(temp)
+          temp.mkdir(parents=True)
+
+          with zipfile.ZipFile(archive) as z:
+              infos = z.infolist()
+              if not infos:
+                  raise SystemExit("Archive is empty.")
+              if len(infos) > 15000:
+                  raise SystemExit("Archive contains too many entries; refusing extraction.")
+
+              total = sum(i.file_size for i in infos)
+              if total > 700 * 1024 * 1024:
+                  raise SystemExit("Uncompressed archive exceeds 700 MiB; refusing extraction.")
+
+              for i in infos:
+                  p = PurePosixPath(i.filename)
+                  mode = (i.external_attr >> 16) & 0o170000
+                  if p.is_absolute() or ".." in p.parts or mode == stat.S_IFLNK:
+                      raise SystemExit(f"Unsafe archive entry: {i.filename}")
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt archive entry: {bad}")
+
+              z.extractall(temp)
+
+          # Remove a single enclosing directory if the archive has one.
+          entries = list(temp.iterdir())
+          if len(entries) == 1 and entries[0].is_dir():
+              source = entries[0]
+          else:
+              source = temp
+
+          required = [
+              source / "Lunaris-forest.html",
+              source / "styles.css",
+              source / "js",
+              source / "supabase",
+          ]
+          missing = [str(p.relative_to(source)) for p in required if not p.exists()]
+          if missing:
+              raise SystemExit(
+                  "Archive did not pass Lunaris project checks; missing: " + ", ".join(missing)
+              )
+
+          # Copy project files into the branch root, preserving the uploaded ZIP
+          # and this safety workflow. Existing files are replaced only after validation.
+          for item in source.iterdir():
+              if item.name in {".git", "Lunaris-main-v2.zip"}:
+                  continue
+              if item == Path(".github/workflows/unpack-lunaris-archive.yml"):
+                  continue
+              target = Path(".") / item.name
+              if item.is_dir():
+                  if target.exists() and not target.is_dir():
+                      target.unlink()
+                  shutil.copytree(item, target, dirs_exist_ok=True)
+              else:
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(item, target)
+
+          print("Archive passed integrity and Lunaris structure checks.")
+          PY
+
+      - name: Commit extracted project to empty-workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git reset -- Lunaris-main-v2.zip
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+            exit 0
+          fi
+          git commit -m "Extract Lunaris main v2 archive"
+          git push origin HEAD:empty-workspace
