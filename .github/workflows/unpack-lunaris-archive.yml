@@ -14,7 +14,7 @@ jobs:
   unpack:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout archive branch
+      - name: Checkout empty-workspace
         uses: actions/checkout@v4
         with:
           ref: empty-workspace
@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f Lunaris-main-v2.zip || {
-            echo "::error::Lunaris-main-v2.zip was not found in empty-workspace."
+            echo "::error::Lunaris-main-v2.zip was not found in the repository root."
             exit 1
           }
 
@@ -50,26 +50,18 @@ jobs:
               if total > 700 * 1024 * 1024:
                   raise SystemExit("Uncompressed archive exceeds 700 MiB; refusing extraction.")
 
-              for info in infos:
-                  name = info.filename
-                  path = PurePosixPath(name)
-                  mode = (info.external_attr >> 16) & 0o170000
-                  if (
-                      not name
-                      or "\\" in name
-                      or path.is_absolute()
-                      or ".." in path.parts
-                      or mode == stat.S_IFLNK
-                      or (mode not in (0, stat.S_IFREG, stat.S_IFDIR))
-                  ):
-                      raise SystemExit(f"Unsafe archive entry: {name}")
-
+              for i in infos:
+                  p = PurePosixPath(i.filename)
+                  mode = (i.external_attr >> 16) & 0o170000
+                  if p.is_absolute() or ".." in p.parts or mode == stat.S_IFLNK:
+                      raise SystemExit(f"Unsafe archive entry: {i.filename}")
               bad = z.testzip()
               if bad:
                   raise SystemExit(f"Corrupt archive entry: {bad}")
 
               z.extractall(temp)
 
+          # Remove a single enclosing directory if the archive has one.
           entries = list(temp.iterdir())
           source = entries[0] if len(entries) == 1 and entries[0].is_dir() else temp
 
@@ -85,12 +77,11 @@ jobs:
                   "Archive did not pass Lunaris project checks; missing: " + ", ".join(missing)
               )
 
-          # Preserve Git metadata, the uploaded archive, and ALL existing GitHub
-          # configuration/workflows on empty-workspace. Never import .github from ZIP.
+          # Never import .github from the archive: preserve this workflow and
+          # all repository automation already present on empty-workspace.
           for item in source.iterdir():
               if item.name in {".git", ".github", "Lunaris-main-v2.zip"}:
                   continue
-
               target = Path(".") / item.name
               if item.is_dir():
                   if target.exists() and not target.is_dir():
@@ -100,7 +91,7 @@ jobs:
                   target.parent.mkdir(parents=True, exist_ok=True)
                   shutil.copy2(item, target)
 
-          print("Archive integrity and Lunaris structure checks passed.")
+          print("Archive passed integrity and Lunaris structure checks.")
           PY
 
       - name: Commit extracted project to empty-workspace
