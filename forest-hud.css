@@ -1,0 +1,87 @@
+/* Lunaris gameplay HUD — presentation-only overrides */
+.bar{
+  position:absolute;left:auto;right:8px;top:50%;bottom:auto;
+  transform:translateY(-50%);width:84px;padding:8px 6px;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+  gap:7px;background:rgba(5,9,10,.78);
+  border:1px solid rgba(240,207,122,.38);border-radius:17px;
+  box-shadow:0 10px 28px rgba(0,0,0,.42);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:8;
+}
+.bar button{
+  width:100%;min-height:56px;padding:7px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border-radius:12px;background:rgba(18,23,22,.94);
+  border:1px solid rgba(240,207,122,.35);font-size:10px;line-height:1.25;
+  text-align:center;white-space:normal;
+}
+.bar button:active{background:rgba(184,133,31,.34);transform:scale(.97)}
+.bar button:focus-visible{outline:2px solid #ffe08a;outline-offset:2px}
+.hud-icon{display:block;width:17px;height:17px;flex:none}
+.control-label{display:block;max-width:100%;overflow-wrap:anywhere}
+body.hud-chat-open .bar,body.hud-pick-open .bar{
+  opacity:0;pointer-events:none;transform:translate(8px,-50%);
+}
+#plist{
+  position:absolute;z-index:7;top:calc(env(safe-area-inset-top,0px) + 58px);
+  left:10px;right:auto;width:min(42vw,240px);max-height:min(50vh,430px);
+  display:none;flex-direction:column;flex-wrap:nowrap;gap:6px;overflow-y:auto;
+  box-sizing:border-box;padding:10px;pointer-events:auto;direction:rtl;
+  background:rgba(7,12,11,.94);border:1px solid rgba(240,207,122,.66);
+  border-radius:14px;color:#f7e9c5;box-shadow:0 12px 34px #000b;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+#plist.is-open{display:flex}
+#plist .pc{
+  display:block;width:100%;box-sizing:border-box;padding:7px 9px;
+  border:1px solid rgba(240,207,122,.2);border-radius:8px;
+  background:rgba(255,255,255,.045);font-size:11px;line-height:1.4;
+  text-align:right;overflow-wrap:anywhere;color:#f0e6c8;
+}
+#plist .pc.pc-count{background:rgba(184,133,31,.18);border-color:rgba(240,207,122,.5);color:#ffe08a}
+#plist .pc.me{background:rgba(184,133,31,.2);border-color:rgba(240,207,122,.75);color:#ffe08a}
+#plist .pc.d{opacity:.48;text-decoration:line-through}
+#chat{
+  left:auto;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);bottom:auto;
+  width:min(50vw,360px);min-width:160px;height:min(42vh,360px);max-width:none;
+  margin:0;z-index:6;border:1px solid rgba(240,207,122,.68);
+  border-radius:14px;background:rgba(7,12,11,.95);
+  box-shadow:0 12px 34px #000b;backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+#chat .ch{align-items:center;min-height:36px;padding:8px 10px;color:#ffe08a}
+#cmsgs{font-size:clamp(12px,3.2vw,14px);line-height:1.5}
+#cform{gap:6px}
+#cform button{min-width:52px;padding:7px 10px;font-size:12px}
+#cin{min-height:38px;padding:7px 10px}
+#pick{
+  left:auto;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);bottom:auto;
+  width:min(52vw,360px);min-width:160px;max-height:min(62vh,460px);
+  z-index:7;overflow-y:auto;padding:12px;
+  background:rgba(7,12,11,.97);border-color:rgba(240,207,122,.72);
+  box-shadow:0 14px 40px #000c;
+}
+#pick .pl{grid-template-columns:1fr}
+#act{
+  z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+  max-width:min(58vw,300px);padding:10px 18px;font-size:14px;
+  border-radius:13px;
+}
+#event-log{z-index:10}
+@media(max-width:360px){
+  .bar{right:6px;width:76px;padding:6px 5px;gap:5px}
+  .bar button{min-height:53px;font-size:9px}
+  .hud-icon{width:16px;height:16px}
+  #plist{left:8px;width:42vw;max-height:46vh}
+  #chat{right:8px;width:50vw;min-width:150px;height:40vh}
+  #pick{right:8px;width:52vw;min-width:150px}
+  #act{max-width:54vw;padding:9px 12px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .bar{right:8px;width:78px;gap:4px;padding:5px}
+  .bar button{min-height:45px;padding:4px 3px;font-size:9px}
+  #plist{top:calc(env(safe-area-inset-top,0px) + 44px);max-height:62vh;width:min(34vw,230px)}
+  #chat{top:calc(env(safe-area-inset-top,0px) + 44px);height:min(52vh,240px);width:min(48vw,360px)}
+  #pick{top:calc(env(safe-area-inset-top,0px) + 44px);max-height:68vh;width:min(50vw,360px)}
+  #act{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+}
