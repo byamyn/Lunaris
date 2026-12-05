@@ -466,7 +466,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, qCap); W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    barH = document.querySelector('.bar').offsetHeight; document.documentElement.style.setProperty('--bar', barH + 'px');
+    barH = 0; document.documentElement.style.setProperty('--bar', '0px');
     mk.width = Math.ceil(W / 2); mk.height = Math.ceil(H / 2);
   }
   addEventListener('resize', resize); resize();
@@ -730,6 +730,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
     var onlineChat = document.getElementById('chat');
     onlineChat.style.display = phase === 'talk' ? 'flex' : 'none';
     document.body.classList.toggle('hud-chat-open', phase === 'talk');
+    document.body.classList.toggle('hud-meeting-open', phase === 'talk');
     if (phase === 'talk') {
       if (previousPhase !== 'talk') { cmsgs.textContent = ''; onlineChatSeen = Object.create(null); }
       (state.game.chat || []).forEach(function (message) {
@@ -886,7 +887,7 @@ button { font: inherit; font-size: 14px; color: #f0cf7a; cursor: pointer; backgr
   function updateChat(t) {
     var on = phase === 'talk';
     if (on !== chatOn) {
-      chatOn = on; chatEl.style.display = on ? 'flex' : 'none'; document.body.classList.toggle('hud-chat-open', on);
+      chatOn = on; chatEl.style.display = on ? 'flex' : 'none'; document.body.classList.toggle('hud-chat-open', on); document.body.classList.toggle('hud-meeting-open', on);
       if (on) {
         if (!onlineMode) { cmsgs.textContent = ''; cin.value = ''; }
         replyBy = null; chatNext = t + 1.2;
