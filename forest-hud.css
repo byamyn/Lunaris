@@ -85,3 +85,206 @@ body.hud-chat-open .bar,body.hud-pick-open .bar{
   #pick{top:calc(env(safe-area-inset-top,0px) + 44px);max-height:68vh;width:min(50vw,360px)}
   #act{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
 }
+
+
+/* Phase-based gameplay layout: roam, meeting, and selection are distinct states. */
+body.hud-meeting-open::before,
+body.hud-pick-open::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+  background:rgba(2,5,7,.76);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+}
+body.hud-meeting-open .bar,
+body.hud-meeting-open #joystick,
+body.hud-meeting-open #act,
+body.hud-meeting-open #room,
+body.hud-meeting-open #tasks,
+body.hud-pick-open .bar,
+body.hud-pick-open #joystick,
+body.hud-pick-open #act,
+body.hud-pick-open #room,
+body.hud-pick-open #tasks,
+body.hud-pick-open #chat,
+body.hud-pick-open #plist{
+  display:none!important;
+}
+body.hud-meeting-open .bar,
+body.hud-pick-open .bar{
+  opacity:0;
+  pointer-events:none;
+}
+body.hud-meeting-open #plist{
+  display:flex!important;
+  position:fixed;
+  z-index:7;
+  top:calc(env(safe-area-inset-top,0px) + 10px);
+  left:10px;
+  right:10px;
+  width:auto;
+  max-width:none;
+  max-height:22vh;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:6px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:8px;
+  border-radius:13px;
+}
+body.hud-meeting-open #plist .pc{
+  flex:0 0 auto;
+  width:auto;
+  min-width:max-content;
+  padding:7px 10px;
+  text-align:center;
+}
+body.hud-meeting-open #chat{
+  display:flex!important;
+  position:fixed;
+  z-index:8;
+  top:calc(env(safe-area-inset-top,0px) + 26vh);
+  left:10px;
+  right:10px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+  width:auto;
+  min-width:0;
+  max-width:760px;
+  height:auto;
+  margin:0 auto;
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(18,24,23,.99),rgba(5,9,10,.99));
+  box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 0 1px rgba(240,207,122,.12);
+}
+body.hud-meeting-open #chat .ch{
+  min-height:42px;
+  padding:10px 14px;
+  font-size:15px;
+}
+body.hud-meeting-open #cmsgs{
+  padding:12px 14px;
+  font-size:14px;
+}
+body.hud-meeting-open #cform{
+  padding:10px;
+  padding-bottom:max(10px,env(safe-area-inset-bottom,0px));
+}
+body.hud-meeting-open #cin{min-height:44px}
+body.hud-pick-open #pick{
+  display:block!important;
+  position:fixed;
+  z-index:11;
+  inset:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);
+  width:auto;
+  min-width:0;
+  max-width:820px;
+  max-height:none;
+  margin:0 auto;
+  padding:clamp(14px,3vw,24px);
+  overflow-y:auto;
+  border-radius:20px;
+  background:linear-gradient(155deg,rgba(19,25,24,.99),rgba(5,9,10,.99));
+  box-shadow:0 18px 60px rgba(0,0,0,.72),0 0 0 1px rgba(240,207,122,.16);
+}
+body.hud-pick-open #pick .pt{
+  position:sticky;
+  top:0;
+  z-index:1;
+  padding:8px 4px 14px;
+  margin:0 0 14px;
+  background:linear-gradient(rgba(19,25,24,.99),rgba(19,25,24,.92));
+  border-bottom:1px solid rgba(240,207,122,.2);
+  font-size:clamp(17px,4vw,22px);
+}
+body.hud-pick-open #pick .pm{
+  justify-content:stretch;
+  margin:0 0 14px;
+}
+body.hud-pick-open #pick .pm button{
+  flex:1;
+  min-height:48px;
+  border-radius:12px;
+  background:rgba(184,133,31,.2);
+  border-color:rgba(240,207,122,.45);
+}
+body.hud-pick-open #pick .pl{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+body.hud-pick-open #pick .pl button{
+  min-height:56px;
+  padding:10px 12px;
+  border-radius:13px;
+  background:rgba(255,255,255,.045);
+  border-color:rgba(240,207,122,.24);
+  font-size:14px;
+}
+body.hud-pick-open #pick .pl button:active{
+  background:rgba(184,133,31,.32);
+  border-color:#f0cf7a;
+}
+body.hud-meeting-open #banner,
+body.hud-pick-open #banner{z-index:3}
+#round-result{z-index:12}
+
+@media (orientation:landscape) and (min-width:600px){
+  body.hud-meeting-open #plist{
+    top:14%;
+    bottom:14%;
+    left:3%;
+    right:auto;
+    width:30%;
+    max-height:none;
+    flex-direction:column;
+    flex-wrap:nowrap;
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+  body.hud-meeting-open #plist .pc{
+    width:100%;
+    min-width:0;
+    text-align:right;
+  }
+  body.hud-meeting-open #chat{
+    top:14%;
+    bottom:14%;
+    left:auto;
+    right:3%;
+    width:59%;
+    max-width:none;
+    margin:0;
+  }
+  body.hud-pick-open #pick{
+    left:50%;
+    right:auto;
+    width:min(88vw,900px);
+    transform:translateX(-50%);
+  }
+  body.hud-pick-open #pick .pl{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-height:520px){
+  body.hud-meeting-open #plist{
+    top:calc(env(safe-area-inset-top,0px) + 6px);
+    max-height:20vh;
+  }
+  body.hud-meeting-open #chat{
+    top:calc(env(safe-area-inset-top,0px) + 23vh);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 6px);
+  }
+  body.hud-pick-open #pick{
+    inset:calc(env(safe-area-inset-top,0px) + 6px) 8px calc(env(safe-area-inset-bottom,0px) + 6px);
+  }
+}
+@media(max-width:380px){
+  body.hud-meeting-open #plist{left:7px;right:7px;padding:6px}
+  body.hud-meeting-open #chat{left:7px;right:7px}
+  body.hud-pick-open #pick .pl{gap:7px}
+  body.hud-pick-open #pick .pl button{min-height:50px;padding:8px}
+}
